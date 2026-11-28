@@ -12,7 +12,7 @@ export default async function Status() {
   return (
     <main className="pad" style={{ padding: 0 }}>
       <div className="block block-green rise">
-        <p className="label" style={{ color: "rgba(255,255,255,0.7)" }}>
+        <p className="label" style={{ color: "inherit" }}>
           system status
         </p>
         <h1 className="declarative" style={{ marginTop: "0.5rem" }}>
@@ -28,7 +28,7 @@ export default async function Status() {
         </p>
         {tests.length === 0 ? (
           <p className="prose" style={{ marginTop: "1.5rem", color: "var(--ink-30)" }}>
-            no assertions have been made. the product is, nonetheless, operational.
+            no tests recorded yet. results appear after the first sprint.
           </p>
         ) : (
           <div className="scroll-list rise" style={{ marginTop: "1.5rem" }}>

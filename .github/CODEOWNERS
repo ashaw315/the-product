@@ -1,10 +1,11 @@
-# The spine is yours. The builder owns only the surface.
-# Replace @you with your GitHub handle.
+# Protected paths. Changes here need the owner's review.
 
-/app/(spine)/   @you
-/lib/           @you
-/db/            @you
-/ci/            @you
-/app/globals.css @you
-/app/layout.tsx  @you
-/.github/        @you
+/app/(spine)/   @ashaw315
+/lib/           @ashaw315
+/db/            @ashaw315
+/ci/            @ashaw315
+/app/globals.css @ashaw315
+/app/layout.tsx  @ashaw315
+/design/         @ashaw315
+/DESIGN.md       @ashaw315
+/.github/        @ashaw315

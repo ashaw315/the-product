@@ -16,7 +16,7 @@ export default async function Research() {
       </p>
       {entries.length === 0 ? (
         <p className="prose" style={{ marginTop: "2rem", color: "var(--ink-30)" }}>
-          the user has not spoken yet.
+          no research yet. the first session runs with sprint 1.
         </p>
       ) : (
         <div className="stack rise" style={{ marginTop: "2rem" }}>

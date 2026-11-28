@@ -17,7 +17,7 @@ export default async function Org() {
       <h1 className="heading rise">the org</h1>
       {pms.length === 0 ? (
         <p className="prose" style={{ marginTop: "2rem", color: "var(--ink-30)" }}>
-          the org is forthcoming.
+          no product managers of record yet.
         </p>
       ) : (
         <div

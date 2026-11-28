@@ -10,7 +10,7 @@ export async function getReleaseNotes() {
   `;
 }
 
-// /roadmap — everything we have ever said we would do. Nothing is ever done.
+// /roadmap — every initiative, by sprint.
 export async function getRoadmap() {
   return sql`
     select
@@ -24,7 +24,7 @@ export async function getRoadmap() {
 }
 
 // /org — the gallery of PMs of record. The current sprint's PM is active.
-// Everyone before them is former. Where they went is not recorded.
+// Earlier PMs are listed as former.
 export async function getPMs() {
   return sql`
     with latest as (select coalesce(max(number), 0) as n from sprints)
@@ -77,8 +77,7 @@ export async function getTestNames() {
   `;
 }
 
-// /research — the user's own words over time, oldest first so the arc reads
-// top to bottom: curiosity giving way, slowly, to fatigue.
+// /research — the user's own words over time, oldest first.
 export async function getResearch() {
   return sql`
     select number, user_research, created_at

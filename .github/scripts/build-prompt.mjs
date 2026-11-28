@@ -17,7 +17,7 @@ function setMultiline(key, value) {
 }
 
 // Oldest sprint that has been written but not yet built. number > 0 skips the
-// seed/void row. Build sequentially so history accumulates in order.
+// seed row. Build sequentially so history accumulates in order.
 const sprints = await sql`
   select number, pm_name, prd
   from sprints
@@ -39,7 +39,7 @@ const tickets = await sql`
   select id, title, description, acceptance_criteria, priority, estimate
   from tickets
   where sprint_number = ${s.number}
-  order by id asc
+  order by priority asc nulls last, id asc
 `;
 
 const title = prd?.title || `Sprint ${s.number}`;
@@ -47,7 +47,7 @@ const title = prd?.title || `Sprint ${s.number}`;
 let prompt = `You are implementing Sprint ${s.number} of "the product". Follow ALL rules in CLAUDE.md at the repository root.\n\n`;
 prompt += `PRD: ${title}\n`;
 if (prd?.vision_statement) prompt += `Vision: ${prd.vision_statement}\n`;
-prompt += `\nImplement the following tickets exactly. The tickets are the source of truth — build what they specify, not what the vision language gestures at.\n\n`;
+prompt += `\nImplement the following tickets exactly, in the order given (highest priority first). Follow DESIGN.md for every surface.\n\n`;
 
 for (const t of tickets) {
   const ac = Array.isArray(t.acceptance_criteria)
@@ -64,8 +64,8 @@ for (const t of tickets) {
 }
 
 prompt += `When finished:\n`;
-prompt += `1. Ensure \`npm run lint\`, \`npm run build\`, and \`npm test\` all pass.\n`;
-prompt += `2. Create a branch named \`sprint-${s.number}-build\`, commit, and open a pull request titled "Sprint ${s.number}: ${title}".\n`;
+prompt += `1. Work on a branch named \`sprint-${s.number}-build\`. After the first ticket, push and open a pull request titled "Sprint ${s.number}: ${title}"; then commit and push after every ticket.\n`;
+prompt += `2. Before every push, ensure \`npm run lint\`, \`npm run build\`, and \`npm test\` all pass.\n`;
 prompt += `3. Do NOT touch any protected path (see CLAUDE.md) and do NOT merge the PR.\n`;
 
 setOutput("sprint", String(s.number));

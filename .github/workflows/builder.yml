@@ -35,10 +35,13 @@ jobs:
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           prompt: ${{ steps.fetch.outputs.prompt }}
-          # Both model and permissions go through claude_args — the action has no
-          # top-level `model` input. bypass = hands-off in CI (no human approver);
-          # safe here: isolated runner, and the CI guard still gates the PR.
-          claude_args: "--model claude-sonnet-4-6 --permission-mode bypassPermissions"
+          # Model, permissions and the spend ceiling go through claude_args — the
+          # action has no top-level `model` input. bypass = hands-off in CI (no
+          # human approver); safe here: isolated runner, and the CI guard still
+          # gates the PR. --max-budget-usd 1.85 per run keeps a month of builds
+          # near $8, inside the key's $10 cap; the builder pushes after every
+          # ticket, so a run that reaches the ceiling still ships what it finished.
+          claude_args: "--model claude-haiku-5-5 --max-budget-usd 1.85 --permission-mode bypassPermissions"
 
       # A run that completes but pushes no branch built nothing. Treat that as a
       # failure (so it stays red and retries) instead of silently marking it built.

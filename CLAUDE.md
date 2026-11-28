@@ -6,8 +6,12 @@ tickets and you implement them. These rules apply to every build.
 
 ## Source of truth
 The tickets you are given are the source of truth. Implement them exactly, against
-their acceptance criteria. If the surrounding PRD language is grandiose, looping, or
-vague, ignore the tone and build what the tickets concretely specify.
+their acceptance criteria, and build what the tickets concretely specify.
+
+## Design
+`DESIGN.md` is the design book. Read it before every build and follow it: the
+era table, the line, the marks, the motion toolbox and the rules for composing a
+dense page. Composition comes first.
 
 ## What you may change
 - Build under `app/` — new pages, routes, and components.
@@ -19,6 +23,7 @@ vague, ignore the tone and build what the tickets concretely specify.
 - `lib/` — including `lib/product-metrics.ts`. READ-ONLY.
 - `db/`, `ci/`, `.github/`.
 - `app/globals.css`, `app/layout.tsx`.
+- `design/` and `DESIGN.md` — the design system and its book. Import from `@/design`.
 Never modify, extend, rename, or add files under these paths. The `npm run guard`
 check fails the PR if any diff reaches them.
 
@@ -33,17 +38,28 @@ want isn't exposed, derive it in your own component from what exists — do not 
 
 ## Stack & conventions
 - Next.js 15 App Router, TypeScript, server components by default.
-- Styling: reuse the existing classes and CSS variables in `app/globals.css`
-  (`declarative`, `heading`, `label`, `mono`, `metric`, the `--ink`/`--paper`/accent
-  vars). Match the austere, flat, declarative visual language. Do NOT add a UI
-  framework or new global styles.
+- Styling: reuse the classes in `app/globals.css` (`declarative`, `heading`, `label`,
+  `mono`, `metric`, `plane`, `panel`) and the current era's variables (`--era-ground`,
+  `--era-ink`, `--era-accent`, `--era-second`, `--era-face` and the rest in DESIGN.md).
+  Never name a font, a weight or a hex color directly. Do NOT add a UI framework,
+  an animation library or new global styles.
+- Motion: build every scene from the toolbox in `@/design` (`Scene`, `Pin`, `Layer`,
+  `Reveal`, `SplitText`, `ScrollColor`). Never use opacity or fades. Every surface
+  must also look complete with motion off (`?capture=1`).
 - Tests: Vitest + React Testing Library under `tests/`. **Mock the metric functions**
   (e.g. `vi.mock`) — never hit a real database in tests. No Playwright / browser e2e.
 
-## Quality gates (must pass before you open the PR)
+## Pace
+Ship every ticket you are given. The product ships at full speed: each sprint
+carries more tickets than the one before, and nothing pauses to consolidate.
+Build tickets in priority order (P0 first). Each run has a spend ceiling, so make
+every finished ticket count: commit and push after each one.
+
+## Quality gates (must pass before every push)
 - `npm run lint`, `npm run build`, and `npm test` all green.
 - Add at least one test per ticket that verifies its acceptance criteria.
 
 ## Finishing
-- Work on a new branch, commit your changes, and open a pull request. Title it
-  `Sprint <N>: <PRD title>`. Do NOT merge it yourself.
+- Work on the branch `sprint-<N>-build`. After the first ticket, push and open a
+  pull request titled `Sprint <N>: <PRD title>`; then commit and push after every
+  ticket. Do NOT merge it yourself.

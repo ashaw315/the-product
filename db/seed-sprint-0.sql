@@ -1,4 +1,4 @@
--- Sprint 0. The void before the work.
+-- Sprint 0. The founding sprint.
 -- Authored by hand, once. The agent never writes this row.
 -- Sprint 1 will open by quoting this vision statement.
 
@@ -10,7 +10,7 @@ values (
   null,
   jsonb_build_object(
     'title', 'the product',
-    'vision_statement', 'we are the product organization of the product, which exists',
+    'vision_statement', 'Built for what comes next.',
     'problem_statement', null,
     'proposed_solution', null,
     'success_metrics', jsonb_build_array(),

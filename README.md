@@ -1,11 +1,19 @@
 # the product
 
-The public, content-free SaaS application that documents itself. Its only
-subject is the product. This repo is the **mutable surface** built by the
-agent; the **spine** (`app/(spine)/`, `lib/`, `db/`) is hand-authored and
-protected.
+A public web application that reports on its own usage and its own
+construction. There are no accounts: every visitor is the user. The product is
+rebuilt every week by its engineering team, and the spine records that work.
 
-## Run Sprint 0
+## Repository layout
+
+- **Surface** (`app/page.tsx`, `app/components/`, `app/<features>/`, `tests/`):
+  built and extended each sprint.
+- **Spine** (`app/(spine)/`, `lib/`, `db/`): the product's record of its own
+  development, rendered from the database. Hand-authored and protected.
+- **Design system** (`design/`, `app/globals.css`, `app/layout.tsx`,
+  `DESIGN.md`): eras, motion and marks. Protected.
+
+## Run locally
 
 ```bash
 npm install
@@ -15,31 +23,29 @@ psql "$DATABASE_URL" -f db/seed-sprint-0.sql
 npm run dev
 ```
 
-You'll see the engagement dashboard (about itself) at `/`, and the spine at
-`/changelog`, `/roadmap`, `/org`, `/status`, `/specs/0`. With only Sprint 0
-seeded, the spine shows its empty states — the product, nonetheless, exists.
+The engagement dashboard is at `/`, and the spine at `/changelog`, `/roadmap`,
+`/org`, `/status` and `/specs/0`. With only Sprint 0 seeded, the spine shows
+its empty states.
 
-## What's protected
+## Protected paths
 
-The builder agent receives this repo and opens PRs against the **surface**
-(`app/page.tsx`, `app/components/`, `app/<features>/`, `tests/`). It must never
-modify the spine. Three guards enforce this:
+Sprint work opens PRs against the surface. It does not modify the spine or the
+design system. Three guards enforce this:
 
-1. The builder brief forbids editing `app/(spine)/`, `lib/`, `db/`, `ci/`.
-2. `.github/CODEOWNERS` locks those paths.
+1. The build brief forbids editing `app/(spine)/`, `lib/`, `db/`, `ci/` and the
+   design system.
+2. `.github/CODEOWNERS` assigns those paths to the owner.
 3. `npm run guard` (run in CI) fails any PR whose diff reaches them.
 
-## The keystone
+## Metrics
 
-`lib/product-metrics.ts` defines the self-referential metrics. Some are real
-(sprint count, feature count, velocity), some circular (engagement), some
-fabricated (NPS lift index). `getNorthStar()` is monotonic by construction — it
-cannot go down.
+`lib/product-metrics.ts` defines the product's metrics: sprint count, feature
+count, velocity, engagement, tests passing, the NPS lift index and the north
+star. The north star combines sprints shipped and features shipped, so it rises
+with every sprint.
 
-## Note: engagement
+## Engagement
 
-`getEngagement()` reads the `hits` table. Recording a hit (a write) is the one
-sanctioned product side-effect and is intentionally **not** wired on render —
-add it via a client beacon or route handler. It's a natural early sprint ticket:
-"the engagement dashboard should track engagement with the engagement dashboard."
-# the-product
+`getEngagement()` reads the `hits` table. Recording a hit is the one write the
+product makes, and it is not wired on render. It belongs in a client beacon or
+a route handler, as surface work in an early sprint.

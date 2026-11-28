@@ -34,14 +34,14 @@ create table if not exists features (
   created_at      timestamptz not null default now()
 );
 
--- anonymous engagement. no identity. everyone is the user.
+-- anonymous engagement. no visitor identity is stored.
 create table if not exists hits (
   id              serial primary key,
   path            text not null,
   created_at      timestamptz not null default now()
 );
 
--- the documentary record. every passing test name, kept forever.
+-- the test record. every passing test name, by sprint.
 create table if not exists tests (
   id              serial primary key,
   sprint_number   integer not null references sprints(number),
