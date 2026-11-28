@@ -17,7 +17,7 @@ function setMultiline(key, value) {
 }
 
 // Oldest sprint that has been written but not yet built. number > 0 skips the
-// seed/void row. Build sequentially so history accumulates in order.
+// seed row. Build sequentially so history accumulates in order.
 const sprints = await sql`
   select number, pm_name, prd
   from sprints

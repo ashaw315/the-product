@@ -2,8 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 
-// Themed to the substrate: ink on paper, flat, the Kelly accents, no rounded
-// drop-shadow look. The diagram reads as austere and declarative.
+// Diagram theme: flat ink on paper, no rounded corners or drop shadows.
 const THEME = {
   startOnLoad: false,
   securityLevel: "loose" as const,
