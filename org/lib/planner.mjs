@@ -1,0 +1,236 @@
+// Plans one sprint.
+//
+// 1. The user looks at the product and says how it is going.
+// 2. The department holding the pen reads the roadmap and the record, then
+//    writes the PRD, picks the element it updates, plans new features and
+//    restates the vision.
+// 3. Code assembles the tickets: carried roadmap items first, then the
+//    update, then the new features.
+// 4. Each of the other two departments reviews the tickets, adds one
+//    requirement to every ticket and restates the vision.
+//
+// Every answer is checked in code. An answer that breaks a rule is sent back
+// once with the problems listed; if it still fails, the sprint is not planned
+// and nothing is written, so the next run plans it again.
+
+import { penFor, reviewersFor, DEPARTMENTS } from "./departments.mjs";
+import { pickLead } from "./roster.mjs";
+import { checkRestatement, brandAnswer } from "./restatement.mjs";
+import { candidatesFor, confirmPick } from "./targets.mjs";
+import { requiredNewFeatures, roadmapForPlan, knownRoutes, checkFeatures, formatId } from "./roadmap.mjs";
+import { planSchema, reviewSchema } from "./schemas.mjs";
+import { planSystem, planMessage } from "./prompts/plan.mjs";
+import { reviewSystem, reviewMessage } from "./prompts/review.mjs";
+import { USER_SYSTEM, userMessage } from "./prompts/user.mjs";
+
+export const MAX_CANDIDATES = 12;
+
+export async function planSprint({ state, previousTickets = [], originals = [], screens = [], model, log = () => {} }) {
+  const { last } = state;
+  if (last.number > 0 && !last.built_at) {
+    throw new Error(`Sprint ${last.number} has not been built yet. It is finished before the next sprint is planned.`);
+  }
+  const n = last.number + 1;
+  const pen = penFor(n);
+  const history = state.sprints.filter((s) => s.number > 0);
+  const lead = pickLead(n, pen, history);
+  const previousLead = last.number > 0 ? last.pm_name : null;
+  const said = (department) => state.restatements.filter((r) => r.department === department);
+  const brandSaysYes = brandAnswer(said("Brand"));
+
+  // 1. The user.
+  const research = await model.call({
+    task: "research",
+    ctx: { sprintNumber: n, screens: screens.length },
+    system: USER_SYSTEM,
+    content: userMessage(screens),
+    maxTokens: 1000,
+  });
+  log(`The user: "${research}"`);
+
+  // 2. The plan.
+  const { candidates: eligible, firstScreenDue } = candidatesFor(n, pen, state.elements, state.updates);
+  const candidates = eligible.slice(0, MAX_CANDIDATES);
+  const requiredNew = requiredNewFeatures(state.items, n);
+  const ctx = {
+    sprintNumber: n,
+    department: pen,
+    lead,
+    previousLead,
+    vision: state.vision,
+    restatements: said(pen),
+    brandSaysYes,
+    research,
+    roadmap: { ...roadmapForPlan(state.items, n), all: state.items },
+    routes: knownRoutes(state.items),
+    requiredNew,
+    candidates,
+    previousTickets,
+  };
+
+  const plan = await withOneRetry(
+    (feedback) =>
+      model.call({
+        task: "plan",
+        ctx,
+        system: planSystem(pen),
+        content: planMessage(ctx) + feedback,
+        schema: planSchema(pen, candidates.map((c) => c.id)),
+      }),
+    (answer) => {
+      const problems = checkFeatures(answer.features ?? [], { required: requiredNew, items: state.items });
+      const r = checkRestatement(pen, n, said(pen), answer.restatement ?? {}, state.vision);
+      if (!r.ok) problems.push(r.problem);
+      if (candidates.length && !answer.update) problems.push("The plan has no update.");
+      return problems;
+    },
+    `The plan for Sprint ${n}`,
+  );
+
+  // 3. The tickets.
+  const tickets = [];
+  const nextId = () => `PM-${n}-${tickets.length + 1}`;
+  const original = new Map(originals.map((o) => [o.roadmap_id, o]));
+  const open = state.items.filter((i) => !i.built);
+
+  for (const item of open) {
+    const o = original.get(item.id);
+    tickets.push({
+      id: nextId(),
+      kind: "feature",
+      department: item.department,
+      title: o?.title ?? item.title,
+      description: `Carried forward from Sprint ${item.sprint_planned}. ${o?.description ?? item.description}`,
+      acceptance_criteria: o?.acceptance_criteria ?? [`The feature works at ${item.route}.`],
+      priority: "P0",
+      estimate: o?.estimate ?? "M",
+      element_id: item.id,
+      roadmap_id: item.id,
+    });
+  }
+
+  let update = null;
+  if (candidates.length) {
+    const { element, fallback } = confirmPick(plan.update.element_id, candidates);
+    if (fallback) log(`The pick "${plan.update.element_id}" was not eligible; the oldest candidate, ${element.id}, is used.`);
+    const answer = plan.update.answer.trim();
+    const ticket = {
+      id: nextId(),
+      kind: "update",
+      department: pen,
+      title: plan.update.title,
+      description:
+        `Place ${pen}'s update over ${element.label} (${element.id}) on ${element.route}. ` +
+        `The update reads: "${answer}${/[.!?]$/.test(answer) ? "" : "."}" It is labeled "Update · Sprint ${n} · ${pen}", ` +
+        `and the original stays visible beneath it.`,
+      acceptance_criteria: plan.update.acceptance_criteria,
+      priority: "P0",
+      estimate: "S",
+      element_id: element.id,
+      roadmap_id: element.roadmap_id ?? null,
+    };
+    tickets.push(ticket);
+    update = { element_id: element.id, ticket_id: ticket.id, roadmap_id: element.roadmap_id ?? null, fallback, firstScreenDue };
+  } else {
+    log("No element is eligible for an update this sprint.");
+  }
+
+  const newItems = plan.features.map((f, i) => ({
+    id: formatId(state.items.length + i + 1),
+    title: f.title,
+    description: f.description,
+    department: pen,
+    sprint_planned: n,
+    route: f.route,
+    builds_on: f.builds_on,
+  }));
+  plan.features.forEach((f, i) => {
+    tickets.push({
+      id: nextId(),
+      kind: "feature",
+      department: pen,
+      title: f.title,
+      description: `${f.description} Lives at ${f.route}; builds on ${f.builds_on}.`,
+      acceptance_criteria: f.acceptance_criteria,
+      priority: f.priority,
+      estimate: f.estimate,
+      element_id: newItems[i].id,
+      roadmap_id: newItems[i].id,
+    });
+  });
+
+  // 4. The reviews.
+  const restatements = [{ department: pen, ...checkRestatement(pen, n, said(pen), plan.restatement, state.vision).restatement }];
+  const requirements = [];
+  const forReview = tickets.map(({ id, kind, element_id, title, description }) => ({ id, kind, element_id, title, description }));
+
+  for (const department of reviewersFor(n)) {
+    const rctx = { sprintNumber: n, department, vision: state.vision, restatements: said(department), brandSaysYes, tickets: forReview };
+    const review = await withOneRetry(
+      (feedback) =>
+        model.call({
+          task: "review",
+          ctx: rctx,
+          system: reviewSystem(department),
+          content: reviewMessage(rctx) + feedback,
+          schema: reviewSchema(department, tickets.map((t) => t.id), DEPARTMENTS[department].properties),
+        }),
+      (answer) => {
+        const problems = [];
+        const covered = new Set((answer.requirements ?? []).map((r) => r.ticket_id));
+        const missing = tickets.filter((t) => !covered.has(t.id)).map((t) => t.id);
+        if (missing.length) problems.push(`These tickets have no requirement: ${missing.join(", ")}.`);
+        const r = checkRestatement(department, n, said(department), answer.restatement ?? {}, state.vision);
+        if (!r.ok) problems.push(r.problem);
+        return problems;
+      },
+      `${department}'s review of Sprint ${n}`,
+    );
+
+    const seen = new Set();
+    for (const r of review.requirements) {
+      if (seen.has(r.ticket_id) || !DEPARTMENTS[department].properties.includes(r.property)) continue;
+      seen.add(r.ticket_id);
+      requirements.push({ ticket_id: r.ticket_id, department, property: r.property, note: r.note });
+    }
+    restatements.push({ department, ...checkRestatement(department, n, said(department), review.restatement, state.vision).restatement });
+  }
+
+  return {
+    sprintNumber: n,
+    department: pen,
+    lead,
+    research,
+    prd: {
+      title: plan.prd.title,
+      vision_statement: state.vision,
+      problem_statement: plan.prd.problem_statement,
+      proposed_solution: plan.prd.proposed_solution,
+      success_metrics: plan.prd.success_metrics,
+      non_goals: plan.prd.non_goals,
+      diagram: plan.prd.diagram,
+      diagram_caption: plan.prd.diagram_caption,
+    },
+    standup_notes: plan.standup_notes,
+    release_notes_previous: last.number > 0 ? plan.release_notes_for_previous_sprint : null,
+    tickets,
+    requirements,
+    restatements,
+    newItems,
+    carried: open.map((i) => i.id),
+    update,
+  };
+}
+
+async function withOneRetry(ask, check, what) {
+  let problems = [];
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const feedback = problems.length
+      ? `\n\nThe previous answer could not be accepted:\n${problems.map((p) => `- ${p}`).join("\n")}\nReturn a corrected answer.`
+      : "";
+    const answer = await ask(feedback);
+    problems = check(answer);
+    if (!problems.length) return answer;
+  }
+  throw new Error(`${what} could not be accepted: ${problems.join(" ")}`);
+}

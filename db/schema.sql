@@ -1,5 +1,6 @@
--- the-product / the-org shared schema (Neon Postgres)
--- the org writes; the product reads. the spine renders from these tables.
+-- the-product schema (Neon Postgres)
+-- the planning job in org/ writes; the product reads. the spine renders from these tables.
+-- After this file, apply db/migrations/*.sql in order.
 
 -- one row per weekly sprint. sprint 0 is hand-seeded and never written by the agent.
 create table if not exists sprints (
@@ -11,6 +12,7 @@ create table if not exists sprints (
   standup_notes   text,
   release_notes   text,         -- release notes authored for the PREVIOUS sprint
   user_research   text,         -- the user's own words about the product this sprint
+  built_at        timestamptz,  -- set when the sprint's build finishes
   created_at      timestamptz not null default now()
 );
 

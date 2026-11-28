@@ -1,0 +1,72 @@
+// Reads everything a sprint's plan needs from the database.
+
+import { withStatus } from "./roadmap.mjs";
+
+export async function readState(db) {
+  const sprints = await db.query(
+    `select number, department, pm_name, pm_title, pm_bio, prd->>'title' as title,
+            prd->>'vision_statement' as vision, built_at
+       from sprints order by number`,
+  );
+  if (!sprints.length || sprints[0].number !== 0) {
+    throw new Error("Sprint 0 is missing. Seed it with db/seed-sprint-0.sql first.");
+  }
+
+  const [restatements, items, events, elements, updates] = await Promise.all([
+    db.query(`select sprint_number, department, statement, name, same_product
+                from restatements order by sprint_number`),
+    db.query(`select id, title, description, department, sprint_planned, route, builds_on
+                from roadmap_items order by id`),
+    db.query(`select item_id, sprint_number, event from roadmap_events order by id`),
+    db.query(
+      `select e.id, e.route, e.label, e.department, e.made_sprint, e.first_screen, e.locked, e.roadmap_id,
+              r.ink, r.reach, coalesce(r.era, 1) as era,
+              (select count(*)::int from reversals v where v.element_id = e.id) as update_count,
+              (select max(v.sprint_number) from reversals v where v.element_id = e.id) as last_updated
+         from elements e
+         left join lateral (
+           select ink, reach, era from element_readings er
+            where er.element_id = e.id order by er.sprint_number desc limit 1
+         ) r on true
+        order by e.id`,
+    ),
+    db.query(`select sprint_number, element_id from reversals order by sprint_number`),
+  ]);
+
+  const last = sprints.at(-1);
+  return {
+    sprints,
+    last,
+    vision: sprints[0].vision,
+    restatements,
+    items: withStatus(items, events),
+    elements: elements.map((e) => ({ ...e, ink: num(e.ink), reach: num(e.reach) })),
+    updates,
+  };
+}
+
+export async function previousTickets(db, sprintNumber) {
+  return db.query(`select id, title from tickets where sprint_number = $1 order by id`, [sprintNumber]);
+}
+
+// The ticket each open roadmap item was first planned with, so a carried
+// item keeps its original description and acceptance criteria.
+export async function originalTickets(db, itemIds) {
+  if (!itemIds.length) return [];
+  return db.query(
+    `select distinct on (roadmap_id) roadmap_id, title, description, acceptance_criteria, estimate
+       from tickets where roadmap_id = any($1) order by roadmap_id, sprint_number`,
+    [itemIds],
+  );
+}
+
+// The two most recent captures of the homepage, older first.
+export async function recentHomepageCaptures(db) {
+  const rows = await db.query(
+    `select sprint_number, image_url from captures where page = '/'
+      order by sprint_number desc, captured_at desc limit 2`,
+  );
+  return rows.reverse();
+}
+
+const num = (v) => (v === null || v === undefined ? null : Number(v));

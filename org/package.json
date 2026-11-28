@@ -1,0 +1,21 @@
+{
+  "name": "the-product-planning",
+  "private": true,
+  "type": "module",
+  "description": "Plans each sprint of the product and captures every page for the record.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "plan": "node plan.mjs",
+    "plan:dry": "node plan.mjs --dry-run",
+    "rehearse": "node rehearse.mjs",
+    "capture": "node capture.mjs",
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.14.0",
+    "pg": "8.23.1",
+    "playwright": "1.65.1"
+  }
+}

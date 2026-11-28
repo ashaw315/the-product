@@ -1,0 +1,89 @@
+// The roadmap: every feature the product has ever planned.
+//
+// Items are never edited. What happens to an item is an event: planned,
+// built, shipped, carried or reversed. Each plan reads the roadmap first.
+// Unbuilt items carry forward ahead of new ones; the plan then adds at least
+// one more new feature than the sprint before; and every new feature names the
+// feature or page it builds on.
+
+// Routes the planning job and the build never change.
+export const SPINE_ROUTES = ["/changelog", "/evolution", "/org", "/research", "/roadmap", "/specs", "/status"];
+
+const ROUTE = /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*)?$/;
+
+export const formatId = (n) => `R-${String(n).padStart(4, "0")}`;
+
+export function isSpineRoute(route) {
+  return SPINE_ROUTES.some((r) => route === r || route.startsWith(`${r}/`));
+}
+
+// items: roadmap_items rows; events: roadmap_events rows.
+// Returns the items with `built` (true once built or shipped) and `carried`
+// (the number of sprints it has been carried).
+export function withStatus(items, events) {
+  return items.map((item) => {
+    const mine = events.filter((e) => e.item_id === item.id);
+    return {
+      ...item,
+      built: mine.some((e) => e.event === "built" || e.event === "shipped"),
+      shipped: mine.some((e) => e.event === "shipped"),
+      carried: mine.filter((e) => e.event === "carried").length,
+    };
+  });
+}
+
+export function requiredNewFeatures(items, sprintNumber) {
+  const previous = items.filter((i) => i.sprint_planned === sprintNumber - 1).length;
+  return previous + 1;
+}
+
+// The roadmap as the plan reads it. Unbuilt items and items from the last
+// two sprints come in full; older items as id and title only, so the
+// planning call stays small as the roadmap grows.
+export function roadmapForPlan(items, sprintNumber) {
+  const recent = (i) => !i.built || i.sprint_planned >= sprintNumber - 2;
+  return {
+    open: items
+      .filter((i) => !i.built)
+      .map(({ id, title, description, route, builds_on, sprint_planned, department }) => ({
+        id, title, description, route, builds_on, sprint_planned, department,
+      })),
+    recent: items
+      .filter((i) => i.built && recent(i))
+      .map(({ id, title, route, builds_on, sprint_planned }) => ({ id, title, route, builds_on, sprint_planned })),
+    earlier: items.filter((i) => !recent(i)).map(({ id, title }) => ({ id, title })),
+  };
+}
+
+// Every route the product has: the homepage, the spine, and each route an
+// item has been planned on.
+export function knownRoutes(items) {
+  return [...new Set(["/", ...SPINE_ROUTES, ...items.map((i) => i.route)])];
+}
+
+// features: the new features a plan proposes, in order, as
+// { title, route, builds_on, ... }.
+// Returns a list of problems; empty when the features are acceptable.
+export function checkFeatures(features, { required, items }) {
+  const problems = [];
+  if (features.length < required) {
+    problems.push(`The plan has ${features.length} new features; this sprint needs at least ${required}.`);
+  }
+  const ids = new Set(items.map((i) => i.id));
+  const routes = new Set(knownRoutes(items));
+  const titles = new Set(items.map((i) => i.title.toLowerCase()));
+
+  features.forEach((f, index) => {
+    const label = `Feature ${index + 1} ("${f.title}")`;
+    if (!ROUTE.test(f.route)) problems.push(`${label}: "${f.route}" is not a valid route.`);
+    else if (isSpineRoute(f.route)) problems.push(`${label}: ${f.route} is a documentation page and cannot hold a feature.`);
+    if (titles.has(f.title.toLowerCase())) problems.push(`${label}: the roadmap already has a feature with this title.`);
+    titles.add(f.title.toLowerCase());
+
+    const earlier = features.slice(0, index).map((e) => e.route);
+    if (!ids.has(f.builds_on) && !routes.has(f.builds_on) && !earlier.includes(f.builds_on)) {
+      problems.push(`${label}: builds_on "${f.builds_on}" is neither a roadmap item nor an existing page.`);
+    }
+  });
+  return problems;
+}

@@ -47,3 +47,43 @@ jobs:
 
       - name: Test
         run: npm test
+
+  planning:
+    name: Planning job
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: rehearsal
+          POSTGRES_DB: rehearsal
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: org
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: org/package-lock.json
+
+      - run: npm ci
+
+      - name: Test
+        run: npm test
+
+      # Builds an empty database from db/, then plans four sprints in a row
+      # with the rehearsal model: every rule, table and write, with no API calls.
+      - name: Rehearse four sprints
+        env:
+          DATABASE_URL: postgres://postgres:rehearsal@localhost:5432/rehearsal
+        run: npm run rehearse -- --sprints 4

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Protected paths. Builds may change the product's surfaces; they may not change
-// app/(spine)/, lib/, the design system or the build tooling. This guard fails CI
+// app/(spine)/, lib/, the design system, the build tooling or the planning job. This guard fails CI
 // if a diff reaches them; changes there go through an owner-reviewed PR.
 import { execSync } from "node:child_process";
 
-const PROTECTED = [/^app\/\(spine\)\//, /^lib\//, /^db\//, /^ci\//, /^\.github\//, /^app\/globals\.css$/, /^app\/layout\.tsx$/, /^design\//, /^DESIGN\.md$/];
+const PROTECTED = [/^app\/\(spine\)\//, /^lib\//, /^db\//, /^ci\//, /^\.github\//, /^app\/globals\.css$/, /^app\/layout\.tsx$/, /^design\//, /^DESIGN\.md$/, /^org\//];
 
 const base = process.env.GITHUB_BASE_REF || "main";
 

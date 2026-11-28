@@ -24,6 +24,7 @@ dense page. Composition comes first.
 - `db/`, `ci/`, `.github/`.
 - `app/globals.css`, `app/layout.tsx`.
 - `design/` and `DESIGN.md` — the design system and its book. Import from `@/design`.
+- `org/` — the planning job that writes each sprint's plan and tickets.
 Never modify, extend, rename, or add files under these paths. The `npm run guard`
 check fails the PR if any diff reaches them.
 
