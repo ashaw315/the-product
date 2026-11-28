@@ -1,21 +1,45 @@
 /* the product — visual identity
-   flat, saturated, declarative. no shadows, no gradients, no rounded corners.
-   color is used in full-bleed blocks. type is used at extremes.
-   Ellsworth Kelly grounds, Barbara Kruger confidence, Lawrence Weiner declaration. */
+   Platform: a software company presenting its product, sprint by sprint.
+   Every color, face and measure below comes from the current era (see DESIGN.md
+   and design/eras.json). Surfaces read the variables; nothing hard-codes hex.
+   Composition comes first. Every color is solid: no transparency, no fading. */
 
 :root {
-  --paper: #faf9f5;
-  --ink: #16140f;
-  --ink-30: rgba(22, 20, 15, 0.3);
-  --ink-12: rgba(22, 20, 15, 0.12);
+  /* era 1 defaults; the layout sets the current era's values on <body> */
+  --era-ground: #ffffff;
+  --era-ink: #0f1115;
+  --era-accent: #1f3fd6;
+  --era-second: #e9ecf6;
+  --era-fill: #e9ecf6;
+  --era-face: var(--font-archivo), Arial, sans-serif;
+  --era-stretch: 100%;
+  --era-weight: 600;
+  --era-case: none;
+  --era-align: left;
+  --era-tracking: -0.04em;
+  --era-radius: 6px;
+  --era-rule: 1px solid #0f1115;
+  --era-density: 1.5;
+  --era-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --era-beat: 600ms;
+}
 
-  --red: #f0381a;
-  --blue: #1f3fd6;
+body {
+  /* names kept from Sprint 1 so existing surfaces follow the era */
+  --font-display: var(--era-face);
+  --font-body: var(--font-archivo);
+  --paper: var(--era-ground);
+  --ink: var(--era-ink);
+  --ink-30: color-mix(in srgb, var(--era-ink) 55%, var(--era-ground));
+  --ink-12: color-mix(in srgb, var(--era-ink) 16%, var(--era-ground));
+  --blue: var(--era-accent);
+  --red: #e5361b;
   --yellow: #ffc400;
-  --green: #109a52;
+  --green: #0e7a4a;
 
-  --rule: 1.5px solid var(--ink);
-  --gutter: clamp(1rem, 4vw, 3rem);
+  --rule: var(--era-rule);
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+  --space: calc(clamp(1.25rem, 3vw, 2.5rem) * var(--era-density));
 }
 
 * {
@@ -26,9 +50,9 @@
 
 html,
 body {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-body), "Helvetica Neue", Helvetica, sans-serif;
+  background: var(--era-ground);
+  color: var(--era-ink);
+  font-family: var(--font-archivo), Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   font-feature-settings: "kern" 1;
 }
@@ -40,29 +64,33 @@ a {
 
 /* ---- type ---- */
 
+.face,
+.declarative,
+.heading {
+  font-family: var(--era-face);
+  font-stretch: var(--era-stretch);
+  font-weight: var(--era-weight);
+  text-transform: var(--era-case);
+  letter-spacing: var(--era-tracking);
+}
+
 .declarative {
-  font-family: var(--font-display), "Helvetica Neue", sans-serif;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
+  text-align: var(--era-align);
   line-height: 0.92;
-  font-size: clamp(2.5rem, 9vw, 7rem);
+  font-size: clamp(2.5rem, 8vw, 6.5rem);
 }
 
 .heading {
-  font-family: var(--font-display), "Helvetica Neue", sans-serif;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: -0.01em;
   line-height: 1;
   font-size: clamp(1.4rem, 3vw, 2.25rem);
 }
 
 .label {
+  font-family: var(--font-mono), ui-monospace, monospace;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.7rem;
-  font-weight: 600;
+  letter-spacing: 0.06em;
+  font-size: 0.72rem;
+  font-weight: 500;
   color: var(--ink-30);
 }
 
@@ -87,31 +115,49 @@ a {
 
 .nav {
   display: flex;
-  align-items: baseline;
-  gap: 1.5rem;
+  align-items: center;
+  gap: 1.6rem;
   padding: 1rem var(--gutter);
   border-bottom: var(--rule);
   flex-wrap: wrap;
-}
-
-.nav .brand {
-  font-family: var(--font-display), sans-serif;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: -0.01em;
-  margin-right: auto;
+  font-size: 0.9rem;
+  font-weight: 500;
 }
 
 .nav a {
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 0.72rem;
-  font-weight: 600;
   color: var(--ink-30);
 }
 
-.nav a:hover {
-  color: var(--ink);
+.nav a:hover,
+.nav .brand {
+  color: var(--era-ink);
+}
+
+.nav .brand {
+  font-family: var(--era-face);
+  font-stretch: var(--era-stretch);
+  font-weight: var(--era-weight);
+  letter-spacing: -0.01em;
+  font-size: 1.05rem;
+  margin-right: auto;
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--era-ink);
+  border-radius: 999px;
+  padding: 0.25rem 0.7rem;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  color: var(--era-ink);
+}
+.status-chip i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--era-accent);
 }
 
 .pad {
@@ -124,29 +170,50 @@ a {
 }
 
 .foot {
-  padding: 0.9rem var(--gutter);
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding: 1rem var(--gutter);
   border-top: var(--rule);
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
   color: var(--ink-30);
+}
+.foot .foot-brand {
+  margin-right: auto;
+  color: var(--era-ink);
+}
+
+/* ---- planes and panels ---- */
+
+.plane {
+  background: var(--era-fill);
+  border-radius: var(--era-radius);
+}
+
+.panel {
+  background: var(--era-ground);
+  border: var(--rule);
+  border-radius: var(--era-radius);
+  padding: var(--space);
 }
 
 /* ---- color blocks ---- */
 
 .block {
   padding: clamp(1.5rem, 4vw, 3rem);
-  color: var(--paper);
+  color: var(--era-ground);
+  border-radius: var(--era-radius);
 }
 .block-red {
   background: var(--red);
 }
 .block-blue {
-  background: var(--blue);
+  background: var(--era-accent);
 }
 .block-yellow {
   background: var(--yellow);
-  color: var(--ink);
+  color: #0b0b0b;
 }
 .block-green {
   background: var(--green);
@@ -173,11 +240,12 @@ a {
 }
 
 .metric .value {
-  font-family: var(--font-display), sans-serif;
-  font-weight: 800;
+  font-family: var(--era-face);
+  font-stretch: var(--era-stretch);
+  font-weight: var(--era-weight);
   font-size: clamp(2.25rem, 5vw, 3.5rem);
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--era-tracking);
 }
 
 /* ---- lists ---- */
@@ -202,17 +270,138 @@ a {
   color: var(--green);
 }
 
-/* one quiet entrance. nothing else moves. */
+/* ---- the marks (design/marks.tsx) ---- */
+
+.line-knot {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+}
+.line-copy {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  line-height: 0.9;
+  text-transform: none;
+}
+
+.reversal {
+  position: relative;
+  display: inline-block;
+  background: var(--era-ground);
+  color: var(--era-ink);
+  border: 2px solid var(--era-ink);
+  border-radius: var(--era-radius);
+  padding: 0.9rem 1.1rem;
+  box-shadow: 6px 6px 0 var(--era-accent);
+}
+.reversal-label {
+  font-size: 0.72rem;
+  color: var(--era-accent);
+  margin-bottom: 0.35rem;
+}
+
+.deprecated {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 var(--gutter);
+  border-top: 1.5px solid;
+  border-bottom: 1.5px solid;
+  font-size: 0.75rem;
+}
+.deprecated span {
+  background: var(--era-ground);
+  color: var(--era-ink);
+  padding: 0.25rem 0.6rem;
+}
+
+.scaffold {
+  display: inline-block;
+  font-size: 0.72rem;
+  border: 1.5px dashed var(--era-ink);
+  padding: 0.3rem 0.7rem;
+}
+
+.lineage,
+.era-label {
+  font-size: 0.72rem;
+  color: var(--ink-30);
+}
+
+/* ---- motion (design/motion.tsx) ---- */
+
+.progress {
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--era-accent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  z-index: 50;
+}
+@supports (animation-timeline: scroll()) {
+  .progress {
+    animation: progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+html[data-capture="true"] .progress {
+  display: none;
+}
+
+.scene {
+  position: relative;
+}
+
+.w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+.w > span {
+  display: inline-block;
+}
+
+.scroll-color {
+  position: relative;
+  isolation: isolate;
+}
+.scroll-color-wipe {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+/* One entrance for surfaces that don't use the toolbox: a solid wipe, never opacity. */
 @keyframes rise {
   from {
-    opacity: 0;
+    clip-path: inset(0 0 100% 0);
     transform: translateY(0.4rem);
   }
   to {
-    opacity: 1;
+    clip-path: inset(0 0 0 0);
     transform: none;
   }
 }
 .rise {
-  animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: rise var(--era-beat) var(--era-ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .progress {
+    animation: none;
+  }
+}
+html[data-motion="still"] .rise {
+  animation: none;
 }

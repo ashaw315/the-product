@@ -7,4 +7,6 @@
 /ci/            @you
 /app/globals.css @you
 /app/layout.tsx  @you
+/design/         @you
+/DESIGN.md       @you
 /.github/        @you

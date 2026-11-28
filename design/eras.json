@@ -1,0 +1,446 @@
+{
+  "version": 2,
+  "line": "Built for what comes next.",
+  "line_break": [
+    "Built for",
+    "what comes next."
+  ],
+  "columns": [
+    "face",
+    "case",
+    "weight",
+    "align",
+    "palette",
+    "radius",
+    "rule",
+    "density",
+    "ornament"
+  ],
+  "rules": [
+    "Every era's display face is a cut of the house sans (Archivo, by width and weight) or its serif companion (Newsreader, from era 7).",
+    "The cobalt lineage runs through every era, as the accent or, in era 12, the ground.",
+    "Each era changes two to four of the nine columns from the one before; the two rebrand eras (7 and 12) may change more.",
+    "Eras 5 and 11 are the only dark grounds.",
+    "Era 13 reissues era 1, changing only weight and a slightly brighter cobalt.",
+    "Every ink passes 7:1 and every accent 3:1 on its ground. Open-license fonts only.",
+    "The line is set as written, Built for what comes next., in every era. The case column applies to headings, never to the line."
+  ],
+  "eras": [
+    {
+      "n": 1,
+      "name": "Foundation",
+      "line": "One product, stated plainly.",
+      "family": "Archivo",
+      "width": 100,
+      "face": "Archivo 100%",
+      "weight": 600,
+      "case": "lower",
+      "align": "left",
+      "palette": {
+        "ground": "#ffffff",
+        "ink": "#0f1115",
+        "accent": "#1f3fd6",
+        "second": "#e9ecf6"
+      },
+      "radius": "6px",
+      "rule": "hairline 1px",
+      "density": "airy",
+      "ornament": "none",
+      "size": 67,
+      "tracking": "-0.04em",
+      "motion": {
+        "ease": "cubic-bezier(.22,.61,.36,1)",
+        "beat_ms": 600
+      },
+      "rebrand": false,
+      "sprints": [
+        1,
+        4
+      ]
+    },
+    {
+      "n": 2,
+      "name": "Refinement",
+      "line": "The same product, considered more carefully.",
+      "family": "Archivo",
+      "width": 100,
+      "face": "Archivo 100%",
+      "weight": 650,
+      "case": "lower",
+      "align": "left",
+      "palette": {
+        "ground": "#fafaf7",
+        "ink": "#121317",
+        "accent": "#1f3fd6",
+        "second": "#ecebe4"
+      },
+      "radius": "8px",
+      "rule": "hairline 1px",
+      "density": "airy",
+      "ornament": "index numerals",
+      "size": 66,
+      "tracking": "-0.04em",
+      "motion": {
+        "ease": "cubic-bezier(.25,.7,.3,1)",
+        "beat_ms": 640
+      },
+      "rebrand": false,
+      "sprints": [
+        5,
+        8
+      ]
+    },
+    {
+      "n": 3,
+      "name": "Scale",
+      "line": "Built for every team that will use it.",
+      "family": "Archivo",
+      "width": 110,
+      "face": "Archivo 110%",
+      "weight": 650,
+      "case": "lower",
+      "align": "left",
+      "palette": {
+        "ground": "#f4f5f7",
+        "ink": "#0f1115",
+        "accent": "#1f3fd6",
+        "second": "#0e7a4a"
+      },
+      "radius": "8px",
+      "rule": "hairline 1px",
+      "density": "regular",
+      "ornament": "pill badges",
+      "size": 62,
+      "tracking": "-0.04em",
+      "motion": {
+        "ease": "cubic-bezier(.34,1.3,.64,1)",
+        "beat_ms": 520
+      },
+      "rebrand": false,
+      "sprints": [
+        9,
+        12
+      ]
+    },
+    {
+      "n": 4,
+      "name": "Precision",
+      "line": "Every measurement, accounted for.",
+      "family": "Archivo",
+      "width": 110,
+      "face": "Archivo 110%",
+      "weight": 600,
+      "case": "lower",
+      "align": "left",
+      "palette": {
+        "ground": "#ffffff",
+        "ink": "#0b0d12",
+        "accent": "#1a37c4",
+        "second": "#e3e7f0"
+      },
+      "radius": "8px",
+      "rule": "hairline 1px",
+      "density": "dense",
+      "ornament": "corner ticks",
+      "size": 62,
+      "tracking": "-0.04em",
+      "motion": {
+        "ease": "cubic-bezier(.16,1,.3,1)",
+        "beat_ms": 440
+      },
+      "rebrand": false,
+      "sprints": [
+        13,
+        16
+      ]
+    },
+    {
+      "n": 5,
+      "name": "Keynote",
+      "line": "The product, on stage.",
+      "family": "Archivo",
+      "width": 110,
+      "face": "Archivo 110%",
+      "weight": 800,
+      "case": "lower",
+      "align": "center",
+      "palette": {
+        "ground": "#08090c",
+        "ink": "#f5f5f2",
+        "accent": "#5b77ff",
+        "second": "#17191f"
+      },
+      "radius": "8px",
+      "rule": "hairline 1px",
+      "density": "airy",
+      "ornament": "corner ticks",
+      "size": 60,
+      "tracking": "-0.04em",
+      "motion": {
+        "ease": "cubic-bezier(.87,0,.13,1)",
+        "beat_ms": 1200
+      },
+      "rebrand": false,
+      "sprints": [
+        17,
+        20
+      ]
+    },
+    {
+      "n": 6,
+      "name": "Ecosystem",
+      "line": "One product, many surfaces.",
+      "family": "Archivo",
+      "width": 110,
+      "face": "Archivo 110%",
+      "weight": 800,
+      "case": "lower",
+      "align": "left",
+      "palette": {
+        "ground": "#ffffff",
+        "ink": "#0f1115",
+        "accent": "#1f3fd6",
+        "second": "#ffb020"
+      },
+      "radius": "12px",
+      "rule": "hairline 1px",
+      "density": "airy",
+      "ornament": "glyph chips",
+      "size": 60,
+      "tracking": "-0.04em",
+      "motion": {
+        "ease": "cubic-bezier(.33,1,.68,1)",
+        "beat_ms": 460
+      },
+      "rebrand": false,
+      "sprints": [
+        21,
+        24
+      ]
+    },
+    {
+      "n": 7,
+      "name": "Editorial",
+      "line": "A company with something to say.",
+      "family": "Newsreader",
+      "width": 100,
+      "face": "Newsreader",
+      "weight": 400,
+      "case": "sentence",
+      "align": "center",
+      "palette": {
+        "ground": "#f3ede2",
+        "ink": "#1b1712",
+        "accent": "#1b2f9e",
+        "second": "#e5dccb"
+      },
+      "radius": "0",
+      "rule": "double 4px",
+      "density": "regular",
+      "ornament": "folios",
+      "size": 81,
+      "tracking": "-0.02em",
+      "motion": {
+        "ease": "cubic-bezier(.37,0,.63,1)",
+        "beat_ms": 1300
+      },
+      "rebrand": true,
+      "sprints": [
+        25,
+        28
+      ]
+    },
+    {
+      "n": 8,
+      "name": "Signal",
+      "line": "Unmissable, by design.",
+      "family": "Archivo",
+      "width": 62,
+      "face": "Archivo 62%",
+      "weight": 900,
+      "case": "upper",
+      "align": "center",
+      "palette": {
+        "ground": "#ffe14d",
+        "ink": "#0b0b0b",
+        "accent": "#1f3fd6",
+        "second": "#ffffff"
+      },
+      "radius": "0",
+      "rule": "double 4px",
+      "density": "regular",
+      "ornament": "folios",
+      "size": 87,
+      "tracking": "0",
+      "motion": {
+        "ease": "cubic-bezier(.5,0,.75,0)",
+        "beat_ms": 320
+      },
+      "rebrand": false,
+      "sprints": [
+        29,
+        32
+      ]
+    },
+    {
+      "n": 9,
+      "name": "Annual Review",
+      "line": "A considered account of the year so far.",
+      "family": "Newsreader",
+      "width": 100,
+      "face": "Newsreader",
+      "weight": 300,
+      "case": "sentence",
+      "align": "center",
+      "palette": {
+        "ground": "#f6f3ec",
+        "ink": "#16140f",
+        "accent": "#1b2f9e",
+        "second": "#e5dccb"
+      },
+      "radius": "0",
+      "rule": "double 4px",
+      "density": "regular",
+      "ornament": "folios",
+      "size": 84,
+      "tracking": "-0.02em",
+      "motion": {
+        "ease": "cubic-bezier(.45,0,.55,1)",
+        "beat_ms": 1000
+      },
+      "rebrand": false,
+      "sprints": [
+        33,
+        36
+      ]
+    },
+    {
+      "n": 10,
+      "name": "Velocity",
+      "line": "Faster, at every step.",
+      "family": "Archivo",
+      "width": 125,
+      "face": "Archivo 125%",
+      "weight": 800,
+      "case": "lower",
+      "align": "center",
+      "palette": {
+        "ground": "#ffffff",
+        "ink": "#0f1115",
+        "accent": "#2747ff",
+        "second": "#ff6a2b"
+      },
+      "radius": "0",
+      "rule": "double 4px",
+      "density": "regular",
+      "ornament": "folios",
+      "size": 53,
+      "tracking": "-0.04em",
+      "motion": {
+        "ease": "cubic-bezier(.19,1,.22,1)",
+        "beat_ms": 260
+      },
+      "rebrand": false,
+      "sprints": [
+        37,
+        40
+      ]
+    },
+    {
+      "n": 11,
+      "name": "Depth",
+      "line": "Room to think.",
+      "family": "Archivo",
+      "width": 125,
+      "face": "Archivo 125%",
+      "weight": 500,
+      "case": "lower",
+      "align": "center",
+      "palette": {
+        "ground": "#0b1222",
+        "ink": "#ece8df",
+        "accent": "#7088ff",
+        "second": "#18213a"
+      },
+      "radius": "0",
+      "rule": "hairline 1px",
+      "density": "airy",
+      "ornament": "folios",
+      "size": 56,
+      "tracking": "-0.04em",
+      "motion": {
+        "ease": "cubic-bezier(.61,1,.88,1)",
+        "beat_ms": 1500
+      },
+      "rebrand": false,
+      "sprints": [
+        41,
+        44
+      ]
+    },
+    {
+      "n": 12,
+      "name": "Horizon",
+      "line": "Everything we have built, at full scale.",
+      "family": "Archivo",
+      "width": 125,
+      "face": "Archivo 125%",
+      "weight": 900,
+      "case": "upper",
+      "align": "justify",
+      "palette": {
+        "ground": "#1f3fd6",
+        "ink": "#ffffff",
+        "accent": "#ffe14d",
+        "second": "#142ea8"
+      },
+      "radius": "0",
+      "rule": "heavy 6px",
+      "density": "dense",
+      "ornament": "full-bleed bands",
+      "size": 48,
+      "tracking": "0",
+      "motion": {
+        "ease": "cubic-bezier(.65,0,.35,1)",
+        "beat_ms": 800
+      },
+      "rebrand": true,
+      "sprints": [
+        45,
+        48
+      ]
+    },
+    {
+      "n": 13,
+      "name": "Core",
+      "line": "Back to what made us.",
+      "family": "Archivo",
+      "width": 100,
+      "face": "Archivo 100%",
+      "weight": 650,
+      "case": "lower",
+      "align": "left",
+      "palette": {
+        "ground": "#ffffff",
+        "ink": "#0f1115",
+        "accent": "#2645e6",
+        "second": "#e9ecf6"
+      },
+      "radius": "6px",
+      "rule": "hairline 1px",
+      "density": "airy",
+      "ornament": "none",
+      "size": 67,
+      "tracking": "-0.04em",
+      "motion": {
+        "ease": "cubic-bezier(.22,.61,.36,1)",
+        "beat_ms": 600
+      },
+      "rebrand": false,
+      "sprints": [
+        49,
+        52
+      ]
+    }
+  ]
+}
