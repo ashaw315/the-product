@@ -30,7 +30,7 @@ body {
   --font-body: var(--font-archivo);
   --paper: var(--era-ground);
   --ink: var(--era-ink);
-  --ink-30: color-mix(in srgb, var(--era-ink) 55%, var(--era-ground));
+  --ink-30: color-mix(in srgb, var(--era-ink) 72%, var(--era-ground));
   --ink-12: color-mix(in srgb, var(--era-ink) 16%, var(--era-ground));
   --blue: var(--era-accent);
   --red: #e5361b;

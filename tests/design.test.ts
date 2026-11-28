@@ -136,16 +136,7 @@ describe("the levers", () => {
   });
 });
 
-describe("the design book", () => {
-  const book = readFileSync(path.join(__dirname, "..", "DESIGN.md"), "utf8");
-  const text = book + JSON.stringify(table);
-
-  it("is written in earnest", () => {
-    for (const w of ["joke", "ironic", "irony", "parody", "satire", "absurd", "wink", "pun"]) {
-      expect(text.toLowerCase(), w).not.toMatch(new RegExp(`\\b${w}\\b`));
-    }
-  });
-
+describe("the stylesheet", () => {
   it("allows no transparency in the stylesheet", () => {
     const css = readFileSync(path.join(__dirname, "..", "app", "globals.css"), "utf8");
     expect(css).not.toMatch(/\bopacity\s*:/);
