@@ -1,0 +1,74 @@
+#!/usr/bin/env node
+// Writes the loop's one-line status for the day, and emails the owner the
+// same day when a sprint failed or is late.
+//
+//   node status.mjs --sprint 3 --action build --outcome failure --note "..."
+//          --missing 2,3 --run-url https://...
+//
+// The line goes to the loop_status table (append-only) and the run's
+// summary. A failure or a late sprint also sends an email when RESEND_API_KEY
+// and ALERT_EMAIL are set, and always exits non-zero so GitHub's own failure
+// notice goes out too.
+
+import { pathToFileURL } from "node:url";
+import { connect } from "../lib/db.mjs";
+import { arg, summary } from "./lib.mjs";
+
+export function statusLine({ date, sprint, action, outcome, note, missing }) {
+  const parts = [date, sprint ? `Sprint ${sprint}` : "No sprint due", `${action}: ${outcome}`];
+  if (note) parts.push(note);
+  if (missing.length) parts.push(`late: Sprint ${missing.join(", ")}`);
+  return parts.join(" · ");
+}
+
+export const needsAlert = ({ outcome, missing, action }) =>
+  outcome === "failure" || action === "blocked" || missing.length > 0;
+
+async function email(subject, text) {
+  const key = process.env.RESEND_API_KEY;
+  const to = process.env.ALERT_EMAIL;
+  if (!key || !to) return false;
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: process.env.ALERT_FROM || "the product <onboarding@resend.dev>", to: [to], subject, text }),
+  });
+  if (!res.ok) console.error(`The alert email was not sent (HTTP ${res.status}).`);
+  return res.ok;
+}
+
+async function main() {
+  const s = {
+    date: new Date().toISOString().slice(0, 10),
+    sprint: Number(arg("sprint", "0")) || 0,
+    action: arg("action", "idle"),
+    outcome: arg("outcome", "success"),
+    note: arg("note", ""),
+    missing: (arg("missing", "") || "").split(",").filter(Boolean).map(Number),
+  };
+  const line = statusLine(s);
+  summary(line);
+
+  const db = connect();
+  try {
+    await db.query(
+      `insert into loop_status (sprint_number, action, outcome, line, run_url) values ($1, $2, $3, $4, $5)`,
+      [s.sprint || null, s.action, s.outcome, line, arg("run-url", null)],
+    );
+  } catch (error) {
+    console.error(`The status line was not saved: ${error.message}`);
+    s.outcome = "failure";
+  } finally {
+    await db.end();
+  }
+
+  if (needsAlert(s)) {
+    const subject = s.missing.length
+      ? `the product: Sprint ${s.missing.join(", ")} has not shipped`
+      : `the product: Sprint ${s.sprint} needs attention (${s.action})`;
+    await email(subject, `${line}\n\n${arg("run-url", "")}`);
+    process.exitCode = 1;
+  }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await main();

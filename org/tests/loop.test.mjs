@@ -1,0 +1,157 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import { calendar, dueSprint, nextStep, sprintStart, LAST_SPRINT } from "../loop/calendar.mjs";
+import { brief, budgetFor, isEraStart, BUDGET, ERA_SPRINT_BUDGET } from "../loop/build-prompt.mjs";
+import { prBody, prTitle } from "../loop/pr-body.mjs";
+import { ticketsInCommits } from "../loop/finish-build.mjs";
+import { needsAlert, statusLine } from "../loop/status.mjs";
+import { check, PROTECTED } from "../../ci/guard.mjs";
+import { matches, wordsFrom } from "../../ci/word-scan.mjs";
+
+const cal = calendar({});
+const at = (iso) => new Date(iso);
+const state = (planned, built, shipped, pr = null) => ({ planned, built, shipped, pr });
+
+test("Sprint 1 starts on Monday 4 January 2027, and each sprint lasts a week", () => {
+  assert.equal(sprintStart(1, cal).toISOString(), "2027-01-04T09:00:00.000Z");
+  assert.equal(sprintStart(2, cal).toISOString(), "2027-01-11T09:00:00.000Z");
+  assert.equal(dueSprint(at("2027-01-04T08:59:00Z"), cal), 0);
+  assert.equal(dueSprint(at("2027-01-04T09:00:00Z"), cal), 1);
+  assert.equal(dueSprint(at("2027-01-10T23:00:00Z"), cal), 1);
+  assert.equal(dueSprint(at("2028-06-01T00:00:00Z"), cal), LAST_SPRINT);
+});
+
+test("the calendar can be moved for a rehearsal", () => {
+  const fast = calendar({ LOOP_EPOCH: "2026-12-21T00:00:00Z", LOOP_PERIOD_HOURS: "2" });
+  assert.equal(dueSprint(at("2026-12-21T05:00:00Z"), fast), 3);
+  assert.throws(() => calendar({ LOOP_EPOCH: "soon" }));
+  assert.throws(() => calendar({ LOOP_PERIOD_HOURS: "0" }));
+});
+
+test("before Sprint 1 is due, the loop does nothing", () => {
+  const step = nextStep(at("2026-12-30T09:00:00Z"), state(0, 0, 0), cal);
+  assert.equal(step.action, "idle");
+  assert.deepEqual(step.missing, []);
+});
+
+test("a due sprint is planned, then built, then waits, then ships", () => {
+  const monday = at("2027-01-04T09:17:00Z");
+  assert.deepEqual(nextStep(monday, state(0, 0, 0), cal).action, "plan");
+  assert.deepEqual(nextStep(monday, state(1, 0, 0), cal).action, "build");
+  assert.deepEqual(nextStep(monday, state(1, 1, 0), cal).action, "build");
+  assert.deepEqual(nextStep(monday, state(1, 1, 0, { number: 9, state: "OPEN" }), cal).action, "wait");
+  assert.deepEqual(nextStep(monday, state(1, 1, 0, { number: 9, state: "MERGED" }), cal).action, "ship");
+  assert.deepEqual(nextStep(monday, state(1, 1, 0, { number: 9, state: "CLOSED" }), cal).action, "blocked");
+  assert.deepEqual(nextStep(monday, state(1, 1, 1), cal).action, "idle");
+});
+
+test("a sprint still unshipped a day after it started is late", () => {
+  const tuesday = at("2027-01-05T09:17:00Z");
+  assert.deepEqual(nextStep(tuesday, state(1, 1, 0, { number: 9, state: "OPEN" }), cal).missing, [1]);
+  assert.deepEqual(nextStep(at("2027-01-04T20:00:00Z"), state(1, 1, 0), cal).missing, []);
+  assert.deepEqual(nextStep(at("2027-01-12T08:00:00Z"), state(0, 0, 0), cal).missing, [1]);
+  assert.deepEqual(nextStep(at("2027-01-12T10:00:00Z"), state(0, 0, 0), cal).missing, [1, 2]);
+});
+
+test("a late sprint is still the next one built: sprints are never skipped", () => {
+  const step = nextStep(at("2027-01-20T09:17:00Z"), state(0, 0, 0), cal);
+  assert.equal(step.action, "plan");
+  assert.equal(step.sprint, 1);
+  assert.deepEqual(step.missing, [1, 2, 3]);
+});
+
+test("after the last sprint ships, the loop is done", () => {
+  assert.equal(nextStep(at("2028-06-01T00:00:00Z"), state(53, 53, 53), cal).action, "done");
+});
+
+test("an era's first sprint has the lower spend ceiling", () => {
+  assert.deepEqual([1, 2, 4, 5, 9, 49, 53].map(isEraStart), [false, false, false, true, true, true, false]);
+  assert.equal(budgetFor(4), BUDGET);
+  assert.equal(budgetFor(5), ERA_SPRINT_BUDGET);
+  assert.ok(ERA_SPRINT_BUDGET < BUDGET);
+});
+
+const tickets = [
+  {
+    id: "PM-3-1",
+    title: "Update to the Building stamp",
+    kind: "update",
+    priority: "P1",
+    estimate: "S",
+    element_id: "home.scaffold",
+    route: "/",
+    department: "Brand",
+    acceptance_criteria: ["The update sits over the stamp."],
+  },
+  { id: "PM-3-2", title: "Release index", kind: "feature", priority: "P1", estimate: "M", route: "/releases", acceptance_criteria: "[]" },
+];
+
+test("the brief gives the engineer the tickets and the rules, and nothing else", () => {
+  const text = brief(3, tickets, [{ ticket_id: "PM-3-1", department: "Essence", property: "ink", note: "Less ink." }]);
+  assert.match(text, /### PM-3-1: Update to the Building stamp/);
+  assert.match(text, /<Reversal sprint=\{3\} department="Brand">/);
+  assert.match(text, /<Deprecated>/);
+  assert.match(text, /- Essence \(ink\): Less ink\./);
+  assert.match(text, /CLAUDE\.md/);
+  assert.match(text, /Commit once per ticket/);
+  assert.match(text, /Do not push, open a pull request or merge/);
+  assert.doesNotMatch(text, /vision/i);
+});
+
+test("the pull request has a clean title and the standard sections", () => {
+  assert.equal(prTitle(3, "  A release index. "), "Sprint 3: A release index");
+  assert.equal(prTitle(3, ""), "Sprint 3: Weekly release");
+  const body = prBody({
+    sprint: { number: 3, department: "Brand", pm_name: "R. Ito", pm_title: "Head of Brand", prd: { proposed_solution: "We add an index.", success_metrics: ["getFeatureCount() grows."] } },
+    tickets,
+    built: ["PM-3-1"],
+  });
+  for (const heading of ["## Summary", "## What changed", "## Carried forward", "## Success metrics", "## How it was tested", "## Notes"]) {
+    assert.ok(body.includes(heading), heading);
+  }
+  assert.match(body, /\*\*PM-3-1\*\* Update to the Building stamp \(`\/`\)/);
+  assert.match(body, /lead the plan for Sprint 4/);
+});
+
+test("built tickets are read from the commit subjects, in order, once each", () => {
+  const subjects = ["PM-3-2: Add the index", "Merge branch", "PM-3-2: Fix the test", "PM-30-1: other sprint", "PM-3-1 wording"];
+  assert.deepEqual(ticketsInCommits(subjects, 3), ["PM-3-2", "PM-3-1"]);
+});
+
+test("the status line is one line, and a failure or a late sprint raises an alert", () => {
+  const s = { date: "2027-01-04", sprint: 1, action: "build", outcome: "success", note: "4 commits", missing: [] };
+  assert.equal(statusLine(s), "2027-01-04 · Sprint 1 · build: success · 4 commits");
+  assert.equal(needsAlert(s), false);
+  assert.equal(needsAlert({ ...s, outcome: "failure" }), true);
+  assert.equal(needsAlert({ ...s, action: "blocked" }), true);
+  assert.equal(needsAlert({ ...s, missing: [1] }), true);
+  assert.match(statusLine({ ...s, sprint: 0, action: "idle", note: "", missing: [1, 2] }), /No sprint due · idle: success · late: Sprint 1, 2/);
+});
+
+test("the guard keeps builds off the foundation and keeps earlier work", () => {
+  const size = (f) => (f === "app/empty.tsx" ? 0 : 100);
+  const { protectedFiles, removed } = check(
+    [
+      { status: "M", file: "CLAUDE.md" },
+      { status: "M", file: "package.json" },
+      { status: "A", file: "app/releases/page.tsx" },
+      { status: "D", file: "app/components/Old.tsx" },
+      { status: "M", file: "app/empty.tsx" },
+      { status: "M", file: "app/page.tsx" },
+    ],
+    size,
+  );
+  assert.deepEqual(protectedFiles, ["CLAUDE.md", "package.json"]);
+  assert.deepEqual(removed, ["app/components/Old.tsx", "app/empty.tsx"]);
+  for (const f of ["org/plan.mjs", "ci/guard.mjs", ".github/workflows/sprint.yml", "FRONTEND-DESIGN.md", "licenses/x.txt"]) {
+    assert.ok(PROTECTED.some((p) => p.test(f)), f);
+  }
+});
+
+test("the word scan matches whole words in any case and reports only line numbers", () => {
+  const words = wordsFrom("Alpha, beta\n\n gamma ");
+  assert.deepEqual(words, ["alpha", "beta", "gamma"]);
+  assert.deepEqual(matches("one\nan ALPHA here\nalphabet\nbeta.\nnot betamax", words), [2, 4]);
+  assert.deepEqual(wordsFrom(undefined), []);
+});

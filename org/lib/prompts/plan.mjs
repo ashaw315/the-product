@@ -37,6 +37,8 @@ Release notes for the previous sprint. Announce what it delivered, in the presen
 
 The diagram. Valid Mermaid source for the product's architecture, the user's journey through it, or the roadmap ("flowchart TD", "graph LR", "gantt" or "mindmap"). It must render without errors: 5 to 12 nodes, and node labels in plain words with no parentheses, quotes, colons or semicolons. Use \\n for line breaks inside the JSON string. Add a short caption such as "Fig 1. The user's journey through the product."
 
+The pull request. Each sprint ships as one pull request, and its description is assembled from what you write: the PRD's proposed solution is its summary, each ticket is a line of what changed, and the success metrics are how it is judged. Write them as finished prose a reviewer can read cold: full sentences, the reason as well as the change, no shorthand.
+
 Voice: "we" and "the user", never "I". Confident, specific and serious. Name no one but the lead.`;
 }
 

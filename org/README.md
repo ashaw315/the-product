@@ -50,7 +50,7 @@ is written and the next run plans the sprint again.
 ```sh
 npm ci
 npm test                       # the rules, the roadmap and the planner
-npm run rehearse -- --sprints 4  # an empty local database, four sprints, no API
+npm run rehearse -- --sprints 4  # an empty local database, four sprints through the loop's steps, no API
 node plan.mjs --dry-run        # plan the next sprint and print it
 node plan.mjs                  # plan the next sprint and write it
 node capture.mjs               # capture every page for the record
@@ -66,11 +66,47 @@ another.
 `GITHUB_REPOSITORY`. Each sprint's captures and their SHA-256 manifest go to
 that sprint's GitHub release (`sprint-0001` and on).
 
+## The daily loop
+
+`loop/` holds the steps of the daily workflow (`.github/workflows/sprint.yml`):
+
+1. **The gate** (`loop/gate.mjs`) reads the calendar (`loop/calendar.mjs`) and
+   the record, and decides today's step: plan, build, wait, ship, blocked, idle
+   or done. Sprints are never skipped: a late sprint is still the next one built.
+2. **The plan** is written to a file, scanned for listed words, then saved with
+   `plan.mjs --from`.
+3. **The brief** (`loop/build-prompt.mjs`) gives the engineer the sprint's
+   tickets and their review requirements, and nothing else. It sets the spend
+   ceiling: $1.85, or $1.60 on a sprint that opens a new era.
+4. **The build** is recorded from the commit subjects, which start with the
+   ticket id (`loop/finish-build.mjs`). Unbuilt tickets carry forward.
+5. **The pull request** (`loop/pr-body.mjs`) has a clean title and a summary,
+   what changed, what carried forward, success metrics, testing and notes.
+6. **The ship** (`loop/ship.mjs`) records the sprint and its features as shipped
+   once the pull request has merged.
+7. **The status** (`loop/status.mjs`) writes one line per run to `loop_status`
+   and emails the owner the same day when a sprint fails or is late.
+
+The planning calls and the build fall back to `claude-haiku-4-5` when the main
+model is unavailable (`FALLBACK_MODEL`).
+
+## Resetting to Sprint 0
+
+```sh
+node reset.mjs                              # print what would be cleared
+node reset.mjs --confirm reset-to-sprint-0  # clear it and re-seed Sprint 0
+```
+
+Save the database's data first. The reset runs in one transaction: the schema,
+`db/reset-sprint-0.sql`, the Sprint 0 seed, every migration and the foundation
+(`db/seed-foundation.sql`).
+
 ## The database
 
 `db/schema.sql` creates the base tables and `db/seed-sprint-0.sql` writes
-Sprint 0. The migrations in `db/migrations/` add the planning tables, in order,
-and can be run more than once.
+Sprint 0. The migrations in `db/migrations/` add the planning tables and the
+loop's columns and status table, in order, and `db/seed-foundation.sql` adds the
+homepage's elements. Each can be run more than once (`lib/setup.mjs`).
 
 ## Layout
 
@@ -79,6 +115,9 @@ and can be run more than once.
 | `plan.mjs` | Plans the next sprint |
 | `capture.mjs` | Captures every page of the product |
 | `rehearse.mjs` | Rehearses several sprints on an empty local database |
+| `reset.mjs` | Resets a database to Sprint 0 |
+| `loop/` | The daily loop's steps |
+| `lib/setup.mjs` | The database's setup files, in order |
 | `lib/planner.mjs` | The order of the planning calls and the checks |
 | `lib/prompts/` | What each call is told |
 | `lib/departments.mjs`, `lib/roster.mjs` | The departments, their leads and titles |
