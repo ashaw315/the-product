@@ -6,7 +6,7 @@ import { brief, budgetFor, isEraStart, BUDGET, ERA_SPRINT_BUDGET } from "../loop
 import { prBody, prTitle } from "../loop/pr-body.mjs";
 import { ticketsInCommits } from "../loop/finish-build.mjs";
 import { needsAlert, statusLine } from "../loop/status.mjs";
-import { check, PROTECTED, elementIds, ratchetHolds, sprintOfBranch } from "../../ci/guard.mjs";
+import { check, PROTECTED, elementIds, ratchetHolds, sprintOfBranch, collectionsHold } from "../../ci/guard.mjs";
 import { matches, wordsFrom } from "../../ci/word-scan.mjs";
 
 const cal = calendar({});
@@ -155,6 +155,10 @@ test("elements stay, in their order, on every page", () => {
   assert.ok(ratchetHolds(before, ["home.line", "new.one", "home.note", "home.scaffold"]));
   assert.ok(!ratchetHolds(before, ["home.line", "home.scaffold"]), "removed");
   assert.ok(!ratchetHolds(before, ["home.note", "home.line", "home.scaffold"]), "reordered");
+  const votes = { collections: { votes: { kind: "choice", choices: ["a", "b"] } } };
+  assert.ok(collectionsHold(votes, { collections: { ...votes.collections, presses: { kind: "count" } } }));
+  assert.ok(!collectionsHold(votes, { collections: {} }));
+  assert.ok(!collectionsHold(votes, { collections: { votes: { kind: "choice", choices: ["a"] } } }));
 });
 
 test("only the loop writes the record: a build adds its own sprint's files and nothing else", () => {

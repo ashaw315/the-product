@@ -71,6 +71,13 @@ export function recordAllowed({ status, file }, sprint) {
   );
 }
 
+// A shipped collection keeps its name and its declaration.
+export function collectionsHold(before, after) {
+  const b = before?.collections ?? {};
+  const a = after?.collections ?? {};
+  return Object.keys(b).every((name) => JSON.stringify(a[name]) === JSON.stringify(b[name]));
+}
+
 export function check(entries, sizeOf, { sprint = null, strict = false } = {}) {
   const protectedFiles = entries
     .filter(({ file }) => PROTECTED.some((p) => p.test(file)))
@@ -132,6 +139,12 @@ function main() {
   if (removed.length) {
     console.error("Earlier work was deleted or emptied. Pages, components and tests stay; build on top of them:");
     for (const f of removed) console.error("  " + f);
+  }
+  if (entries.some(({ status, file }) => status === "M" && file === "app/collections.json")) {
+    const before = JSON.parse(execSync(`git show ${ref}:app/collections.json`, { encoding: "utf8" }));
+    if (!collectionsHold(before, JSON.parse(readFileSync("app/collections.json", "utf8")))) {
+      reordered.push("app/collections.json (a shipped collection was changed or removed)");
+    }
   }
   if (reordered.length) {
     console.error("Elements were removed or reordered. Every element stays, in its order; place changes over it:");
