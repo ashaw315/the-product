@@ -15,6 +15,10 @@ export const MAX_ROUTES = 300;
 // The era a sprint is in: four sprints an era, thirteen eras.
 export const eraForSprint = (n) => Math.min(13, Math.max(1, Math.ceil(n / 4)));
 
+// The archive viewer shows the record itself, so it is not part of it; nor are
+// API routes and Next's own files.
+export const recordable = (route) => !/^\/(api|_next|archive)(\/|$)/.test(route);
+
 // Every static page under app/: route groups and private folders drop out,
 // API routes and dynamic segments are left to the crawl.
 export function routesFromApp(appDir) {
@@ -32,7 +36,7 @@ export function routesFromApp(appDir) {
     }
   };
   walk(appDir, []);
-  return [...new Set(routes)].sort();
+  return [...new Set(routes)].filter(recordable).sort();
 }
 
 // The route an href points to on the same site, or null.
@@ -45,7 +49,7 @@ export function routeOf(href, pageUrl) {
   }
   if (url.origin !== new URL(pageUrl).origin) return null;
   let path = decodeURIComponent(url.pathname).replace(/\/+$/, "") || "/";
-  if (/^\/(api|_next)(\/|$)|^\/archive\//.test(path)) return null;
+  if (!recordable(path)) return null;
   if (extname(path)) return null;
   if (!/^\/[A-Za-z0-9/_\-.]*$/.test(path)) return null;
   return path;

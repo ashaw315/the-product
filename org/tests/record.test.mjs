@@ -45,7 +45,7 @@ test("reads only same-site page links", () => {
   assert.equal(routeOf("https://example.com/", at), null);
   assert.equal(routeOf("/api/store/votes", at), null);
   assert.equal(routeOf("/archive/sprint-0001", at), null);
-  assert.equal(routeOf("/archive", at), "/archive");
+  assert.equal(routeOf("/archive", at), null);
   assert.equal(routeOf("/report.pdf", at), null);
   assert.equal(routeOf("mailto:a@b.c", at), null);
 });
