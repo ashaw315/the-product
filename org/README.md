@@ -73,8 +73,8 @@ and every page they link to, up to 300. For each page it:
   `public/archive/sprint-NNNN/<route>/`, with scripts removed and links pointed
   at the same sprint's copies;
 - compares it with the last sprint's copy by checksum. A page that changed gets
-  print files (a 2x full-page PNG and a tiled vector PDF, plus the line's crop
-  on the homepage); a page that didn't gets a small page pointing at the copy
+  print files (a 2x full-page PNG and a vector PDF cut to the page's own
+  height, plus the line's crop on the homepage); a page that didn't gets a small page pointing at the copy
   from the sprint that last changed it;
 - takes a first-screen view (a JPEG) of each page that changed, for the
   composition check;
