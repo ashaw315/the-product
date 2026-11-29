@@ -6,7 +6,7 @@ import { brief, budgetFor, isEraStart, BUDGET, ERA_SPRINT_BUDGET } from "../loop
 import { prBody, prTitle } from "../loop/pr-body.mjs";
 import { ticketsInCommits } from "../loop/finish-build.mjs";
 import { needsAlert, statusLine } from "../loop/status.mjs";
-import { check, PROTECTED } from "../../ci/guard.mjs";
+import { check, PROTECTED, elementIds, ratchetHolds, sprintOfBranch } from "../../ci/guard.mjs";
 import { matches, wordsFrom } from "../../ci/word-scan.mjs";
 
 const cal = calendar({});
@@ -147,6 +147,36 @@ test("the guard keeps builds off the foundation and keeps earlier work", () => {
   for (const f of ["org/plan.mjs", "ci/guard.mjs", ".github/workflows/sprint.yml", "FRONTEND-DESIGN.md", "licenses/x.txt"]) {
     assert.ok(PROTECTED.some((p) => p.test(f)), f);
   }
+});
+
+test("elements stay, in their order, on every page", () => {
+  const before = elementIds(`<div data-element="home.line" /><p data-element={"home.note"} /><i data-element='home.scaffold' />`);
+  assert.deepEqual(before, ["home.line", "home.note", "home.scaffold"]);
+  assert.ok(ratchetHolds(before, ["home.line", "new.one", "home.note", "home.scaffold"]));
+  assert.ok(!ratchetHolds(before, ["home.line", "home.scaffold"]), "removed");
+  assert.ok(!ratchetHolds(before, ["home.note", "home.line", "home.scaffold"]), "reordered");
+});
+
+test("only the loop writes the record: a build adds its own sprint's files and nothing else", () => {
+  const entries = [
+    { status: "A", file: "public/archive/sprint-0003/index.html" },
+    { status: "A", file: "public/archive/_assets/ab12.css" },
+    { status: "M", file: "public/archive/manifest.json" },
+    { status: "A", file: "ledger/sprint-0003.json" },
+    { status: "A", file: "public/archive/sprint-0002/late.html" },
+    { status: "M", file: "public/archive/sprint-0001/index.html" },
+    { status: "M", file: "ledger/sprint-0001.json" },
+  ];
+  const size = () => 100;
+  assert.deepEqual(check(entries, size, { sprint: 3 }).protectedFiles, [
+    "public/archive/sprint-0002/late.html",
+    "public/archive/sprint-0001/index.html",
+    "ledger/sprint-0001.json",
+  ]);
+  assert.equal(check(entries, size, { sprint: 3, strict: true }).protectedFiles.length, entries.length);
+  assert.equal(check(entries, size).protectedFiles.length, entries.length, "no sprint branch, no record");
+  assert.equal(sprintOfBranch("sprint-3-build"), 3);
+  assert.equal(sprintOfBranch("main"), null);
 });
 
 test("the word scan matches whole words in any case and reports only line numbers", () => {
