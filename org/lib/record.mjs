@@ -45,7 +45,7 @@ export function routeOf(href, pageUrl) {
   }
   if (url.origin !== new URL(pageUrl).origin) return null;
   let path = decodeURIComponent(url.pathname).replace(/\/+$/, "") || "/";
-  if (/^\/(api|archive|_next)(\/|$)/.test(path)) return null;
+  if (/^\/(api|_next)(\/|$)|^\/archive\//.test(path)) return null;
   if (extname(path)) return null;
   if (!/^\/[A-Za-z0-9/_\-.]*$/.test(path)) return null;
   return path;

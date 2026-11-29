@@ -15,9 +15,12 @@ import { archiveFile, tagFor } from "./lib/record.mjs";
 
 const { values: args, positionals } = parseArgs({
   allowPositionals: true,
-  options: { out: { type: "string", default: "record-out" } },
+  options: {
+    out: { type: "string", default: "record-out" },
+    root: { type: "string", default: fileURLToPath(new URL("..", import.meta.url)) },
+  },
 });
-const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const ROOT = resolve(args.root);
 const problems = [];
 const fail = (p) => problems.push(p);
 

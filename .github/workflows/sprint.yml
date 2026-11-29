@@ -236,6 +236,8 @@ jobs:
       contents: write
       pull-requests: write
       actions: write
+    outputs:
+      pr: ${{ steps.pr.outputs.number }}
     env:
       SPRINT: ${{ needs.gate.outputs.sprint }}
       BRANCH: sprint-${{ needs.gate.outputs.sprint }}-build
@@ -268,7 +270,10 @@ jobs:
           git switch "$BRANCH"
           git log --format=%s origin/main..HEAD > "$RUNNER_TEMP/subjects.txt"
 
+      # Strict: a build never touches the record; the loop adds it next.
       - name: Check protected paths
+        env:
+          GUARD_STRICT: "1"
         run: node "$RUNNER_TEMP/ci/guard.mjs"
 
       - name: Scan for listed words
@@ -310,6 +315,129 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: node "$RUNNER_TEMP/org/loop/finish-build.mjs" "$SPRINT" --log "$RUNNER_TEMP/subjects.txt" --pr "${{ steps.pr.outputs.number }}"
 
+  # The build is run and recorded here: every page frozen, captured, measured
+  # and its main action pressed, before anything merges. The build's own code
+  # runs in this job, so it holds no write token; the record leaves as a git
+  # bundle and the next job adds it to the branch.
+  record:
+    name: Record
+    needs: [gate, publish]
+    if: always() && needs.publish.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      SPRINT: ${{ needs.gate.outputs.sprint }}
+      BRANCH: sprint-${{ needs.gate.outputs.sprint }}-build
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: sprint-${{ needs.gate.outputs.sprint }}-build
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            org/package-lock.json
+
+      # The recorder is main's own copy, run against the build.
+      - name: Set up main's recorder
+        run: |
+          git worktree add "$RUNNER_TEMP/main" origin/main
+          npm ci --prefix "$RUNNER_TEMP/main/org"
+          npx --prefix "$RUNNER_TEMP/main/org" playwright install --with-deps chromium
+
+      - run: npm ci
+
+      - name: Build the site
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npm run build
+
+      - name: Record every page
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          STORE_SOURCE=record npx next start -p 3000 > "$RUNNER_TEMP/next.log" 2>&1 &
+          for i in $(seq 1 60); do curl -fs -o /dev/null http://127.0.0.1:3000/ && break; sleep 1; done
+          node "$RUNNER_TEMP/main/org/record.mjs" --sprint "$SPRINT" --root "$GITHUB_WORKSPACE" --out "$RUNNER_TEMP/record"
+          node "$RUNNER_TEMP/main/org/record-check.mjs" "$SPRINT" --root "$GITHUB_WORKSPACE" --out "$RUNNER_TEMP/record"
+
+      - name: Commit the record
+        run: |
+          head=$(git rev-parse HEAD)
+          git config user.name "the product"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ledger public/archive
+          git commit -m "Record Sprint $SPRINT" -m "Every page frozen at /archive/sprint-$(printf %04d "$SPRINT"), with its ledger."
+          git bundle create "$RUNNER_TEMP/record/record.bundle" "HEAD" "^$head"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: record-sprint-${{ needs.gate.outputs.sprint }}
+          path: |
+            ${{ runner.temp }}/record
+            ${{ runner.temp }}/next.log
+          retention-days: 30
+
+  # Adds the record to the branch, keeps the print files in the sprint's draft
+  # release, and starts the checks. Runs none of the build's code.
+  finish:
+    name: Finish
+    needs: [gate, publish, record]
+    if: always() && needs.record.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      SPRINT: ${{ needs.gate.outputs.sprint }}
+      BRANCH: sprint-${{ needs.gate.outputs.sprint }}-build
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: org/package-lock.json
+
+      - run: npm ci --prefix org
+
+      - name: Keep main's checks
+        run: cp -r ci org "$RUNNER_TEMP/"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: record-sprint-${{ needs.gate.outputs.sprint }}
+          path: ${{ runner.temp }}/artifact
+
+      # The branch may gain only its own sprint's record: main's guard checks.
+      - name: Add the record to the branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_HEAD_REF: sprint-${{ needs.gate.outputs.sprint }}-build
+        run: |
+          git fetch origin "$BRANCH"
+          git fetch "$RUNNER_TEMP/artifact/record/record.bundle" "HEAD:refs/heads/$BRANCH"
+          git switch "$BRANCH"
+          node "$RUNNER_TEMP/ci/guard.mjs"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$BRANCH"
+
+      - name: Keep the print files in the draft release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node "$RUNNER_TEMP/org/loop/store-record.mjs" "$SPRINT" --dir "$RUNNER_TEMP/artifact/record"
+
       # A pull request opened with this token starts no workflows, so CI is
       # started on the branch here; its checks attach to the branch's head.
       - name: Start the checks
@@ -321,7 +449,7 @@ jobs:
         if: vars.AUTO_MERGE == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh pr merge "${{ steps.pr.outputs.number }}" --auto --merge
+        run: gh pr merge "${{ needs.publish.outputs.pr }}" --auto --merge
 
   ship:
     name: Ship
@@ -329,7 +457,7 @@ jobs:
     if: needs.gate.outputs.action == 'ship' || needs.gate.outputs.action == 'done'
     runs-on: ubuntu-24.04
     permissions:
-      contents: read
+      contents: write
       actions: write
     defaults:
       run:
@@ -353,6 +481,15 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: node loop/ship.mjs "${{ needs.gate.outputs.sprint }}" --pr "${{ needs.gate.outputs.pr }}"
 
+      # The release goes public at the merged commit, and the ledger, the
+      # captures and every new element are written to the database.
+      - name: Record the sprint
+        if: needs.gate.outputs.action == 'ship'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node loop/ship-record.mjs "${{ needs.gate.outputs.sprint }}" --commit "$(git rev-parse HEAD)"
+
       # After the last sprint has shipped, the loop turns itself off.
       - name: Turn the loop off
         if: needs.gate.outputs.action == 'done'
@@ -362,7 +499,7 @@ jobs:
 
   status:
     name: Status
-    needs: [gate, plan, build, publish, ship]
+    needs: [gate, plan, build, publish, record, finish, ship]
     if: always()
     runs-on: ubuntu-24.04
     defaults:

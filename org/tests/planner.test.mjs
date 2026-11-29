@@ -87,16 +87,20 @@ test("book files go to the sprint's release", async () => {
   const calls = [];
   const fakeFetch = async (url, init = {}) => {
     calls.push([init.method ?? "GET", url]);
-    if (url.endsWith("/releases/tags/sprint-0007")) return new Response("", { status: 404 });
+    if (url.includes("/releases?per_page=100")) return Response.json([{ id: 9, tag_name: "sprint-0006" }]);
+    if (url.endsWith("/releases/1")) return Response.json({ id: 1, draft: false, tag_name: "sprint-0007" });
     if (url.endsWith("/releases")) {
       return Response.json({ id: 1, assets: [], upload_url: "https://uploads.github.com/repos/o/r/releases/1/assets{?name,label}" }, { status: 201 });
     }
     return Response.json({ browser_download_url: "https://github.com/o/r/releases/download/sprint-0007/x.png" }, { status: 201 });
   };
   const store = releaseStore({ repo: "o/r", token: "t", fetchImpl: fakeFetch });
-  const release = await store.release(7);
+  const release = await store.release(7, { draft: true });
   const url = await store.upload(release, "x.png", Buffer.from("png"), "image/png");
   assert.equal(url, "https://github.com/o/r/releases/download/sprint-0007/x.png");
   assert.deepEqual(calls.map((c) => c[0]), ["GET", "POST", "POST"]);
   assert.equal(calls[2][1], "https://uploads.github.com/repos/o/r/releases/1/assets?name=x.png");
+  const published = await store.publish({ ...release, draft: true, tag_name: "sprint-0007" }, "abc123");
+  assert.equal(published.draft, false);
+  assert.equal(calls[3][0], "PATCH");
 });

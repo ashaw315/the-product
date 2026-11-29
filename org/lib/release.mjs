@@ -27,21 +27,48 @@ export function releaseStore({ repo, token, fetchImpl = fetch }) {
   }
 
   return {
-    async release(sprintNumber) {
+    // The sprint's release, drafts included, or null.
+    async find(sprintNumber) {
       const tag = tagFor(sprintNumber);
-      const found = await fetchImpl(`${api}/releases/tags/${tag}`, { headers });
-      if (found.status !== 404) return ok(found, `Reading release ${tag}`);
+      for (let page = 1; page <= 5; page++) {
+        const list = await ok(await fetchImpl(`${api}/releases?per_page=100&page=${page}`, { headers }), "Listing releases");
+        const found = list.find((r) => r.tag_name === tag);
+        if (found) return found;
+        if (list.length < 100) break;
+      }
+      return null;
+    },
+
+    // The sprint's release, made if missing. A draft stays private and untagged
+    // until publish(); the loop drafts it before the merge and publishes it at
+    // ship.
+    async release(sprintNumber, { draft = false } = {}) {
+      const found = await this.find(sprintNumber);
+      if (found) return found;
       const created = await fetchImpl(`${api}/releases`, {
         method: "POST",
         headers: { ...headers, "content-type": "application/json" },
         body: JSON.stringify({
-          tag_name: tag,
+          tag_name: tagFor(sprintNumber),
           name: `Sprint ${sprintNumber}`,
           body: `Captures and book files for Sprint ${sprintNumber}.`,
+          draft,
           make_latest: "false",
         }),
       });
-      return ok(created, `Creating release ${tag}`);
+      return ok(created, `Creating release ${tagFor(sprintNumber)}`);
+    },
+
+    // Publishes a draft at the given commit. Returns the release, whose files
+    // now have their public addresses.
+    async publish(release, commit) {
+      if (!release.draft) return release;
+      const res = await fetchImpl(`${api}/releases/${release.id}`, {
+        method: "PATCH",
+        headers: { ...headers, "content-type": "application/json" },
+        body: JSON.stringify({ draft: false, make_latest: "false", ...(commit ? { target_commitish: commit } : {}) }),
+      });
+      return ok(res, `Publishing ${release.tag_name}`);
     },
 
     // Uploads one file to the release, replacing a file of the same name.

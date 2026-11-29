@@ -64,6 +64,7 @@ export default async function RootLayout({
               <Link href="/roadmap">Roadmap</Link>
               <Link href="/research">Research</Link>
               <Link href="/evolution">Evolution</Link>
+              <Link href="/archive">Archive</Link>
               <Link href="/org">Company</Link>
               <Link href="/status">Status</Link>
               <span className="status-chip">

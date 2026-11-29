@@ -92,6 +92,7 @@ export async function getCaptures() {
   return sql`
     select sprint_number, page, image_url, captured_at
     from captures
+    where kind = 'png'
     order by sprint_number desc, page asc
   `;
 }

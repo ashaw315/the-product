@@ -12,7 +12,7 @@
     "rehearse": "node rehearse.mjs",
     "reset": "node reset.mjs",
     "gate": "node loop/gate.mjs",
-    "capture": "node capture.mjs",
+    "record": "node record.mjs",
     "test": "node --test \"tests/*.test.mjs\""
   },
   "dependencies": {
