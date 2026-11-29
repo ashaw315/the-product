@@ -8,7 +8,8 @@
 //     confirmed by its checksum and points to the copy it matches;
 //   - for a page that changed: a full-page PNG at 2x, a vector PDF in tiles of
 //     a fixed height, and (on the homepage) a crop of the line, measured for
-//     ink from the pixels against the era's ground;
+//     ink from the pixels against the era's ground, and a first-screen JPEG
+//     at 1x (the "view") for the design director's composition check;
 //   - reads every element (data-element) with its ink and reach, and presses
 //     the page's main action (data-action="main"), if it has one.
 // It writes the ledger (ledger/sprint-NNNN.json), the archive's manifest and
@@ -298,6 +299,9 @@ for (const { route, html, url, state } of visited) {
     const slug = route === "/" ? "home" : route.slice(1).replace(/\//g, "_");
     const png = await page.screenshot({ fullPage: true });
     entry.files.push(keepFile(`${TAG}-${slug}.png`, png, "png", route));
+    // The first screen at 1x, as the design director sees the page.
+    const view = await page.screenshot({ type: "jpeg", quality: 82, scale: "css" });
+    entry.files.push(keepFile(`${TAG}-${slug}-view.jpg`, view, "view", route));
     await page.emulateMedia({ media: "screen" });
     const pdf = await page.pdf({ width: `${VIEWPORT.width}px`, height: `${TILE_HEIGHT}px`, printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
     entry.files.push(keepFile(`${TAG}-${slug}.pdf`, pdf, "pdf", route));

@@ -7,6 +7,14 @@ name: sprint
 # LOOP_PERIOD_HOURS (default 168, one week). Every run ends with a one-line
 # status, and a failed or late sprint sends an email the same day.
 #
+# The design director works on both sides of the build. Before it, on an
+# era's first sprint, it designs the era from the site as it stands, and it
+# picks the visual moves for the sprint's tickets. After the record, it judges
+# the first screens of the pages the sprint changed: a balanced sprint may
+# merge; one out of balance is rebalanced on the same branch and checked again,
+# up to three checks; after the third, the sprint keeps its update, carries its
+# features to the next plan and merges on the fallback.
+#
 # Secrets: DATABASE_URL, ANTHROPIC_API_KEY, WORD_SCAN_LIST, and for the email
 # RESEND_API_KEY and ALERT_EMAIL. For the release notes, once the accounts
 # exist: INSTAGRAM_USER_ID, INSTAGRAM_TOKEN, THREADS_USER_ID, THREADS_TOKEN.
@@ -114,22 +122,52 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: node plan.mjs --from plan.json
 
+      # The design director: the era on an era's first sprint, and the moves.
+      # A sprint can be built without them, so a failure here is reported and
+      # the build goes on.
+      - name: Design the sprint
+        id: design
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node loop/design.mjs plan "${{ needs.gate.outputs.sprint }}" --out design.json
+
+      - name: Scan the design
+        id: design-scan
+        if: steps.design.outcome == 'success'
+        continue-on-error: true
+        env:
+          WORD_SCAN_LIST: ${{ secrets.WORD_SCAN_LIST }}
+        working-directory: .
+        run: node ci/word-scan.mjs org/design.json
+
+      - name: Save the design
+        if: steps.design.outcome == 'success' && steps.design-scan.outcome == 'success'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: node loop/design.mjs save design.json
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: plan-sprint-${{ needs.gate.outputs.sprint }}
-          path: org/plan.json
+          path: |
+            org/plan.json
+            org/design.json
           if-no-files-found: ignore
 
   # The engineer. Runs with a read-only token and no database: it can change
   # files and commit on the sprint's branch, nothing else. Its commits leave
   # this job as a bundle, and the publish job checks them with main's own
-  # guard before anything is pushed.
+  # guard before anything is pushed. On a rebalance it works on the sprint's
+  # open branch, from the design director's notes.
   build:
     name: Build
     needs: [gate, plan]
     if: >-
-      always() && (needs.gate.outputs.action == 'build' ||
+      always() && (needs.gate.outputs.action == 'build' || needs.gate.outputs.action == 'rebalance' ||
       (needs.gate.outputs.action == 'plan' && needs.plan.result == 'success'))
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -137,6 +175,9 @@ jobs:
       commits: ${{ steps.commits.outputs.count }}
     env:
       SPRINT: ${{ needs.gate.outputs.sprint }}
+      BRANCH: sprint-${{ needs.gate.outputs.sprint }}-build
+      REBALANCE: ${{ needs.gate.outputs.action == 'rebalance' }}
+      BASE: ${{ needs.gate.outputs.action == 'rebalance' && format('origin/sprint-{0}-build', needs.gate.outputs.sprint) || 'origin/main' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -160,7 +201,11 @@ jobs:
         run: |
           git config user.name "the product"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c "sprint-${SPRINT}-build"
+          if [ "$REBALANCE" = "true" ]; then
+            git switch -c "$BRANCH" "origin/$BRANCH"
+          else
+            git switch -c "$BRANCH"
+          fi
 
       # The only step with the database: it writes the brief and the budget.
       - name: Write the brief
@@ -168,7 +213,9 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
-          node org/loop/build-prompt.mjs "$SPRINT" --out "$RUNNER_TEMP/brief.md"
+          flag=""
+          if [ "$REBALANCE" = "true" ]; then flag="--rebalance"; fi
+          node org/loop/build-prompt.mjs "$SPRINT" --out "$RUNNER_TEMP/brief.md" $flag
           delimiter="BRIEF_$(openssl rand -hex 16)"
           { echo "text<<$delimiter"; cat "$RUNNER_TEMP/brief.md"; echo "$delimiter"; } >> "$GITHUB_OUTPUT"
 
@@ -191,7 +238,7 @@ jobs:
 
       - name: Count the commits
         id: first
-        run: echo "count=$(git rev-list --count origin/main..HEAD)" >> "$GITHUB_OUTPUT"
+        run: echo "count=$(git rev-list --count "$BASE..HEAD")" >> "$GITHUB_OUTPUT"
 
       # If the first model failed before committing anything, the fallback
       # model builds the sprint instead.
@@ -214,13 +261,13 @@ jobs:
       - name: Bundle the commits
         id: commits
         run: |
-          count=$(git rev-list --count origin/main..HEAD)
+          count=$(git rev-list --count "$BASE..HEAD")
           echo "count=$count" >> "$GITHUB_OUTPUT"
           if [ "$count" = "0" ]; then
             echo "::error::The build made no commits."
             exit 1
           fi
-          git bundle create "$RUNNER_TEMP/build.bundle" "sprint-${SPRINT}-build" ^origin/main
+          git bundle create "$RUNNER_TEMP/build.bundle" "$BRANCH" "^$BASE"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -228,7 +275,9 @@ jobs:
           path: ${{ runner.temp }}/build.bundle
 
   # Checks the build with main's guard and word scan, then pushes the branch,
-  # opens the pull request, records the build and starts CI on the branch.
+  # opens the pull request, records the build and starts CI on the branch. On
+  # an era's first sprint it adds the era file; on a rebalance it adds the new
+  # commits to the open branch.
   publish:
     name: Publish
     needs: [gate, build]
@@ -239,10 +288,11 @@ jobs:
       pull-requests: write
       actions: write
     outputs:
-      pr: ${{ steps.pr.outputs.number }}
+      pr: ${{ steps.pr.outputs.number || needs.gate.outputs.pr }}
     env:
       SPRINT: ${{ needs.gate.outputs.sprint }}
       BRANCH: sprint-${{ needs.gate.outputs.sprint }}-build
+      REBALANCE: ${{ needs.gate.outputs.action == 'rebalance' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -272,10 +322,19 @@ jobs:
           git switch "$BRANCH"
           git log --format=%s origin/main..HEAD > "$RUNNER_TEMP/subjects.txt"
 
-      # Strict: a build never touches the record; the loop adds it next.
+      # Strict: a build never touches the record; the loop adds it next. A
+      # rebalance is checked against the branch it adds to, and the branch as a
+      # whole against main.
       - name: Check protected paths
         env:
           GUARD_STRICT: "1"
+          GITHUB_BASE_REF: ${{ needs.gate.outputs.action == 'rebalance' && env.BRANCH || 'main' }}
+        run: node "$RUNNER_TEMP/ci/guard.mjs"
+
+      - name: Check the branch against main
+        if: env.REBALANCE == 'true'
+        env:
+          GITHUB_HEAD_REF: ${{ env.BRANCH }}
         run: node "$RUNNER_TEMP/ci/guard.mjs"
 
       - name: Scan for listed words
@@ -283,8 +342,26 @@ jobs:
           WORD_SCAN_LIST: ${{ secrets.WORD_SCAN_LIST }}
         run: node "$RUNNER_TEMP/ci/word-scan.mjs"
 
+      # On an era's first sprint, the era the design director designed (or the
+      # note that its draft stands) joins the era file, in the loop's own commit.
+      - name: Add the era
+        if: env.REBALANCE != 'true'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          node "$RUNNER_TEMP/org/loop/design.mjs" era-file "$SPRINT" --file design/eras-designed.json > "$RUNNER_TEMP/era.txt"
+          cat "$RUNNER_TEMP/era.txt"
+          if grep -q '^changed=true' "$RUNNER_TEMP/era.txt"; then
+            git config user.name "the product"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add design/eras-designed.json
+            git commit -m "$(sed -n 's/^message=//p' "$RUNNER_TEMP/era.txt")"
+            GITHUB_HEAD_REF="$BRANCH" node "$RUNNER_TEMP/ci/guard.mjs"
+          fi
+
       - name: Write the pull request
         id: body
+        if: env.REBALANCE != 'true'
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: node "$RUNNER_TEMP/org/loop/pr-body.mjs" "$SPRINT" --log "$RUNNER_TEMP/subjects.txt" --out "$RUNNER_TEMP/pr-body.md"
@@ -296,6 +373,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if [ "$REBALANCE" = "true" ]; then
+            git push "$remote" "HEAD:refs/heads/$BRANCH"
+            exit 0
+          fi
           if git ls-remote --exit-code "$remote" "refs/heads/$BRANCH" >/dev/null; then
             open=$(gh pr list --head "$BRANCH" --state all --json number --jq length)
             if [ "$open" != "0" ]; then echo "::error::$BRANCH already has a pull request."; exit 1; fi
@@ -305,6 +386,7 @@ jobs:
 
       - name: Open the pull request
         id: pr
+        if: env.REBALANCE != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TITLE: ${{ steps.body.outputs.title }}
@@ -313,9 +395,62 @@ jobs:
           echo "number=${url##*/}" >> "$GITHUB_OUTPUT"
 
       - name: Record the build
+        if: env.REBALANCE != 'true'
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: node "$RUNNER_TEMP/org/loop/finish-build.mjs" "$SPRINT" --log "$RUNNER_TEMP/subjects.txt" --pr "${{ steps.pr.outputs.number }}"
+
+  # After the third check out of balance: the sprint's pages go back to main's,
+  # the update is laid back on top, and the features carry to the next plan.
+  # All in new commits on the branch; nothing is rewritten.
+  fallback:
+    name: Fallback
+    needs: gate
+    if: needs.gate.outputs.action == 'fallback'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      SPRINT: ${{ needs.gate.outputs.sprint }}
+      BRANCH: sprint-${{ needs.gate.outputs.sprint }}-build
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: org/package-lock.json
+
+      - run: npm ci --prefix org
+
+      - name: Keep main's checks
+        run: cp -r ci org "$RUNNER_TEMP/"
+
+      - name: Keep the update, carry the features
+        id: fallback
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GITHUB_HEAD_REF: ${{ env.BRANCH }}
+        run: |
+          git config user.name "the product"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH" "origin/$BRANCH"
+          node "$RUNNER_TEMP/org/loop/design.mjs" fallback "$SPRINT"
+          node "$RUNNER_TEMP/ci/guard.mjs"
+
+      - name: Push the branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$BRANCH"
+
+      - name: Carry the features
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: node "$RUNNER_TEMP/org/loop/design.mjs" carry "$SPRINT" --tickets "${{ steps.fallback.outputs.carried }}"
 
   # The build is run and recorded here: every page frozen, captured, measured
   # and its main action pressed, before anything merges. The build's own code
@@ -323,8 +458,8 @@ jobs:
   # bundle and the next job adds it to the branch.
   record:
     name: Record
-    needs: [gate, publish]
-    if: always() && needs.publish.result == 'success'
+    needs: [gate, publish, fallback]
+    if: always() && (needs.publish.result == 'success' || needs.fallback.result == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -361,10 +496,14 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: npm run build
 
+      # A sprint recorded again (after a rebalance or the fallback) starts its
+      # own record afresh; earlier sprints' records are never touched.
       - name: Record every page
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
+          tag="sprint-$(printf %04d "$SPRINT")"
+          git rm -r -q --ignore-unmatch -- "public/archive/$tag" "ledger/$tag.json"
           STORE_SOURCE=record npx next start -p 3000 > "$RUNNER_TEMP/next.log" 2>&1 &
           for i in $(seq 1 60); do curl -fs -o /dev/null http://127.0.0.1:3000/ && break; sleep 1; done
           node "$RUNNER_TEMP/main/org/record.mjs" --sprint "$SPRINT" --root "$GITHUB_WORKSPACE" --out "$RUNNER_TEMP/record"
@@ -375,7 +514,7 @@ jobs:
           head=$(git rev-parse HEAD)
           git config user.name "the product"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ledger public/archive
+          git add -A ledger public/archive
           git commit -m "Record Sprint $SPRINT" -m "Every page frozen at /archive/sprint-$(printf %04d "$SPRINT"), with its ledger."
           git bundle create "$RUNNER_TEMP/record/record.bundle" "HEAD" "^$head"
 
@@ -387,18 +526,72 @@ jobs:
             ${{ runner.temp }}/next.log
           retention-days: 30
 
+  # The design director judges the record's first screens: every page the
+  # sprint changed, and the homepage. Runs main's code only, on the record's
+  # pictures, apart from the job that ran the build's code.
+  compose:
+    name: Composition
+    needs: [gate, record]
+    if: always() && needs.record.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      balanced: ${{ steps.compose.outputs.balanced }}
+      attempt: ${{ steps.compose.outputs.attempt }}
+    defaults:
+      run:
+        working-directory: org
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: org/package-lock.json
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: record-sprint-${{ needs.gate.outputs.sprint }}
+          path: ${{ runner.temp }}/artifact
+
+      - name: Judge the composition
+        id: compose
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          FALLBACK: ${{ needs.gate.outputs.action == 'fallback' && '--fallback' || '' }}
+        run: node loop/design.mjs compose "${{ needs.gate.outputs.sprint }}" --dir "$RUNNER_TEMP/artifact/record" $FALLBACK
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: composition-sprint-${{ needs.gate.outputs.sprint }}-check-${{ steps.compose.outputs.attempt }}
+          path: ${{ runner.temp }}/artifact/record/composition.md
+          if-no-files-found: ignore
+
   # Adds the record to the branch, keeps the print files in the sprint's draft
-  # release, and starts the checks. Runs none of the build's code.
+  # release, reports the composition and starts the checks. Runs none of the
+  # build's code. A sprint out of balance goes straight back to the loop for
+  # its rebalance; a balanced one, or one on the fallback, may merge.
   finish:
     name: Finish
-    needs: [gate, publish, record]
+    needs: [gate, publish, record, compose]
     if: always() && needs.record.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
       pull-requests: write
       actions: write
+      statuses: write
     env:
+      PR: ${{ needs.publish.outputs.pr || needs.gate.outputs.pr }}
+      BALANCED: ${{ needs.compose.outputs.balanced == 'true' || needs.gate.outputs.action == 'fallback' }}
       SPRINT: ${{ needs.gate.outputs.sprint }}
       BRANCH: sprint-${{ needs.gate.outputs.sprint }}-build
     steps:
@@ -447,11 +640,48 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run ci.yml --ref "$BRANCH"
 
-      - name: Merge on its own once the checks pass
-        if: vars.AUTO_MERGE == 'true'
+      # The design director's check, on the branch's head and in the pull
+      # request, so the book keeps it.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.compose.result == 'success'
+        continue-on-error: true
+        with:
+          name: composition-sprint-${{ needs.gate.outputs.sprint }}-check-${{ needs.compose.outputs.attempt }}
+          path: ${{ runner.temp }}/composition
+
+      - name: Report the composition
+        if: needs.compose.result == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh pr merge "${{ needs.publish.outputs.pr }}" --auto --merge
+          ATTEMPT: ${{ needs.compose.outputs.attempt }}
+          ACTION: ${{ needs.gate.outputs.action }}
+          WORD_SCAN_LIST: ${{ secrets.WORD_SCAN_LIST }}
+        run: |
+          state=failure
+          description="Check $ATTEMPT: out of balance; the engineer rebalances it."
+          if [ "$BALANCED" = "true" ]; then state=success; description="Check $ATTEMPT: balanced."; fi
+          if [ "$ACTION" = "fallback" ]; then description="Check $ATTEMPT: the update ships alone; the features carry."; fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$(git rev-parse HEAD)" \
+            -f state="$state" -f context="Composition" -f description="$description" >/dev/null
+          notes="$RUNNER_TEMP/composition/composition.md"
+          if [ -f "$notes" ] && node "$RUNNER_TEMP/ci/word-scan.mjs" "$notes"; then
+            gh pr comment "$PR" --body-file "$notes"
+          fi
+
+      - name: Merge on its own once the checks pass
+        if: vars.AUTO_MERGE == 'true' && env.BALANCED == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr merge "$PR" --auto --merge
+
+      # Out of balance: the loop runs again now, and the gate sends the sprint
+      # to its rebalance (or, after the third check, to the fallback).
+      - name: Check again
+        if: needs.compose.result == 'success' && env.BALANCED != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOW: ${{ inputs.now }}
+        run: gh workflow run sprint.yml --ref main -f now="$NOW"
 
   ship:
     name: Ship
@@ -532,7 +762,7 @@ jobs:
 
   status:
     name: Status
-    needs: [gate, plan, build, publish, record, finish, ship]
+    needs: [gate, plan, build, publish, fallback, record, compose, finish, ship]
     if: always()
     runs-on: ubuntu-24.04
     defaults:
@@ -560,6 +790,7 @@ jobs:
           FAILED: ${{ contains(needs.*.result, 'failure') }}
           CANCELLED: ${{ contains(needs.*.result, 'cancelled') }}
           COMMITS: ${{ needs.build.outputs.commits }}
+          BALANCED: ${{ needs.compose.outputs.balanced == 'true' && 'balanced' || (needs.compose.outputs.balanced == 'false' && 'not balanced' || '') }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           outcome=success
@@ -568,6 +799,7 @@ jobs:
           case "$ACTION" in idle|wait|done) [ "$outcome" = "success" ] && outcome=skipped ;; esac
           note=""
           if [ -n "$COMMITS" ]; then note="$COMMITS commits"; fi
+          if [ -n "$BALANCED" ]; then note="${note:+$note, }composition $BALANCED"; fi
           node loop/status.mjs \
             --sprint "${{ needs.gate.outputs.sprint }}" \
             --action "$ACTION" \

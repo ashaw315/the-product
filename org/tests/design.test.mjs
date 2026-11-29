@@ -1,0 +1,165 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+import { rehearse } from "../lib/rehearsal.mjs";
+import { eraProblems, eraStarts, eraOfSprint } from "../lib/era-rules.mjs";
+import { ERA_SCHEMA, JUDGE_SCHEMA, MOVES_SCHEMA, judgeProblems, movesProblems, eraRequest, judgeRequest, DESIGN_DIRECTOR } from "../lib/design-agent.mjs";
+import { eraFile, pickViews, designEra } from "../loop/design.mjs";
+import { brief, rebalanceBrief } from "../loop/build-prompt.mjs";
+import { calendar, nextStep, MAX_CHECKS } from "../loop/calendar.mjs";
+import { withStatus } from "../lib/roadmap.mjs";
+import { check, eraFileHolds, ERA_FILE } from "../../ci/guard.mjs";
+
+const drafts = JSON.parse(readFileSync(new URL("../../design/eras.json", import.meta.url), "utf8")).eras;
+
+test("the design director's rehearsal era keeps every rule of the table", () => {
+  for (let n = 2; n <= 13; n++) {
+    const { era } = rehearse("era", { n, sprint: n * 4 - 3, draft: drafts[n - 1] });
+    assert.deepEqual(eraProblems(era, drafts), [], `era ${n}`);
+  }
+});
+
+test("an era that breaks the table's rules is caught, and the draft stands after three tries", async () => {
+  const broken = { ...drafts[4], palette: { ...drafts[4].palette, ground: "#ffffff" } };
+  assert.ok(eraProblems(broken, drafts).length > 0);
+  let calls = 0;
+  const model = { call: async () => (calls++, { era: broken, rationale: "" }) };
+  const out = await designEra({ n: 5, sprint: 17, eras: drafts, ledger: null, views: [], model });
+  assert.equal(out.source, "draft");
+  assert.equal(out.tries, 3);
+  assert.equal(calls, 3);
+  const good = await designEra({ n: 5, sprint: 17, eras: drafts, ledger: null, views: [], model: { call: async ({ ctx }) => rehearse("era", ctx) } });
+  assert.equal(good.source, "designed");
+  assert.equal(good.tries, 1);
+});
+
+test("eras are designed on an era's first sprint, from 5 to 49", () => {
+  const starts = Array.from({ length: 53 }, (_, i) => i + 1).filter(eraStarts);
+  assert.deepEqual(starts, [5, 9, 13, 17, 21, 25, 29, 33, 37, 41, 45, 49]);
+  assert.deepEqual(starts.map(eraOfSprint), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+});
+
+test("the design director's moves are checked against the sprint's tickets", () => {
+  const tickets = [
+    { id: "PM-6-1", kind: "update", element_id: "home.line", route: "/" },
+    { id: "PM-6-2", kind: "feature", route: "/digest" },
+  ];
+  const answer = rehearse("moves", { sprint: 6, tickets });
+  assert.deepEqual(movesProblems(answer, tickets.map((t) => t.id)), []);
+  assert.ok(movesProblems({ ...answer, patch: { ...answer.patch, rotate: 0 } }, ["PM-6-1", "PM-6-2"]).length);
+  assert.ok(movesProblems({ ...answer, moves: answer.moves.slice(1) }, ["PM-6-1", "PM-6-2"]).some((p) => p.includes("PM-6-1")));
+});
+
+test("the judgment names only pages it was shown, and an unbalanced one says what to change", () => {
+  const views = [{ route: "/" }, { route: "/digest" }];
+  assert.deepEqual(judgeProblems(rehearse("judge", { attempt: 1, views }), ["/", "/digest"]), []);
+  assert.ok(judgeProblems({ balanced: false, notes: "", rebalance: [] }, ["/"]).length);
+  assert.ok(judgeProblems({ balanced: false, notes: "", rebalance: [{ route: "/x", instruction: "" }] }, ["/"]).length);
+  process.env.REHEARSAL_JUDGE = "unbalanced";
+  try {
+    const off = rehearse("judge", { attempt: 2, views });
+    assert.equal(off.balanced, false);
+    assert.deepEqual(judgeProblems(off, ["/", "/digest"]), []);
+  } finally {
+    delete process.env.REHEARSAL_JUDGE;
+  }
+});
+
+test("the requests are sincere and carry the line as written", () => {
+  for (const schema of [ERA_SCHEMA, MOVES_SCHEMA, JUDGE_SCHEMA]) assert.equal(schema.additionalProperties, false);
+  assert.match(DESIGN_DIRECTOR, /Built for what comes next\./);
+  assert.match(DESIGN_DIRECTOR, /solid, opaque patch/);
+  const words = [eraRequest({ n: 5, sprint: 17, eras: drafts, draft: drafts[4], next: drafts[5], views: [] })[0].text, judgeRequest({ sprint: 6, era: drafts[1], attempt: 2, views: [] })[0].text, DESIGN_DIRECTOR].join(" ");
+  assert.doesNotMatch(words, /parod|absurd|satir|joke|ironic/i);
+});
+
+test("the views are the homepage first, then the newest pages", () => {
+  const ledger = {
+    sprint: 7,
+    pages: [
+      { route: "/old", changed: false, files: [{ kind: "view", name: "sprint-0002-old-view.jpg", sprint: 2 }] },
+      { route: "/new", changed: true, files: [{ kind: "png", name: "x.png" }, { kind: "view", name: "sprint-0007-new-view.jpg", sprint: 7 }] },
+      { route: "/", changed: false, files: [{ kind: "view", name: "sprint-0005-home-view.jpg", sprint: 5 }] },
+      { route: "/none", changed: true, files: [] },
+    ],
+  };
+  assert.deepEqual(pickViews(ledger).map((v) => v.route), ["/", "/new", "/old"]);
+  assert.deepEqual(pickViews(ledger, { routes: ["/", "/new"] }).map((v) => v.name), ["sprint-0005-home-view.jpg", "sprint-0007-new-view.jpg"]);
+});
+
+test("the era file holds each era as designed, without its rationale", () => {
+  const file = eraFile([
+    { n: 2, sprint_number: 5, source: "designed", era: { ...drafts[1], rationale: "Because." } },
+    { n: 3, sprint_number: 9, source: "draft", era: null },
+  ]);
+  assert.equal(file.eras.length, 2);
+  assert.equal(file.eras[0].era.rationale, undefined);
+  assert.equal(file.eras[0].sprint, 5);
+  assert.deepEqual(file.eras[1], { n: 3, source: "draft", sprint: 9 });
+});
+
+test("a sprint branch may add its own era's row to the era file, and nothing else", () => {
+  const before = { eras: [{ n: 2, source: "designed", sprint: 5, era: drafts[1] }] };
+  const row = { n: 3, source: "designed", sprint: 9, era: drafts[2] };
+  assert.ok(eraFileHolds(before, { eras: [...before.eras, row] }, 9));
+  assert.ok(!eraFileHolds(before, { eras: [...before.eras, row] }, 10), "not an era's first sprint");
+  assert.ok(!eraFileHolds(before, { eras: [...before.eras, { ...row, n: 4 }] }, 9), "another era");
+  assert.ok(!eraFileHolds(before, { eras: [{ ...before.eras[0], source: "draft" }, row] }, 9), "an earlier row changed");
+  assert.ok(!eraFileHolds(before, { eras: [...before.eras, row, row] }, 9), "two rows");
+  const entries = [{ status: "M", file: ERA_FILE }];
+  const size = () => 100;
+  assert.deepEqual(check(entries, size, { sprint: 9, eraFileOk: true }).protectedFiles, []);
+  assert.deepEqual(check(entries, size, { sprint: 9, eraFileOk: false }).protectedFiles, [ERA_FILE]);
+  assert.deepEqual(check(entries, size, { sprint: 9, eraFileOk: true, strict: true }).protectedFiles, [ERA_FILE]);
+});
+
+test("the brief carries the design director's moves, and a rebalance only its notes", () => {
+  const tickets = [
+    { id: "PM-6-1", title: "Update to the line", kind: "update", element_id: "home.note", route: "/", department: "Growth", acceptance_criteria: [] },
+    { id: "PM-6-2", title: "Digest", kind: "feature", route: "/digest", acceptance_criteria: [] },
+  ];
+  const moves = { patch: { rotate: 1.2, anchor: "end", scale: 1.1 }, moves: [{ ticket_id: "PM-6-2", move: "Set the digest in one column." }] };
+  const text = brief(6, tickets, [], { moves });
+  assert.match(text, /<Reversal sprint=\{6\} department="Growth" rotate=\{1\.2\} anchor="end" scale=\{1\.1\}>/);
+  assert.match(text, /Design: Set the digest in one column\./);
+  const plain = brief(6, tickets, []);
+  assert.match(plain, /<Reversal sprint=\{6\} department="Growth">/);
+  assert.doesNotMatch(plain, /Design:/);
+
+  const re = rebalanceBrief(6, { attempt: 1, routes: ["/", "/digest"], notes: { notes: "The top is crowded.", rebalance: [{ route: "/digest", instruction: "Give the heading its full width." }] } });
+  assert.match(re, /check 1/);
+  assert.match(re, /### \/digest\nGive the heading its full width\./);
+  assert.match(re, /Change only placement, scale and color/);
+  assert.match(re, /starts with "Rebalance"/);
+  assert.doesNotMatch(re, /PM-6-2/);
+});
+
+test("an open sprint out of balance is rebalanced, then falls back after the third check", () => {
+  const cal = calendar({});
+  const monday = new Date("2027-01-04T09:30:00Z");
+  const open = { planned: 1, built: 1, shipped: 0, pr: { number: 9, state: "OPEN" } };
+  assert.equal(nextStep(monday, { ...open, check: null }, cal).action, "wait");
+  assert.equal(nextStep(monday, { ...open, check: { attempt: 1, balanced: true, fallback: false } }, cal).action, "wait");
+  assert.equal(nextStep(monday, { ...open, check: { attempt: 1, balanced: false, fallback: false } }, cal).action, "rebalance");
+  assert.equal(nextStep(monday, { ...open, check: { attempt: MAX_CHECKS - 1, balanced: false, fallback: false } }, cal).action, "rebalance");
+  assert.equal(nextStep(monday, { ...open, check: { attempt: MAX_CHECKS, balanced: false, fallback: false } }, cal).action, "fallback");
+  assert.equal(nextStep(monday, { ...open, check: { attempt: MAX_CHECKS + 1, balanced: false, fallback: true } }, cal).action, "wait");
+  assert.equal(nextStep(monday, { ...open, pr: { number: 9, state: "MERGED" }, check: { attempt: 2, balanced: false, fallback: false } }, cal).action, "ship");
+});
+
+test("a feature taken back by the fallback is open on the roadmap again", () => {
+  const items = [{ id: 1 }, { id: 2 }, { id: 3 }];
+  const events = [
+    { item_id: 1, event: "planned" },
+    { item_id: 1, event: "built" },
+    { item_id: 2, event: "planned" },
+    { item_id: 2, event: "built" },
+    { item_id: 2, event: "carried" },
+    { item_id: 3, event: "built" },
+    { item_id: 3, event: "shipped" },
+  ];
+  assert.deepEqual(withStatus(items, events).map((i) => i.built), [true, false, true]);
+  const rebuilt = withStatus(items, [...events, { item_id: 2, event: "built" }]);
+  assert.equal(rebuilt[1].built, true);
+});

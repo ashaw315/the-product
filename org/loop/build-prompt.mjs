@@ -4,6 +4,10 @@
 // engineer gets the tickets only, never the PRD or the vision.
 //
 //   node build-prompt.mjs <sprint> --out <file>
+//   node build-prompt.mjs <sprint> --out <file> --rebalance
+//
+// With --rebalance it writes the brief for a rebalance instead: the design
+// director's notes from the sprint's last composition check.
 //
 // Outputs: title (the PRD title, for the pull request), tickets (the count),
 // budget (the spend ceiling for this build, in dollars).
@@ -19,14 +23,20 @@ export const BUDGET = 1.85;
 export const ERA_SPRINT_BUDGET = 1.6;
 export const isEraStart = (n) => n > 1 && n <= 52 && (n - 1) % 4 === 0;
 export const budgetFor = (n) => (isEraStart(n) ? ERA_SPRINT_BUDGET : BUDGET);
+// A rebalance only moves what is there, so its ceiling is small.
+export const REBALANCE_BUDGET = 0.4;
 
 const parse = (v) => (Array.isArray(v) ? v : typeof v === "string" ? JSON.parse(v || "[]") : []);
 
-export function brief(n, tickets, requirements) {
+// design: { moves: { patch, moves: [{ ticket_id, move }] } } from the design
+// director, when it has chosen them for this sprint.
+export function brief(n, tickets, requirements, design = {}) {
+  const patch = design.moves?.patch;
+  const moveFor = (id) => design.moves?.moves?.find((m) => m.ticket_id === id)?.move;
   const lines = [
     `You are implementing Sprint ${n} of the product. Follow every rule in CLAUDE.md at the repository root, and DESIGN.md for every surface.`,
     "",
-    "Build the tickets below in the order given. Each ticket names the element it acts on; the requirements under it come from the other departments and ship in the same change, on the same element.",
+    "Build the tickets below in the order given. Each ticket names the element it acts on; the requirements under it come from the other departments and ship in the same change, on the same element. A ticket's design note comes from the design director: place the work as it says, so the page stays balanced.",
     "",
   ];
   for (const t of tickets) {
@@ -36,11 +46,15 @@ export function brief(n, tickets, requirements) {
       const where = `${t.element_id}${t.route ? ` on ${t.route}` : ""}`;
       lines.push(
         t.kind === "update"
-          ? `Update to ${where}: place the change over it with <Reversal sprint={${n}} department="${t.department}">, and mark the original beneath it with <Deprecated>. Nothing is removed.`
+          ? `Update to ${where}: place the change over it with <Reversal sprint={${n}} department="${t.department}"${
+              patch ? ` rotate={${patch.rotate}} anchor="${patch.anchor}" scale={${patch.scale}}` : ""
+            }>, and mark the original beneath it with <Deprecated>. Nothing is removed.`
           : `Element: ${where}.`,
       );
     }
     if (t.description) lines.push(t.description);
+    const move = moveFor(t.id);
+    if (move) lines.push(`Design: ${move}`);
     if (ac.length) lines.push("Acceptance criteria:", ...ac.map((a) => `- ${a}`));
     const reqs = requirements.filter((r) => r.ticket_id === t.id);
     if (reqs.length) {
@@ -58,43 +72,94 @@ export function brief(n, tickets, requirements) {
   return lines.join("\n");
 }
 
+// The brief for a rebalance: the design director's notes on the pages that
+// lost their balance. The work stays; only placement, scale and color change.
+export function rebalanceBrief(n, check) {
+  const lines = [
+    `You are rebalancing Sprint ${n} of the product before it merges. Follow every rule in CLAUDE.md at the repository root, and DESIGN.md for every surface.`,
+    "",
+    `The design director checked the sprint's render (check ${check.attempt}) and found it out of balance.${check.notes?.notes ? ` ${check.notes.notes}` : ""}`,
+    "",
+    "Change only placement, scale and color, on the pages named below. Every element stays, in its order, and every feature keeps working; nothing is removed.",
+    "",
+  ];
+  const items = check.notes?.rebalance ?? [];
+  if (items.length) for (const r of items) lines.push(`### ${r.route}`, r.instruction, "");
+  else
+    lines.push(
+      `### ${check.routes.join(", ")}`,
+      "Bring each page back into balance: a clear hierarchy and room to breathe, with every layer placed as a deliberate move.",
+      "",
+    );
+  lines.push(
+    "How to finish:",
+    `1. You are on the branch sprint-${n}-build. Commit once per page, with a message that starts with "Rebalance", for example "Rebalance ${items[0]?.route ?? "/"}: <what moved>".`,
+    "2. Before every commit, make sure `npm run lint`, `npm run build` and `npm test` pass.",
+    "3. Do not push, open a pull request or merge. The release process does that when the build finishes.",
+    "4. Do not touch any protected path (see CLAUDE.md).",
+  );
+  return lines.join("\n");
+}
+
 const ticketOrder = (a, b) =>
   String(a.priority || "P9").localeCompare(String(b.priority || "P9")) ||
   Number(a.id.split("-")[2]) - Number(b.id.split("-")[2]);
 
+// A sprint's tickets, in build order, with the route each acts on, and the
+// requirements the reviewing departments added.
+export async function loadTickets(db, n) {
+  const tickets = (
+    await db.query(
+      `select t.id, t.title, t.description, t.acceptance_criteria, t.priority, t.estimate, t.kind,
+              t.department, t.element_id, coalesce(e.route, i.route) as route
+         from tickets t
+         left join elements e on e.id = t.element_id
+         left join roadmap_items i on i.id = t.roadmap_id
+        where t.sprint_number = $1`,
+      [n],
+    )
+  ).sort(ticketOrder);
+  const requirements = await db.query(
+    `select r.ticket_id, r.department, r.property, r.note
+       from ticket_requirements r join tickets t on t.id = r.ticket_id
+      where t.sprint_number = $1 order by r.ticket_id, r.department`,
+    [n],
+  );
+  return { tickets, requirements };
+}
+
 async function main() {
   const n = Number(process.argv[2]);
   if (!Number.isInteger(n) || n < 1) {
-    console.error("Usage: node build-prompt.mjs <sprint> --out <file>");
+    console.error("Usage: node build-prompt.mjs <sprint> --out <file> [--rebalance]");
     process.exit(1);
   }
   const db = connect();
   try {
     const [sprint] = await db.query(`select number, prd->>'title' as title from sprints where number = $1`, [n]);
     if (!sprint) throw new Error(`Sprint ${n} has not been planned.`);
-    const tickets = (
-      await db.query(
-        `select t.id, t.title, t.description, t.acceptance_criteria, t.priority, t.estimate, t.kind,
-                t.department, t.element_id, coalesce(e.route, i.route) as route
-           from tickets t
-           left join elements e on e.id = t.element_id
-           left join roadmap_items i on i.id = t.roadmap_id
-          where t.sprint_number = $1`,
+    if (process.argv.includes("--rebalance")) {
+      const [check] = await db.query(
+        `select attempt, balanced, routes, notes from compositions where sprint_number = $1 order by attempt desc limit 1`,
         [n],
-      )
-    ).sort(ticketOrder);
+      );
+      if (!check || check.balanced) throw new Error(`Sprint ${n} has no unbalanced check to answer.`);
+      writeFileSync(arg("out", "prompt.md"), rebalanceBrief(n, check));
+      setOutput("title", sprint.title || `Sprint ${n}`);
+      setOutput("budget", REBALANCE_BUDGET.toFixed(2));
+      console.log(`Prepared the rebalance of Sprint ${n} after check ${check.attempt}, ceiling $${REBALANCE_BUDGET.toFixed(2)}.`);
+      return;
+    }
+    const { tickets, requirements } = await loadTickets(db, n);
     if (!tickets.length) throw new Error(`Sprint ${n} has no tickets.`);
-    const requirements = await db.query(
-      `select r.ticket_id, r.department, r.property, r.note
-         from ticket_requirements r join tickets t on t.id = r.ticket_id
-        where t.sprint_number = $1 order by r.ticket_id, r.department`,
-      [n],
-    );
-    writeFileSync(arg("out", "prompt.md"), brief(n, tickets, requirements));
+    const [moves] = await db.query(`select moves from design_moves where sprint_number = $1`, [n]);
+    writeFileSync(arg("out", "prompt.md"), brief(n, tickets, requirements, { moves: moves?.moves }));
     setOutput("title", sprint.title || `Sprint ${n}`);
     setOutput("tickets", tickets.length);
     setOutput("budget", budgetFor(n).toFixed(2));
-    console.log(`Prepared the build for Sprint ${n}: ${tickets.length} tickets, ceiling $${budgetFor(n).toFixed(2)}.`);
+    console.log(
+      `Prepared the build for Sprint ${n}: ${tickets.length} tickets${moves ? ", with the design director's moves" : ""}, ceiling $${budgetFor(n).toFixed(2)}.`,
+    );
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

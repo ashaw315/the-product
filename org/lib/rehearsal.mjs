@@ -45,6 +45,9 @@ export function rehearse(task, ctx) {
   if (task === "research") return RESEARCH[Math.min(Math.floor((ctx.sprintNumber - 1) / 3), RESEARCH.length - 1)];
   if (task === "plan") return plan(ctx);
   if (task === "review") return review(ctx);
+  if (task === "era") return { era: ctx.draft, rationale: `Era ${ctx.n} follows from the site as it stands, as drafted.` };
+  if (task === "moves") return moves(ctx);
+  if (task === "judge") return judge(ctx);
   throw new Error(`Unknown task ${task}`);
 }
 
@@ -143,4 +146,34 @@ function review(ctx) {
       };
     }),
   };
+}
+
+// The design director's moves: one per ticket, and a patch turned a little
+// further each sprint, alternating sides.
+function moves(ctx) {
+  const turn = 0.5 + ((ctx.sprint * 0.7) % 2);
+  return {
+    patch: { rotate: Math.round((ctx.sprint % 2 ? -turn : turn) * 10) / 10, anchor: ["start", "center", "end"][ctx.sprint % 3], scale: 1 },
+    moves: ctx.tickets.map((t) => ({
+      ticket_id: t.id,
+      move:
+        t.kind === "update"
+          ? `Lay the patch over ${t.element_id} at its own width, in the era's accent, so the original's top edge still shows.`
+          : `Set ${t.route ?? "the new page"} on the era's grid with one large figure in ink and the rest at body size, leaving the right third open.`,
+    })),
+  };
+}
+
+// The design director's judgment. REHEARSAL_JUDGE=unbalanced keeps every check
+// unbalanced, so a rehearsal can run the rebalance and the fallback.
+function judge(ctx) {
+  const routes = (ctx.views ?? []).map((v) => v.route);
+  if (process.env.REHEARSAL_JUDGE === "unbalanced" && routes.length) {
+    return {
+      balanced: false,
+      notes: `Check ${ctx.attempt}: ${routes[0]} is crowded at the top.`,
+      rebalance: [{ route: routes[0], instruction: "Move the newest block below the first screen's fold and give the heading its full width." }],
+    };
+  }
+  return { balanced: true, notes: `Check ${ctx.attempt}: every page holds its hierarchy and its room.`, rebalance: [] };
 }

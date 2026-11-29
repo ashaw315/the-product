@@ -9,6 +9,8 @@ export const EPOCH = "2027-01-04T09:00:00Z";
 export const PERIOD_HOURS = 24 * 7;
 export const LAST_SPRINT = 53;
 export const MISSING_AFTER_HOURS = 24;
+// Composition checks before the fallback (see design.mjs).
+export const MAX_CHECKS = 3;
 
 const HOUR = 3_600_000;
 
@@ -39,6 +41,8 @@ export function dueSprint(now, cal) {
 //   shipped: highest sprint number shipped,
 //   pr:      the pull request of the sprint after `shipped`, if any:
 //            { number, state: "OPEN" | "MERGED" | "CLOSED" }
+//   check:   that sprint's latest composition check, if any:
+//            { attempt, balanced, fallback }
 // }
 //
 // Returns { action, sprint, due, missing }, where action is one of:
@@ -46,6 +50,10 @@ export function dueSprint(now, cal) {
 //   build   build sprint `sprint` (planned, and not yet built or without
 //           a pull request)
 //   wait    sprint `sprint`'s pull request is open and waiting on its checks
+//   rebalance  the design director found sprint `sprint` out of balance;
+//           the engineer rebalances it on the same branch
+//   fallback   still out of balance after MAX_CHECKS checks: the sprint keeps
+//           its update, carries its features and merges
 //   ship    sprint `sprint`'s pull request merged; record and announce it
 //   blocked sprint `sprint`'s pull request was closed without merging
 //   idle    nothing is due
@@ -65,7 +73,11 @@ export function nextStep(now, state, cal) {
   const current = state.shipped + 1;
   if (state.built >= current) {
     if (!state.pr) return step("build", current);
-    if (state.pr.state === "OPEN") return step("wait", current);
+    if (state.pr.state === "OPEN") {
+      const c = state.check;
+      if (!c || c.balanced || c.fallback) return step("wait", current);
+      return step(c.attempt >= MAX_CHECKS ? "fallback" : "rebalance", current);
+    }
     if (state.pr.state === "MERGED") return step("ship", current);
     return step("blocked", current);
   }
