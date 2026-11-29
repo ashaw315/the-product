@@ -24,6 +24,7 @@ import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { printWhole } from "./lib/print.mjs";
 import {
   MAX_ROUTES,
   archiveFile,
@@ -64,10 +65,6 @@ const SITE = args.site.replace(/\/$/, "");
 const TAG = tagFor(sprint);
 const OUT = resolve(args.out, TAG);
 const VIEWPORT = { width: 1280, height: 900 };
-// The vector PDF is one page cut to the page's own height. Past what one PDF
-// page can hold (200in), it is cut into tiles of TILE_HEIGHT.
-const ONE_PAGE_MAX = 19000; // px
-const TILE_HEIGHT = 4000; // px
 const PLACEHOLDER = "sprint-____";
 
 const previous = previousLedger(ROOT, sprint);
@@ -306,10 +303,7 @@ for (const { route, html, url, state } of visited) {
     // The first screen at 1x, as the design director sees the page.
     const view = await page.screenshot({ type: "jpeg", quality: 82, scale: "css" });
     entry.files.push(keepFile(`${TAG}-${slug}-view.jpg`, view, "view", route));
-    await page.emulateMedia({ media: "screen" });
-    const docHeight = await page.evaluate(() => Math.ceil(document.documentElement.scrollHeight));
-    const pdfHeight = docHeight <= ONE_PAGE_MAX ? Math.max(VIEWPORT.height, docHeight) : TILE_HEIGHT;
-    const pdf = await page.pdf({ width: `${VIEWPORT.width}px`, height: `${pdfHeight}px`, printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
+    const pdf = await printWhole(page, { width: VIEWPORT.width, minHeight: VIEWPORT.height });
     entry.files.push(keepFile(`${TAG}-${slug}.pdf`, pdf, "pdf", route));
     if (route === "/") {
       const line = page.locator('[data-element="home.line"]').first();
