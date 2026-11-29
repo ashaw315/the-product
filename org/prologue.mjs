@@ -24,6 +24,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { releaseStore, sha256, slugFor, tagFor } from "./lib/release.mjs";
 import { pdfName, printPages } from "./loop/pr-pdf.mjs";
 import { arg } from "./loop/lib.mjs";
+import { printWhole } from "./lib/print.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const TAG = tagFor(0);
@@ -117,12 +118,8 @@ async function lastPages(browser, site) {
     await page.waitForTimeout(1500);
     const slug = slugFor(route);
     out.push({ name: `${TAG}-run1-last-${slug}.png`, data: await page.screenshot({ fullPage: true }), type: "image/png" });
-    // One page cut to the page's own height, as the record prints. Past what one
-    // PDF page can hold (200in), the page is cut into 4000px tiles, so nothing
-    // at the bottom is lost.
-    const docHeight = await page.evaluate(() => Math.ceil(document.documentElement.scrollHeight));
-    const height = docHeight <= 19000 ? Math.max(900, docHeight) : 4000;
-    const pdf = await page.pdf({ width: "1280px", height: `${height}px`, printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
+    // One sheet cut to the page's own height, as the record prints.
+    const pdf = await printWhole(page, { width: 1280, minHeight: 900 });
     out.push({ name: `${TAG}-run1-last-${slug}.pdf`, data: pdf, type: "application/pdf" });
     await page.close();
   }
