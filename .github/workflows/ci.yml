@@ -1,8 +1,16 @@
 name: ci
 
+# Checks every pull request into main. The daily loop also starts this
+# workflow on the sprint's branch (a pull request opened by the loop's own
+# token starts no workflows), so the same checks attach to every build.
+
 on:
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 env:
   # Dummy: the product's routes are force-dynamic (no DB at build time) and
@@ -13,31 +21,61 @@ env:
 jobs:
   guard:
     name: Protected paths
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # full history so the guard can diff against main
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 20
+          node-version: 22.23.5
 
+      # Always main's copy of the guard, so a pull request can't change the
+      # guard that checks it.
       - name: Check protected paths
-        run: npm run guard
+        run: |
+          git fetch origin main --depth=1
+          git show origin/main:ci/guard.mjs > "$RUNNER_TEMP/guard.mjs"
+          node "$RUNNER_TEMP/guard.mjs"
+
+  words:
+    name: Word scan
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.23.5
+
+      # Main's copy when main has one. The list itself is a secret and is
+      # never printed.
+      - name: Scan for listed words
+        env:
+          WORD_SCAN_LIST: ${{ secrets.WORD_SCAN_LIST }}
+        run: |
+          git fetch origin main --depth=1
+          git show origin/main:ci/word-scan.mjs > "$RUNNER_TEMP/word-scan.mjs" 2>/dev/null || cp ci/word-scan.mjs "$RUNNER_TEMP/word-scan.mjs"
+          node "$RUNNER_TEMP/word-scan.mjs"
 
   checks:
     name: Lint, build and test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 20
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.23.5
           cache: npm
 
-      - run: npm ci || npm install
+      - run: npm ci
 
       - name: Lint
         run: npm run lint
@@ -50,10 +88,10 @@ jobs:
 
   planning:
     name: Planning job
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
-        image: postgres:16
+        image: postgres:16.15
         env:
           POSTGRES_PASSWORD: rehearsal
           POSTGRES_DB: rehearsal
@@ -68,11 +106,13 @@ jobs:
       run:
         working-directory: org
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 22
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.23.5
           cache: npm
           cache-dependency-path: org/package-lock.json
 
@@ -81,9 +121,20 @@ jobs:
       - name: Test
         run: npm test
 
-      # Builds an empty database from db/, then plans four sprints in a row
-      # with the rehearsal model: every rule, table and write, with no API calls.
+      # Builds an empty database from db/, then runs four sprints in a row
+      # through the loop's own steps (plan, record the build, ship, status)
+      # with the rehearsal model: every rule, table and write, no API calls.
       - name: Rehearse four sprints
         env:
           DATABASE_URL: postgres://postgres:rehearsal@localhost:5432/rehearsal
         run: npm run rehearse -- --sprints 4
+
+      # The reset on a copy: run-1 shaped data in, Sprint 0 and the
+      # foundation out.
+      - name: Rehearse the reset
+        env:
+          DATABASE_URL: postgres://postgres:rehearsal@localhost:5432/rehearsal
+        run: |
+          node reset.mjs
+          node reset.mjs --confirm reset-to-sprint-0
+          node reset.mjs | grep "^sprints: 1 rows$"
