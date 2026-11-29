@@ -7,14 +7,14 @@
 // feature or page it builds on.
 
 // Routes the planning job and the build never change.
-export const SPINE_ROUTES = ["/changelog", "/evolution", "/org", "/research", "/roadmap", "/specs", "/status"];
+export const SPINE_ROUTES = ["/archive", "/changelog", "/evolution", "/org", "/research", "/roadmap", "/specs", "/status"];
 
 const ROUTE = /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*)?$/;
 
 export const formatId = (n) => `R-${String(n).padStart(4, "0")}`;
 
 export function isSpineRoute(route) {
-  return SPINE_ROUTES.some((r) => route === r || route.startsWith(`${r}/`));
+  return [...SPINE_ROUTES, "/api"].some((r) => route === r || route.startsWith(`${r}/`));
 }
 
 // items: roadmap_items rows; events: roadmap_events rows.

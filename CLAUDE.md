@@ -24,6 +24,7 @@ and the faces, and the toolbox decides the motion.
 - Build under `app/` — new pages, routes, and components.
 - Put new components in `app/components/` (create it if needed) or beside the route that uses them.
 - Add tests under `tests/`.
+- Declare a feature's shared data in `app/collections.json` (see "Features").
 
 ## What you must NEVER touch (CI rejects any PR that does)
 - `app/(spine)/` — the org's own documentation pages.
@@ -31,6 +32,7 @@ and the faces, and the toolbox decides the motion.
 - `db/`, `ci/`, `.github/`, `org/`.
 - `app/globals.css`, `app/layout.tsx`.
 - `design/`, `DESIGN.md`, `FRONTEND-DESIGN.md`, `CLAUDE.md`, `README.md` and `licenses/`.
+- `public/archive/` and `ledger/` — the record, written by the release process.
 - `package.json`, `package-lock.json` and the config files (`tsconfig.json`,
   `next.config.mjs`, `vitest.config.ts`, `.eslintrc.json`). Use the dependencies
   that are installed; never add one.
@@ -42,6 +44,27 @@ Never delete or empty a page, component or test that an earlier sprint built.
 Earlier work is changed only by an update placed over it (`<Reversal>`) or a
 `<Deprecated>` mark, and the original stays in place. The guard fails a PR that
 deletes or empties a file under `app/` or `tests/`.
+
+## Every page is recorded
+At each release every page is rendered, frozen and measured. Give everything you
+add its own `data-element` id, named by its page and what it is
+(`pricing.plans`, `home.signup`), on the outermost element of the thing. An id
+is permanent: never rename, move or remove one. Keep the order of the elements
+already in a file; the guard fails a PR that removes or reorders them.
+
+## Features
+Features work. A feature that needs shared data uses the feature store in
+`lib/store.ts` and never stores anything else:
+- Declare its collection in `app/collections.json`: a `count` (each press or
+  vote counts one), a `choice` (one of its listed `choices`) or a `number`
+  (between its `min` and `max`). Never change or remove a collection once it has
+  shipped.
+- On the server, `await tally("name")` gives the totals. In the browser, `send`
+  and `read` from `lib/store-client.ts` add an entry and read the totals.
+- Values are structured only: never a visitor's words, names or contact details.
+- Mark each feature's main control `data-action="main"`. Before every release it
+  is pressed on the built site, and the release stops if pressing it fails.
+- Test it with the store mocked, as `tests/store.test.ts` mocks the database.
 
 ## The metrics API (read-only)
 The product's metrics live in `lib/product-metrics.ts` as **async functions** you

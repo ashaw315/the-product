@@ -53,7 +53,9 @@ npm test                       # the rules, the roadmap and the planner
 npm run rehearse -- --sprints 4  # an empty local database, four sprints through the loop's steps, no API
 node plan.mjs --dry-run        # plan the next sprint and print it
 node plan.mjs                  # plan the next sprint and write it
-node capture.mjs               # capture every page for the record
+node record.mjs --sprint 3     # record every page of a running site (default http://127.0.0.1:3000)
+node record-check.mjs 3 4      # check a sprint's record, and that the next found nothing changed
+node prologue.mjs --data run-1.json --no-upload --out out   # the prologue, kept locally
 ```
 
 `plan.mjs` needs `DATABASE_URL` and `ANTHROPIC_API_KEY`. With `--rehearsal`,
@@ -62,9 +64,45 @@ pipeline runs without the API. `rehearse.mjs` runs only against a local
 database. The planning model is `claude-haiku-5-5`; set `PLAN_MODEL` to use
 another.
 
-`capture.mjs` needs `DATABASE_URL`, and for storing, `GITHUB_TOKEN` and
-`GITHUB_REPOSITORY`. Each sprint's captures and their SHA-256 manifest go to
-that sprint's GitHub release (`sprint-0001` and on).
+## The record
+
+`record.mjs` visits every page of the running site: the pages under `app/`
+and every page they link to, up to 300. For each page it:
+
+- freezes the page as static HTML with its styles, images and fonts, at
+  `public/archive/sprint-NNNN/<route>/`, with scripts removed and links pointed
+  at the same sprint's copies;
+- compares it with the last sprint's copy by checksum. A page that changed gets
+  print files (a 2x full-page PNG and a vector PDF cut to the page's own
+  height, plus the line's crop on the homepage); a page that didn't gets a small page pointing at the copy
+  from the sprint that last changed it;
+- measures each `data-element`: its ink against the ground and its share of
+  the first screen, and presses the page's `data-action="main"` control, so
+  every feature is shown working before it merges.
+
+It writes the sprint's ledger (`ledger/sprint-NNNN.json`: routes, how deep the
+site map goes, flows, features, elements, ink, reversals and each page's
+numbers), adds the sprint to `public/archive/manifest.json` for the version
+slider at `/archive`, and lists every file with its SHA-256. The daily loop
+records each sprint on its branch before the pull request can merge
+(`loop/store-record.mjs` keeps the print files in the sprint's draft release),
+and at ship `loop/ship-record.mjs` publishes the release and writes the ledger,
+the captures, and every new element and its reading to the database.
+
+At ship the loop also prints the pull request's GitHub page to PDFs
+(`loop/pr-pdf.mjs`) and writes a short release note with a picture of the
+newest page (`loop/post.mjs`). The note is posted to the product's Instagram
+and Threads accounts only when the `POSTS_LIVE` variable is `true`; a failed
+post emails the owner and never stops the ship.
+
+## The prologue
+
+`prologue.mjs` keeps the work before Sprint 1 in the `sprint-0000` release:
+run 1's data, captures and last pages, a specimen of each era from
+`design/eras.json`, and every pull request merged from #12 on, with its title,
+description and PDFs of its GitHub page. `.github/workflows/prologue.yml` runs
+it by hand; run it before the live database is reset. The release stays a
+draft until a run is started with "publish" ticked.
 
 ## The daily loop
 
@@ -84,7 +122,9 @@ that sprint's GitHub release (`sprint-0001` and on).
    what changed, what carried forward, success metrics, testing and notes.
 6. **The ship** (`loop/ship.mjs`) records the sprint and its features as shipped
    once the pull request has merged.
-7. **The status** (`loop/status.mjs`) writes one line per run to `loop_status`
+7. **The record and the ship** keep each sprint's pages, ledger and print
+   files, as described below.
+8. **The status** (`loop/status.mjs`) writes one line per run to `loop_status`
    and emails the owner the same day when a sprint fails or is late.
 
 The planning calls and the build fall back to `claude-haiku-4-5` when the main
@@ -108,12 +148,21 @@ Sprint 0. The migrations in `db/migrations/` add the planning tables and the
 loop's columns and status table, in order, and `db/seed-foundation.sql` adds the
 homepage's elements. Each can be run more than once (`lib/setup.mjs`).
 
+`003_record.sql` adds the ledger, the captures' checksums, the feature store
+(`store.collections` and `store.entries`: append-only, structured values only,
+a row cap per collection and 30 entries per visitor in ten minutes), the
+release notes' posts and tokens (`loop.posts`, `loop.tokens`), and two roles
+without login, `product_site` and `product_loop`, that can add rows but never
+change or remove them. To use them, make a login role in Neon that belongs to
+one and point that side's `DATABASE_URL` at it.
+
 ## Layout
 
 | Path | What it holds |
 | --- | --- |
 | `plan.mjs` | Plans the next sprint |
-| `capture.mjs` | Captures every page of the product |
+| `record.mjs`, `record-check.mjs` | Records every page of the product, and checks the record |
+| `prologue.mjs` | Keeps the work before Sprint 1 |
 | `rehearse.mjs` | Rehearses several sprints on an empty local database |
 | `reset.mjs` | Resets a database to Sprint 0 |
 | `loop/` | The daily loop's steps |
@@ -125,3 +174,4 @@ homepage's elements. Each can be run more than once (`lib/setup.mjs`).
 | `lib/schemas.mjs` | The structured output each call returns |
 | `lib/context.mjs`, `lib/persist.mjs` | Reading and writing the record |
 | `lib/release.mjs` | Storing files on the sprint's release |
+| `lib/record.mjs`, `lib/record-db.mjs` | Freezing pages, the ledger, and writing it to the database |

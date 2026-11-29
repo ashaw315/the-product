@@ -24,8 +24,24 @@ npm run dev
 ```
 
 The homepage is at `/`: the line, and the product as it is being built. The
-spine is at `/changelog`, `/roadmap`, `/org`, `/status` and `/specs/0`. With only
-Sprint 0 seeded, the spine shows its empty states.
+spine is at `/changelog`, `/roadmap`, `/org`, `/status`, `/specs/0` and
+`/archive`. With only Sprint 0 seeded, the spine shows its empty states.
+
+## Features and the feature store
+
+Features are live code that does what it says. Most run in the visitor's
+browser. A feature that keeps shared data declares a collection in
+`app/collections.json` (a `count`, a `choice` from a list, or a `number` in a
+range; never free text) and reads and writes it through `lib/store-client.ts`
+and `/api/store/<collection>`. Entries are append-only, each collection has a
+row cap, and each visitor is limited to 30 entries in ten minutes.
+
+## The record
+
+Each sprint, every page is frozen as static HTML at `/archive/sprint-NNNN/`,
+measured, and kept with print files and checksums in the sprint's GitHub
+release; `/archive` scrubs any page through its sprints. `ledger/` holds each
+sprint's numbers. See `org/README.md`.
 
 ## Protected paths
 
@@ -60,7 +76,11 @@ due every week through Sprint 53.
   pushes the branch, opens the pull request and starts CI on it. With the
   `AUTO_MERGE` variable set to `true`, the pull request merges on its own once
   its checks pass.
-- **Ship:** once merged, the sprint is recorded as shipped.
+- **Record:** before the pull request can merge, the whole site is recorded on
+  the branch and its print files kept in the sprint's draft release.
+- **Ship:** once merged, the sprint is recorded as shipped, its release is
+  published, its ledger written to the database, its pull request's pages
+  printed to PDFs, and a release note written (posted only with `POSTS_LIVE`).
 - **Status:** every run writes a one-line status. A failed run, a closed pull
   request or a sprint still unshipped a day after it was due sends an email the
   same day (`RESEND_API_KEY` and `ALERT_EMAIL`).

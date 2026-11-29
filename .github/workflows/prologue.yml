@@ -1,0 +1,63 @@
+name: prologue
+
+# The prologue for the book: the work before Sprint 1, kept in the Sprint 0
+# release (sprint-0000) with checksums, as org/prologue.mjs describes. Run it
+# by hand from the Actions tab, before the live database is reset to Sprint 0,
+# so run 1's last pages are still on the live site to be kept. It can run
+# again later to add the pull requests merged since; files of the same name
+# are replaced and the checksums kept for all. The release stays a draft until
+# a run is started with "publish" ticked.
+
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: "The live site, whose run 1 pages are kept. Leave empty to skip them."
+        type: string
+        default: "https://the-product-red.vercel.app"
+      publish:
+        description: "Publish the sprint-0000 release after this run."
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prologue
+  cancel-in-progress: false
+
+jobs:
+  prologue:
+    name: Prologue
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: read
+    defaults:
+      run:
+        working-directory: org
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.23.5
+          cache: npm
+          cache-dependency-path: org/package-lock.json
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - name: Keep the prologue
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SITE: ${{ inputs.site }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          args=(--out "$RUNNER_TEMP/prologue")
+          if [ -n "$SITE" ]; then args+=(--site "$SITE"); fi
+          if [ "$PUBLISH" = "true" ]; then args+=(--publish); fi
+          node prologue.mjs "${args[@]}"

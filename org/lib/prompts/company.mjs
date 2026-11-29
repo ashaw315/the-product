@@ -19,6 +19,7 @@ The codebase exists and every sprint builds on it, never replacing it:
 - lib/ is read-only. Tickets never modify, extend or add files under lib/. If a feature needs a value, it derives it in a component from the functions above.
 - These routes are the company's own documentation and the build never changes them: ${SPINE_ROUTES.join(", ")}.
 - Work is built under app/ as new pages, flows and components, with tests under tests/ (Vitest, rendering with react-dom/server).
+- Features work for real. A feature that keeps shared data uses the company's feature store: named collections of counts, choices or numbers (never anyone's free text), each capped in size. Every feature has one main action, and it is pressed before each release.
 
 The product grows across pages and flows, not only the homepage. A new feature joins an existing page, opens a new section on it, or opens a new page or flow that is linked from an existing one. Nothing that exists is moved or removed: earlier work is changed only by an update placed over it.`;
 

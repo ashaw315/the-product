@@ -5,10 +5,19 @@
 // This guard fails CI if a diff does either; such changes go through an
 // owner-reviewed PR.
 //
+// The ratchets run on every page: no route is removed, no element (a
+// data-element id) is removed from any file under app/, and the elements a
+// file holds keep their order.
+//
+// The record (public/archive/ and ledger/) is written by the loop, never by a
+// build: a sprint's branch may only add its own sprint's files there, plus new
+// shared assets and the archive's manifest.
+//
 // CI and the daily loop always run main's copy of this file, so a build can't
-// change the guard that checks it.
+// change the guard that checks it. The loop runs it with GUARD_STRICT=1, which
+// allows no change to the record at all.
 import { execSync } from "node:child_process";
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 
 export const PROTECTED = [
   /^app\/\(spine\)\//,
@@ -36,8 +45,44 @@ export const PROTECTED = [
 // deleted or emptied. Changes are made on top, as the design book says.
 export const KEPT = [/^app\//, /^tests\//];
 
-export function check(entries, sizeOf) {
-  const protectedFiles = entries.filter(({ file }) => PROTECTED.some((p) => p.test(file))).map(({ file }) => file);
+// The element ids a file renders, in source order.
+export function elementIds(source) {
+  return [...source.matchAll(/data-element=\{?\s*["'`]([A-Za-z0-9._-]+)["'`]/g)].map((m) => m[1]);
+}
+
+// Every id in `before` is still in `after`, in the same order.
+export function ratchetHolds(before, after) {
+  let i = 0;
+  for (const id of after) if (id === before[i]) i++;
+  return i === before.length;
+}
+
+// The record's own paths, and what a sprint's branch may do there.
+export const RECORD = [/^public\/archive\//, /^ledger\//];
+export function recordAllowed({ status, file }, sprint) {
+  if (!sprint) return false;
+  const tag = `sprint-${String(sprint).padStart(4, "0")}`;
+  if (file === "public/archive/manifest.json") return status === "M" || status === "A";
+  if (status !== "A") return false;
+  return (
+    file.startsWith(`public/archive/${tag}/`) ||
+    file.startsWith("public/archive/_assets/") ||
+    file === `ledger/${tag}.json`
+  );
+}
+
+// A shipped collection keeps its name and its declaration.
+export function collectionsHold(before, after) {
+  const b = before?.collections ?? {};
+  const a = after?.collections ?? {};
+  return Object.keys(b).every((name) => JSON.stringify(a[name]) === JSON.stringify(b[name]));
+}
+
+export function check(entries, sizeOf, { sprint = null, strict = false } = {}) {
+  const protectedFiles = entries
+    .filter(({ file }) => PROTECTED.some((p) => p.test(file)))
+    .concat(entries.filter((e) => RECORD.some((p) => p.test(e.file)) && (strict || !recordAllowed(e, sprint))))
+    .map(({ file }) => file);
   const removed = entries
     .filter(({ file }) => KEPT.some((p) => p.test(file)))
     .filter(({ status, file }) => status === "D" || (status !== "A" && sizeOf(file) === 0))
@@ -54,15 +99,38 @@ function diff(base) {
   }
 }
 
+export function sprintOfBranch(branch) {
+  const m = /^sprint-(\d+)-build$/.exec(branch || "");
+  return m ? Number(m[1]) : null;
+}
+
 function main() {
   const base = process.env.GITHUB_BASE_REF || "main";
+  const branch = process.env.GITHUB_HEAD_REF || execSync("git rev-parse --abbrev-ref HEAD", { encoding: "utf8" }).trim();
   const entries = diff(base)
     .split("\n")
     .map((line) => line.trim().split(/\s+/))
     .filter(([status, file]) => status && file)
     .map(([status, file]) => ({ status: status[0], file }));
   const sizeOf = (file) => (existsSync(file) ? statSync(file).size : 0);
-  const { protectedFiles, removed } = check(entries, sizeOf);
+  const { protectedFiles, removed } = check(entries, sizeOf, {
+    sprint: sprintOfBranch(branch),
+    strict: process.env.GUARD_STRICT === "1",
+  });
+
+  const ref = execSync(`git rev-parse --verify -q origin/${base} || git rev-parse --verify -q ${base}`, {
+    encoding: "utf8",
+    shell: "/bin/bash",
+  })
+    .trim()
+    .split("\n")[0];
+  const reordered = entries
+    .filter(({ status, file }) => status === "M" && /^app\/.*\.(tsx|jsx|ts|js|mdx)$/.test(file))
+    .filter(({ file }) => {
+      const before = elementIds(execSync(`git show ${ref}:"${file}"`, { encoding: "utf8" }));
+      return !ratchetHolds(before, elementIds(readFileSync(file, "utf8")));
+    })
+    .map(({ file }) => file);
 
   if (protectedFiles.length) {
     console.error("Protected paths were modified. These need an owner-reviewed PR:");
@@ -72,7 +140,17 @@ function main() {
     console.error("Earlier work was deleted or emptied. Pages, components and tests stay; build on top of them:");
     for (const f of removed) console.error("  " + f);
   }
-  if (protectedFiles.length || removed.length) process.exit(1);
+  if (entries.some(({ status, file }) => status === "M" && file === "app/collections.json")) {
+    const before = JSON.parse(execSync(`git show ${ref}:app/collections.json`, { encoding: "utf8" }));
+    if (!collectionsHold(before, JSON.parse(readFileSync("app/collections.json", "utf8")))) {
+      reordered.push("app/collections.json (a shipped collection was changed or removed)");
+    }
+  }
+  if (reordered.length) {
+    console.error("Elements were removed or reordered. Every element stays, in its order; place changes over it:");
+    for (const f of reordered) console.error("  " + f);
+  }
+  if (protectedFiles.length || removed.length || reordered.length) process.exit(1);
   console.log(`Protected paths unchanged and nothing removed. ${entries.length} files changed.`);
 }
 
