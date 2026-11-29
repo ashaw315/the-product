@@ -24,7 +24,7 @@ export function statusLine({ date, sprint, action, outcome, note, missing }) {
 export const needsAlert = ({ outcome, missing, action }) =>
   outcome === "failure" || action === "blocked" || missing.length > 0;
 
-async function email(subject, text) {
+export async function email(subject, text) {
   const key = process.env.RESEND_API_KEY;
   const to = process.env.ALERT_EMAIL;
   if (!key || !to) return false;

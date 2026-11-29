@@ -141,3 +141,42 @@ begin
 exception when insufficient_privilege then
   raise notice 'Skipped the append-only roles: this role cannot create or grant roles.';
 end $$;
+
+-- Release notes posted to the product's own accounts ---------------------------
+
+-- One row per post tried, and the posting tokens as each is renewed (the
+-- latest row per network is the one in use). The site's role can read
+-- neither: they live in their own schema.
+create schema if not exists loop;
+
+create table if not exists loop.posts (
+  id             bigserial primary key,
+  sprint_number  integer not null,
+  network        text not null check (network in ('instagram', 'threads')),
+  ok             boolean not null,
+  post_id        text,
+  error          text,
+  created_at     timestamptz not null default now()
+);
+
+create table if not exists loop.tokens (
+  id             bigserial primary key,
+  network        text not null check (network in ('instagram', 'threads')),
+  token          text not null,
+  expires_at     timestamptz,
+  created_at     timestamptz not null default now()
+);
+
+create or replace trigger loop_posts_append_only
+  before update or delete on loop.posts for each row execute function append_only();
+create or replace trigger loop_tokens_append_only
+  before update or delete on loop.tokens for each row execute function append_only();
+
+do $$
+begin
+  grant usage on schema loop to product_loop;
+  grant select, insert on all tables in schema loop to product_loop;
+  grant usage on all sequences in schema loop to product_loop;
+exception when insufficient_privilege or undefined_object then
+  raise notice 'Skipped the loop schema grants.';
+end $$;

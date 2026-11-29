@@ -8,7 +8,9 @@ name: sprint
 # status, and a failed or late sprint sends an email the same day.
 #
 # Secrets: DATABASE_URL, ANTHROPIC_API_KEY, WORD_SCAN_LIST, and for the email
-# RESEND_API_KEY and ALERT_EMAIL. Variables: AUTO_MERGE ("true" to let each
+# RESEND_API_KEY and ALERT_EMAIL. For the release notes, once the accounts
+# exist: INSTAGRAM_USER_ID, INSTAGRAM_TOKEN, THREADS_USER_ID, THREADS_TOKEN.
+# Variables: POSTS_LIVE ("true" to post the release notes), AUTO_MERGE ("true" to let each
 # sprint's pull request merge on its own once its checks pass), and LOOP_EPOCH
 # and LOOP_PERIOD_HOURS for a rehearsal on a test database.
 
@@ -489,6 +491,27 @@ jobs:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           GITHUB_TOKEN: ${{ github.token }}
         run: node loop/ship-record.mjs "${{ needs.gate.outputs.sprint }}" --commit "$(git rev-parse HEAD)"
+
+      # A short release note with the newest page, for the product's own
+      # Instagram and Threads accounts. It posts only when the POSTS_LIVE
+      # variable is "true"; until then it writes the note and the picture and
+      # stops. A post that fails emails the owner and never fails the ship.
+      - name: Post the release note
+        if: needs.gate.outputs.action == 'ship'
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GITHUB_TOKEN: ${{ github.token }}
+          POSTS_LIVE: ${{ vars.POSTS_LIVE }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+        run: |
+          npx playwright install --with-deps chromium
+          node loop/post.mjs "${{ needs.gate.outputs.sprint }}" --out "$RUNNER_TEMP/post.txt"
 
       # After the last sprint has shipped, the loop turns itself off.
       - name: Turn the loop off
