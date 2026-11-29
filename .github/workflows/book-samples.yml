@@ -2,7 +2,7 @@ name: book samples
 
 # Makes one of each kind of PDF the book keeps, and commits them to this
 # branch for review: a page's print (tiled vector PDF), an era specimen, and a
-# pull request's GitHub page. Runs only on this branch (third pass).
+# pull request's GitHub page. Runs only on this branch (fourth pass).
 
 on:
   push:
@@ -54,16 +54,17 @@ jobs:
           for i in $(seq 1 60); do curl -fs -o /dev/null http://127.0.0.1:3000/ && break; sleep 1; done
           node org/record.mjs --sprint 0 --out "$OUT/record"
           echo '{"captures":[]}' > "$RUNNER_TEMP/run1.json"
-          node org/prologue.mjs --data "$RUNNER_TEMP/run1.json" --no-upload --out "$OUT/prologue"
+          node org/prologue.mjs --data "$RUNNER_TEMP/run1.json" --site https://the-product-red.vercel.app --no-upload --out "$OUT/prologue"
           node org/loop/pr-pdf.mjs 0 12 13 --dir "$OUT/pr" --no-upload
           mkdir -p samples/pdf samples/png
           cp "$OUT"/record/sprint-0000/*.pdf "$OUT"/record/sprint-0000/*-view.jpg samples/pdf/ 2>/dev/null || true
           cp "$OUT"/prologue/sprint-0000-era-01.pdf "$OUT"/prologue/sprint-0000-era-07.pdf "$OUT"/prologue/sprint-0000-era-12.pdf samples/pdf/
           cp "$OUT"/pr/*.pdf samples/pdf/
+          cp "$OUT"/prologue/sprint-0000-run1-last-*.pdf samples/pdf/ 2>/dev/null || true
           for f in samples/pdf/*.pdf; do
             b=$(basename "$f" .pdf)
             pdfinfo "$f" | grep -E "Pages|Page size" | sed "s/^/$b: /" >> samples/info.txt
-            pdftoppm -png -r 60 -f 1 -l 3 "$f" "samples/png/$b"
+            pdftoppm -png -r 40 -f 1 -l 3 "$f" "samples/png/$b"
           done
           ls -la samples/pdf samples/png
 
