@@ -183,6 +183,13 @@ a {
   margin-right: auto;
   color: var(--era-ink);
 }
+.foot a {
+  color: inherit;
+  text-decoration: none;
+}
+.foot a:hover {
+  color: var(--era-accent);
+}
 
 /* ---- planes and panels ---- */
 
