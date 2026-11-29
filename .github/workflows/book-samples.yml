@@ -2,7 +2,7 @@ name: book samples
 
 # Makes one of each kind of PDF the book keeps, and commits them to this
 # branch for review: a page's print (tiled vector PDF), an era specimen, and a
-# pull request's GitHub page. Runs only on this branch (second pass).
+# pull request's GitHub page. Runs only on this branch (third pass).
 
 on:
   push:
