@@ -1,9 +1,8 @@
 name: book samples
 
-# Scratch workflow, this branch only. Runs the prologue before the site changes:
-# reads run 1's data from the live database (select only), captures run 1's
-# last pages as the live site shows them today, prints the era specimens and
-# the merged pull requests, and keeps it all in the draft sprint-0000 release.
+# Scratch workflow, this branch only. Resets the live database to Sprint 0 with
+# org/reset.mjs (one transaction), after run 1's data was kept in the draft
+# sprint-0000 release and a Neon branch.
 
 on:
   push:
@@ -11,15 +10,16 @@ on:
     paths: [.github/workflows/book-samples.yml]
 
 permissions:
-  contents: write
-  pull-requests: read
+  contents: read
 
 jobs:
-  prologue:
+  reset:
     runs-on: ubuntu-24.04
     env:
-      GITHUB_REPOSITORY: ${{ github.repository }}
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    defaults:
+      run:
+        working-directory: org
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,27 +29,8 @@ jobs:
           node-version: 22.23.5
           cache: npm
           cache-dependency-path: org/package-lock.json
-      - run: npm ci --prefix org
-      - run: npx --prefix org playwright install --with-deps chromium
-
-      - name: Read run 1's data from the live database
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        working-directory: org
-        run: |
-          test -n "$DATABASE_URL" || { echo "DATABASE_URL is not set"; exit 1; }
-          node --input-type=module -e '
-            import { writeFileSync } from "node:fs";
-            import pg from "pg";
-            const db = new pg.Client({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
-            await db.connect();
-            const out = { exported_at: new Date().toISOString() };
-            const order = { sprints: "number", tickets: "sprint_number, id", features: "id", hits: "id", tests: "id", captures: "id" };
-            for (const [t, by] of Object.entries(order)) out[t] = (await db.query(`select * from ${t} order by ${by}`)).rows;
-            await db.end();
-            writeFileSync(process.env.RUNNER_TEMP + "/run1.json", JSON.stringify(out, null, 2) + "\n");
-            console.log(Object.entries(out).filter(([k]) => k !== "exported_at").map(([k, v]) => `${k} ${v.length}`).join(", "));
-          '
-
-      - name: Run the prologue
-        run: node org/prologue.mjs --data "$RUNNER_TEMP/run1.json" --site https://the-product-red.vercel.app
+      - run: npm ci
+      - name: What would be cleared
+        run: node reset.mjs
+      - name: Reset to Sprint 0
+        run: node reset.mjs --confirm reset-to-sprint-0
