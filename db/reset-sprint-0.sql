@@ -9,10 +9,14 @@
 
 truncate table sprints, tickets, features, hits, tests, captures restart identity cascade;
 
--- The loop's own status lines, where the table exists, start again too.
+-- The loop's status lines and the feature store, where they exist, start again
+-- too. (The ledger goes with the sprints it references.)
 do $$
 begin
   if to_regclass('public.loop_status') is not null then
     truncate table loop_status restart identity;
+  end if;
+  if to_regclass('store.entries') is not null then
+    truncate table store.entries, store.collections restart identity;
   end if;
 end $$;
