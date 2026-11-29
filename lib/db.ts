@@ -1,6 +1,6 @@
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 
-// Lazy: don't throw at import time, so pure helpers (getUser, getNPSLiftIndex)
+// Lazy: don't throw at import time, so pure helpers (getUser)
 // and the test suite can load without a database. The product only reads.
 let _sql: NeonQueryFunction<false, false> | null = null;
 
