@@ -1,0 +1,58 @@
+name: plan
+
+# Plans the next sprint: the user's research, the plan from the department
+# holding the pen, and the two reviews. Runs on demand for now; its schedule
+# is set when the first sprint is due. A dry run plans and prints without
+# writing to the database.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Plan and print without writing to the database"
+        type: boolean
+        default: true
+      rehearsal:
+        description: "Answer the planning calls without the API"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plan
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: org
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: org/package-lock.json
+
+      - run: npm ci
+
+      - name: Plan the next sprint
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: >-
+          node plan.mjs --out plan.json
+          ${{ inputs.dry_run && '--dry-run' || '' }}
+          ${{ inputs.rehearsal && '--rehearsal' || '' }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plan
+          path: org/plan.json
+          if-no-files-found: ignore

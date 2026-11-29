@@ -1,0 +1,146 @@
+// Rehearsal answers: what the planning calls return when the job runs without
+// the API. Each answer is built from the sprint's own context and always meets
+// the rules the job checks, so a rehearsal exercises the whole pipeline (the
+// roadmap, the update, the requirements, the restatements and the database
+// writes) exactly as a live run would.
+
+import { DEPARTMENTS } from "./departments.mjs";
+import { essenceLimit, words } from "./restatement.mjs";
+
+const RESEARCH = [
+  "I opened it again this morning. It's mostly numbers, which is fine. I think I like that it's simple.",
+  "There's a bit more on the page than last time. I scrolled around for a while. I'm not sure what the new part does yet, but it looks nice.",
+  "It looks different from last time. I found the number I was looking for eventually. Maybe I'm just not getting the new parts.",
+  "Some of it is printed over other parts now. I wasn't sure which one was the real one. I still came back though.",
+];
+
+const FEATURES = [
+  ["/insights", "Insights overview", "A page that reads each of the product's metrics back to the user in one plain sentence."],
+  ["/insights/trends", "Metric trends", "A view of how each metric has moved, sprint by sprint, drawn from the metric functions."],
+  ["/tour", "Guided tour", "A short flow that walks the user through the homepage one section at a time."],
+  ["/tour/next", "Tour: what's next", "The tour's second step, showing what the product has added since the user's last visit."],
+  ["/compare", "Compare sprints", "A page that sets two sprints' numbers side by side."],
+  ["/glossary", "Metric glossary", "A page that explains, in one line each, what every metric on the homepage counts."],
+  ["/highlights", "Weekly highlights", "A page that leads with the three biggest numbers of the week."],
+  ["/explore", "Explore the product", "An index of every page the product has, grouped by what it shows."],
+  ["/explore/map", "Site map", "A drawn map of every page and how each one links to the next."],
+  ["/milestones", "Milestones", "A page that marks each round number the product's metrics have passed."],
+  ["/timeline", "Product timeline", "A single timeline of every sprint, its lead and what it shipped."],
+  ["/welcome", "Welcome flow", "A first-visit flow that introduces the product in three short screens."],
+  ["/welcome/next", "Welcome: your numbers", "The welcome flow's second screen, which shows the user the numbers that matter most."],
+  ["/focus", "Focus view", "A view of the homepage with one metric at a time, full screen."],
+  ["/digest", "Digest", "A page that summarizes the week in five lines."],
+  ["/shortcuts", "Keyboard shortcuts", "A page listing keyboard shortcuts for moving between the product's pages."],
+];
+
+const BRAND_NAMES = ["Meridian", "Northline", "Keystone", "Lumen", "Harbor", "Cadence", "Vector", "Summit", "Beacon", "Origin", "Relay", "Tandem", "Orbit", "Kindred", "Prism", "Fieldstone", "Halcyon", "Aster"];
+
+const ANSWERS = {
+  Essence: "One clear sentence.",
+  Growth: "Make this the first thing the user sees.",
+  Brand: "The current era, worn with confidence.",
+};
+
+export function rehearse(task, ctx) {
+  if (task === "research") return RESEARCH[Math.min(Math.floor((ctx.sprintNumber - 1) / 3), RESEARCH.length - 1)];
+  if (task === "plan") return plan(ctx);
+  if (task === "review") return review(ctx);
+  throw new Error(`Unknown task ${task}`);
+}
+
+function restatement(ctx) {
+  const n = ctx.sprintNumber;
+  if (ctx.department === "Essence") {
+    const draft = `Every sprint we build for what comes next, beginning again in Sprint ${n}.`;
+    return { statement: words(draft).slice(-essenceLimit(n)).join(" ") };
+  }
+  if (ctx.department === "Growth") {
+    return { addition: `In Sprint ${n} it reaches further, across every page the user opens.` };
+  }
+  const used = new Set(ctx.restatements.map((r) => r.name));
+  const name = BRAND_NAMES.find((b) => !used.has(b)) ?? `Release ${n}`;
+  const statement = ctx.brandSaysYes
+    ? `Is ${name} the product of day one? Yes, it is.`
+    : `Is ${name} the product of day one? No, it's new.`;
+  return { name, statement };
+}
+
+function features(ctx) {
+  const taken = new Set(ctx.roadmap.all.map((i) => i.title.toLowerCase()));
+  const known = new Set(ctx.routes);
+  const chosen = [];
+  for (let round = 0; chosen.length < ctx.requiredNew; round++) {
+    for (const [route, title, description] of FEATURES) {
+      if (chosen.length >= ctx.requiredNew) break;
+      const r = round ? `${route}-${round + 1}` : route;
+      const t = round ? `${title} ${round + 1}` : title;
+      if (taken.has(t.toLowerCase())) continue;
+      const parent = r.split("/").slice(0, -1).join("/") || "/";
+      const builds_on = known.has(parent) ? parent : "/";
+      chosen.push({
+        title: t,
+        description,
+        route: r,
+        builds_on,
+        acceptance_criteria: [
+          `The page at ${r} renders and is linked from ${builds_on}.`,
+          "Every value shown comes from the metric functions.",
+          "A test covers the page's main action.",
+        ],
+        priority: chosen.length === 0 ? "P1" : "P2",
+        estimate: "M",
+      });
+      taken.add(t.toLowerCase());
+      known.add(r);
+    }
+  }
+  return chosen;
+}
+
+function plan(ctx) {
+  const d = DEPARTMENTS[ctx.department];
+  const planned = features(ctx);
+  const answer = {
+    prd: {
+      title: planned.length > 1 ? `${planned[0].title}, and ${planned.length - 1} more` : planned[0].title,
+      problem_statement: `The user told us: "${ctx.research}" We hear a clear need for more of the product to be close at hand.`,
+      proposed_solution: `${d.name} plans ${planned.length} new features this sprint, each building on a page the user already knows.`,
+      success_metrics: ["getEngagement() rises week over week.", "getFeatureCount() grows by this sprint's new features."],
+      non_goals: ["No accounts or sign-in.", "No change to the documentation pages."],
+      diagram: "flowchart TD\n  A[The user] --> B[Homepage]\n  B --> C[New pages]\n  C --> D[Metrics]\n  D --> B",
+      diagram_caption: "Fig 1. The user's journey through the product.",
+    },
+    restatement: restatement(ctx),
+    features: planned,
+    standup_notes: `Sprint ${ctx.sprintNumber} is planned.\n\n${planned.length} new features are on the board, ahead of anything carried.\n\n${ctx.previousLead ? `We thank ${ctx.previousLead} for their work last sprint.` : "Let's build."}`,
+    release_notes_for_previous_sprint: "Last sprint's work is live for every user today.",
+  };
+  if (ctx.candidates.length) {
+    const target = ctx.candidates[0];
+    answer.update = {
+      element_id: target.id,
+      title: `Update to ${target.label}`,
+      answer: ANSWERS[ctx.department],
+      acceptance_criteria: [
+        `An update labeled with this sprint and ${d.name} sits over ${target.label}.`,
+        "The original element stays visible beneath the update.",
+      ],
+    };
+  }
+  return answer;
+}
+
+function review(ctx) {
+  const d = DEPARTMENTS[ctx.department];
+  return {
+    restatement: restatement(ctx),
+    requirements: ctx.tickets.map((t, i) => {
+      const property = d.properties[i % d.properties.length];
+      return {
+        ticket_id: t.id,
+        property,
+        note: `${d.name} asks for one step of ${property} on this element, so the user feels the work at once.`,
+      };
+    }),
+  };
+}
