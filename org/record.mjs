@@ -6,9 +6,9 @@
 //     styles, fonts and images copied once into public/archive/_assets/;
 //   - checks it against the last sprint's copy; a page that didn't change is
 //     confirmed by its checksum and points to the copy it matches;
-//   - for a page that changed: a full-page PNG at 2x, a vector PDF in tiles of
-//     a fixed height, and (on the homepage) a crop of the line, measured for
-//     ink from the pixels against the era's ground;
+//   - for a page that changed: a full-page PNG at 2x, a vector PDF of one
+//     page cut to the page's height, and (on the homepage) a crop of the
+//     line, measured for ink from the pixels against the era's ground;
 //   - reads every element (data-element) with its ink and reach, and presses
 //     the page's main action (data-action="main"), if it has one.
 // It writes the ledger (ledger/sprint-NNNN.json), the archive's manifest and
@@ -62,7 +62,10 @@ const SITE = args.site.replace(/\/$/, "");
 const TAG = tagFor(sprint);
 const OUT = resolve(args.out, TAG);
 const VIEWPORT = { width: 1280, height: 900 };
-const TILE_HEIGHT = 4000; // px: each page of the vector PDF
+// The vector PDF is one page cut to the page's own height. Past what one PDF
+// page can hold (200in), it is cut into tiles of TILE_HEIGHT.
+const ONE_PAGE_MAX = 19000; // px
+const TILE_HEIGHT = 4000; // px
 const PLACEHOLDER = "sprint-____";
 
 const previous = previousLedger(ROOT, sprint);
@@ -299,7 +302,9 @@ for (const { route, html, url, state } of visited) {
     const png = await page.screenshot({ fullPage: true });
     entry.files.push(keepFile(`${TAG}-${slug}.png`, png, "png", route));
     await page.emulateMedia({ media: "screen" });
-    const pdf = await page.pdf({ width: `${VIEWPORT.width}px`, height: `${TILE_HEIGHT}px`, printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
+    const docHeight = await page.evaluate(() => Math.ceil(document.documentElement.scrollHeight));
+    const pdfHeight = docHeight <= ONE_PAGE_MAX ? Math.max(VIEWPORT.height, docHeight) : TILE_HEIGHT;
+    const pdf = await page.pdf({ width: `${VIEWPORT.width}px`, height: `${pdfHeight}px`, printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
     entry.files.push(keepFile(`${TAG}-${slug}.pdf`, pdf, "pdf", route));
     if (route === "/") {
       const line = page.locator('[data-element="home.line"]').first();
