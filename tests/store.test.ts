@@ -35,7 +35,7 @@ describe("the feature store", () => {
     expect(declarationProblem("Bad Name", { kind: "count" })).toMatch(/names/);
     expect(declarationProblem("pick", { kind: "choice", choices: [] })).toMatch(/choice/);
     expect(declarationProblem("pick", { kind: "choice", choices: ["a", "a"] })).toMatch(/different/);
-    expect(declarationProblem("n", { kind: "number", min: 5, max: 1 })).toMatch(/min below max/);
+    expect(declarationProblem("score", { kind: "number", min: 5, max: 1 })).toMatch(/min below max/);
     expect(declarationProblem("big", { kind: "count", cap: 50000 })).toMatch(/cap/);
   });
 
