@@ -1,0 +1,50 @@
+#!/usr/bin/env node
+// The loop's first step, every day: reads where the sprints stand and decides
+// what, if anything, to do today.
+//
+// Outputs: action (plan | build | wait | ship | blocked | idle | done),
+// sprint, due, missing (comma-separated sprint numbers that should have
+// shipped by now), and pr (the pull request number, when there is one).
+//
+// Needs DATABASE_URL and, for the pull request's state, GH_TOKEN and
+// GITHUB_REPOSITORY.
+
+import { connect } from "../lib/db.mjs";
+import { calendar, nextStep } from "./calendar.mjs";
+import { branchFor, gh, setOutput, summary } from "./lib.mjs";
+
+const db = connect();
+try {
+  const [row] = await db.query(`
+    select coalesce(max(number), 0)::int as planned,
+           coalesce(max(number) filter (where built_at is not null), 0)::int as built,
+           coalesce(max(number) filter (where shipped_at is not null), 0)::int as shipped
+      from sprints`);
+  const current = row.shipped + 1;
+
+  let pr = null;
+  if (row.built >= current) {
+    const prs = gh(
+      ["pr", "list", "--head", branchFor(current), "--state", "all", "--json", "number,state", "--limit", "1"],
+      { json: true },
+    );
+    pr = prs?.[0] ?? null;
+  }
+
+  const step = nextStep(new Date(process.env.LOOP_NOW || Date.now()), { ...row, pr }, calendar());
+  setOutput("action", step.action);
+  setOutput("sprint", step.sprint);
+  setOutput("due", step.due);
+  setOutput("missing", step.missing.join(","));
+  setOutput("pr", pr?.number ?? "");
+  summary(
+    `Calendar: Sprint ${step.due} is due. Planned ${row.planned}, built ${row.built}, shipped ${row.shipped}. ` +
+      `Today: ${step.action}${["idle", "done"].includes(step.action) ? "" : ` Sprint ${step.sprint}`}.` +
+      (step.missing.length ? ` Late: Sprint ${step.missing.join(", ")}.` : ""),
+  );
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
+} finally {
+  await db.end();
+}

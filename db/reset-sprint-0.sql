@@ -1,0 +1,18 @@
+-- reset-sprint-0.sql
+-- Clears every sprint, ticket and record row, so the product starts again at
+-- Sprint 0. Run it once, only after the database's earlier data has been
+-- saved. org/reset.mjs runs it, then re-seeds Sprint 0 and the foundation, in
+-- one transaction.
+--
+-- The append-only triggers guard rows against update and delete; truncate is
+-- the one way to clear them, and only the owner's role can run it.
+
+truncate table sprints, tickets, features, hits, tests, captures restart identity cascade;
+
+-- The loop's own status lines, where the table exists, start again too.
+do $$
+begin
+  if to_regclass('public.loop_status') is not null then
+    truncate table loop_status restart identity;
+  end if;
+end $$;

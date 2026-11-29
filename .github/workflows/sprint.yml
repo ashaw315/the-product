@@ -1,0 +1,407 @@
+name: sprint
+
+# The daily loop. Every morning the gate reads the calendar and the record and
+# decides what today holds: plan the sprint that is due, build it, ship it once
+# its pull request has merged, or nothing. Sprint 1 starts on LOOP_EPOCH
+# (default 2027-01-04 09:00 UTC) and a new sprint is due every
+# LOOP_PERIOD_HOURS (default 168, one week). Every run ends with a one-line
+# status, and a failed or late sprint sends an email the same day.
+#
+# Secrets: DATABASE_URL, ANTHROPIC_API_KEY, WORD_SCAN_LIST, and for the email
+# RESEND_API_KEY and ALERT_EMAIL. Variables: AUTO_MERGE ("true" to let each
+# sprint's pull request merge on its own once its checks pass), and LOOP_EPOCH
+# and LOOP_PERIOD_HOURS for a rehearsal on a test database.
+
+on:
+  schedule:
+    - cron: "17 9 * * *"
+  workflow_dispatch:
+    inputs:
+      now:
+        description: "Run as if it were this time (ISO 8601). For rehearsals only."
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: loop
+  cancel-in-progress: false
+
+env:
+  LOOP_EPOCH: ${{ vars.LOOP_EPOCH }}
+  LOOP_PERIOD_HOURS: ${{ vars.LOOP_PERIOD_HOURS }}
+  PLAN_MODEL: claude-haiku-5-5
+  BUILD_MODEL: claude-haiku-5-5
+  FALLBACK_MODEL: claude-haiku-4-5
+  NODE_VERSION: 22.23.5
+
+jobs:
+  gate:
+    name: Gate
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      action: ${{ steps.gate.outputs.action }}
+      sprint: ${{ steps.gate.outputs.sprint }}
+      missing: ${{ steps.gate.outputs.missing }}
+      pr: ${{ steps.gate.outputs.pr }}
+    defaults:
+      run:
+        working-directory: org
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: org/package-lock.json
+
+      - run: npm ci
+
+      - name: Read the calendar
+        id: gate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GH_TOKEN: ${{ github.token }}
+          LOOP_NOW: ${{ inputs.now }}
+        run: node loop/gate.mjs
+
+  plan:
+    name: Plan
+    needs: gate
+    if: needs.gate.outputs.action == 'plan'
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: org
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: org/package-lock.json
+
+      - run: npm ci
+
+      # The plan is written to a file first, scanned, and only then saved.
+      - name: Plan the sprint
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node plan.mjs --dry-run --out plan.json
+
+      - name: Scan the plan
+        env:
+          WORD_SCAN_LIST: ${{ secrets.WORD_SCAN_LIST }}
+        working-directory: .
+        run: node ci/word-scan.mjs org/plan.json
+
+      - name: Save the plan
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: node plan.mjs --from plan.json
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: plan-sprint-${{ needs.gate.outputs.sprint }}
+          path: org/plan.json
+          if-no-files-found: ignore
+
+  # The engineer. Runs with a read-only token and no database: it can change
+  # files and commit on the sprint's branch, nothing else. Its commits leave
+  # this job as a bundle, and the publish job checks them with main's own
+  # guard before anything is pushed.
+  build:
+    name: Build
+    needs: [gate, plan]
+    if: >-
+      always() && (needs.gate.outputs.action == 'build' ||
+      (needs.gate.outputs.action == 'plan' && needs.plan.result == 'success'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    outputs:
+      commits: ${{ steps.commits.outputs.count }}
+    env:
+      SPRINT: ${{ needs.gate.outputs.sprint }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            org/package-lock.json
+
+      - name: Install
+        run: |
+          npm ci
+          npm ci --prefix org
+
+      - name: Start the sprint's branch
+        run: |
+          git config user.name "the product"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "sprint-${SPRINT}-build"
+
+      # The only step with the database: it writes the brief and the budget.
+      - name: Write the brief
+        id: brief
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          node org/loop/build-prompt.mjs "$SPRINT" --out "$RUNNER_TEMP/brief.md"
+          delimiter="BRIEF_$(openssl rand -hex 16)"
+          { echo "text<<$delimiter"; cat "$RUNNER_TEMP/brief.md"; echo "$delimiter"; } >> "$GITHUB_OUTPUT"
+
+      - name: Build the sprint
+        id: agent
+        continue-on-error: true
+        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          prompt: ${{ steps.brief.outputs.text }}
+          claude_args: >-
+            --model ${{ env.BUILD_MODEL }}
+            --fallback-model ${{ env.FALLBACK_MODEL }}
+            --max-budget-usd ${{ steps.brief.outputs.budget }}
+            --allowedTools Read Glob Grep Edit Write
+            "Bash(npm run lint)" "Bash(npm run build)" "Bash(npm test)" "Bash(npx vitest:*)"
+            "Bash(git status:*)" "Bash(git diff:*)" "Bash(git log:*)" "Bash(git add:*)" "Bash(git commit:*)"
+            --disallowedTools WebFetch WebSearch "Bash(git push:*)" "Bash(gh:*)" "Bash(curl:*)"
+
+      - name: Count the commits
+        id: first
+        run: echo "count=$(git rev-list --count origin/main..HEAD)" >> "$GITHUB_OUTPUT"
+
+      # If the first model failed before committing anything, the fallback
+      # model builds the sprint instead.
+      - name: Build the sprint on the fallback model
+        if: steps.agent.outcome == 'failure' && steps.first.outputs.count == '0'
+        continue-on-error: true
+        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          prompt: ${{ steps.brief.outputs.text }}
+          claude_args: >-
+            --model ${{ env.FALLBACK_MODEL }}
+            --max-budget-usd ${{ steps.brief.outputs.budget }}
+            --allowedTools Read Glob Grep Edit Write
+            "Bash(npm run lint)" "Bash(npm run build)" "Bash(npm test)" "Bash(npx vitest:*)"
+            "Bash(git status:*)" "Bash(git diff:*)" "Bash(git log:*)" "Bash(git add:*)" "Bash(git commit:*)"
+            --disallowedTools WebFetch WebSearch "Bash(git push:*)" "Bash(gh:*)" "Bash(curl:*)"
+
+      - name: Bundle the commits
+        id: commits
+        run: |
+          count=$(git rev-list --count origin/main..HEAD)
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          if [ "$count" = "0" ]; then
+            echo "::error::The build made no commits."
+            exit 1
+          fi
+          git bundle create "$RUNNER_TEMP/build.bundle" "sprint-${SPRINT}-build" ^origin/main
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-sprint-${{ needs.gate.outputs.sprint }}
+          path: ${{ runner.temp }}/build.bundle
+
+  # Checks the build with main's guard and word scan, then pushes the branch,
+  # opens the pull request, records the build and starts CI on the branch.
+  publish:
+    name: Publish
+    needs: [gate, build]
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      SPRINT: ${{ needs.gate.outputs.sprint }}
+      BRANCH: sprint-${{ needs.gate.outputs.sprint }}-build
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: org/package-lock.json
+
+      - run: npm ci --prefix org
+
+      # main's checks and scripts, kept aside before the build is checked out.
+      - name: Keep main's checks
+        run: cp -r ci org "$RUNNER_TEMP/"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build-sprint-${{ needs.gate.outputs.sprint }}
+          path: ${{ runner.temp }}
+
+      - name: Check out the build
+        run: |
+          git fetch "$RUNNER_TEMP/build.bundle" "$BRANCH:$BRANCH"
+          git switch "$BRANCH"
+          git log --format=%s origin/main..HEAD > "$RUNNER_TEMP/subjects.txt"
+
+      - name: Check protected paths
+        run: node "$RUNNER_TEMP/ci/guard.mjs"
+
+      - name: Scan for listed words
+        env:
+          WORD_SCAN_LIST: ${{ secrets.WORD_SCAN_LIST }}
+        run: node "$RUNNER_TEMP/ci/word-scan.mjs"
+
+      - name: Write the pull request
+        id: body
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: node "$RUNNER_TEMP/org/loop/pr-body.mjs" "$SPRINT" --log "$RUNNER_TEMP/subjects.txt" --out "$RUNNER_TEMP/pr-body.md"
+
+      # A branch left by an earlier run that opened no pull request is
+      # replaced; a branch with a pull request is never touched.
+      - name: Push the branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code "$remote" "refs/heads/$BRANCH" >/dev/null; then
+            open=$(gh pr list --head "$BRANCH" --state all --json number --jq length)
+            if [ "$open" != "0" ]; then echo "::error::$BRANCH already has a pull request."; exit 1; fi
+            git push "$remote" ":refs/heads/$BRANCH"
+          fi
+          git push "$remote" "HEAD:refs/heads/$BRANCH"
+
+      - name: Open the pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.body.outputs.title }}
+        run: |
+          url=$(gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$RUNNER_TEMP/pr-body.md")
+          echo "number=${url##*/}" >> "$GITHUB_OUTPUT"
+
+      - name: Record the build
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: node "$RUNNER_TEMP/org/loop/finish-build.mjs" "$SPRINT" --log "$RUNNER_TEMP/subjects.txt" --pr "${{ steps.pr.outputs.number }}"
+
+      # A pull request opened with this token starts no workflows, so CI is
+      # started on the branch here; its checks attach to the branch's head.
+      - name: Start the checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref "$BRANCH"
+
+      - name: Merge on its own once the checks pass
+        if: vars.AUTO_MERGE == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr merge "${{ steps.pr.outputs.number }}" --auto --merge
+
+  ship:
+    name: Ship
+    needs: gate
+    if: needs.gate.outputs.action == 'ship' || needs.gate.outputs.action == 'done'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: write
+    defaults:
+      run:
+        working-directory: org
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: org/package-lock.json
+
+      - run: npm ci
+
+      - name: Ship the sprint
+        if: needs.gate.outputs.action == 'ship'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: node loop/ship.mjs "${{ needs.gate.outputs.sprint }}" --pr "${{ needs.gate.outputs.pr }}"
+
+      # After the last sprint has shipped, the loop turns itself off.
+      - name: Turn the loop off
+        if: needs.gate.outputs.action == 'done'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow disable sprint.yml --repo "$GITHUB_REPOSITORY"
+
+  status:
+    name: Status
+    needs: [gate, plan, build, publish, ship]
+    if: always()
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: org
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: org/package-lock.json
+
+      - run: npm ci
+
+      - name: Write the day's status
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+          ACTION: ${{ needs.gate.outputs.action || 'gate' }}
+          FAILED: ${{ contains(needs.*.result, 'failure') }}
+          CANCELLED: ${{ contains(needs.*.result, 'cancelled') }}
+          COMMITS: ${{ needs.build.outputs.commits }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          outcome=success
+          if [ "$CANCELLED" = "true" ]; then outcome=cancelled; fi
+          if [ "$FAILED" = "true" ]; then outcome=failure; fi
+          case "$ACTION" in idle|wait|done) [ "$outcome" = "success" ] && outcome=skipped ;; esac
+          note=""
+          if [ -n "$COMMITS" ]; then note="$COMMITS commits"; fi
+          node loop/status.mjs \
+            --sprint "${{ needs.gate.outputs.sprint }}" \
+            --action "$ACTION" \
+            --outcome "$outcome" \
+            --note "$note" \
+            --missing "${{ needs.gate.outputs.missing }}" \
+            --run-url "$RUN_URL"

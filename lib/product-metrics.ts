@@ -45,12 +45,7 @@ export async function getNorthStar(): Promise<number> {
   return (s + 1) * (f + 1);
 }
 
-// The internal NPS lift index.
-export function getNPSLiftIndex(): number {
-  return 11.4;
-}
-
-// Convenience: the full set, for the dashboard surface to consume.
+// Convenience: the full set, for any surface that shows them together.
 export async function getAllMetrics() {
   const [sprintCount, featureCount, velocity, engagement, northStar] =
     await Promise.all([
@@ -67,6 +62,5 @@ export async function getAllMetrics() {
     engagement,
     northStar,
     testsPassing: 100,
-    npsLiftIndex: getNPSLiftIndex(),
   };
 }

@@ -6,12 +6,19 @@ tickets and you implement them. These rules apply to every build.
 
 ## Source of truth
 The tickets you are given are the source of truth. Implement them exactly, against
-their acceptance criteria, and build what the tickets concretely specify.
+their acceptance criteria, and build what the tickets concretely specify. The
+tickets and `DESIGN.md` are the whole brief: there is no one to ask, so do not
+stop to confirm anything. Make the call the brief points to and build it.
 
 ## Design
 `DESIGN.md` is the design book. Read it before every build and follow it: the
 era table, the line, the marks, the motion toolbox and the rules for composing a
 dense page. Composition comes first.
+
+`FRONTEND-DESIGN.md` is the craft guide: how to make deliberate, distinctive
+choices of layout, type and copy, and how to critique a page before you finish.
+Read it too. Where the two differ, `DESIGN.md` wins: the era decides the palette
+and the faces, and the toolbox decides the motion.
 
 ## What you may change
 - Build under `app/` — new pages, routes, and components.
@@ -21,19 +28,26 @@ dense page. Composition comes first.
 ## What you must NEVER touch (CI rejects any PR that does)
 - `app/(spine)/` — the org's own documentation pages.
 - `lib/` — including `lib/product-metrics.ts`. READ-ONLY.
-- `db/`, `ci/`, `.github/`.
+- `db/`, `ci/`, `.github/`, `org/`.
 - `app/globals.css`, `app/layout.tsx`.
-- `design/` and `DESIGN.md` — the design system and its book. Import from `@/design`.
-- `org/` — the planning job that writes each sprint's plan and tickets.
+- `design/`, `DESIGN.md`, `FRONTEND-DESIGN.md`, `CLAUDE.md`, `README.md` and `licenses/`.
+- `package.json`, `package-lock.json` and the config files (`tsconfig.json`,
+  `next.config.mjs`, `vitest.config.ts`, `.eslintrc.json`). Use the dependencies
+  that are installed; never add one.
 Never modify, extend, rename, or add files under these paths. The `npm run guard`
 check fails the PR if any diff reaches them.
+
+## Nothing is taken away
+Never delete or empty a page, component or test that an earlier sprint built.
+Earlier work is changed only by an update placed over it (`<Reversal>`) or a
+`<Deprecated>` mark, and the original stays in place. The guard fails a PR that
+deletes or empties a file under `app/` or `tests/`.
 
 ## The metrics API (read-only)
 The product's metrics live in `lib/product-metrics.ts` as **async functions** you
 import and `await` inside server components:
 `getNorthStar()`, `getEngagement()`, `getVelocity()`, `getFeatureCount()`,
-`getSprintCount()`, `getTestsPassing()`, `getNPSLiftIndex()`, `getUser()`,
-`getAllMetrics()`.
+`getSprintCount()`, `getTestsPassing()`, `getUser()`, `getAllMetrics()`.
 Consume these. Never redefine them or add exports to the library. If a value you
 want isn't exposed, derive it in your own component from what exists — do not edit `lib/`.
 
@@ -47,20 +61,33 @@ want isn't exposed, derive it in your own component from what exists — do not 
 - Motion: build every scene from the toolbox in `@/design` (`Scene`, `Pin`, `Layer`,
   `Reveal`, `SplitText`, `ScrollColor`). Never use opacity or fades. Every surface
   must also look complete with motion off (`?capture=1`).
-- Tests: Vitest + React Testing Library under `tests/`. **Mock the metric functions**
-  (e.g. `vi.mock`) — never hit a real database in tests. No Playwright / browser e2e.
+- Tests: Vitest under `tests/`. Render components with `renderToStaticMarkup` from
+  `react-dom/server` and assert on the markup; `tests/home.test.tsx` is the pattern.
+  **Mock the metric functions** (e.g. `vi.mock`) — never hit a real database in
+  tests. No Playwright / browser e2e.
 
 ## Pace
 Ship every ticket you are given. The product ships at full speed: each sprint
 carries more tickets than the one before, and nothing pauses to consolidate.
 Build tickets in priority order (P0 first). Each run has a spend ceiling, so make
-every finished ticket count: commit and push after each one.
+every finished ticket count: commit after each one.
 
-## Quality gates (must pass before every push)
+## Quality gates (must pass before every commit)
 - `npm run lint`, `npm run build`, and `npm test` all green.
 - Add at least one test per ticket that verifies its acceptance criteria.
 
-## Finishing
-- Work on the branch `sprint-<N>-build`. After the first ticket, push and open a
-  pull request titled `Sprint <N>: <PRD title>`; then commit and push after every
-  ticket. Do NOT merge it yourself.
+## Branching
+- You start on the sprint's branch, `sprint-<N>-build`, cut from `main`. Stay on it.
+- Never create, switch or delete branches, and never rebase, amend, squash or
+  force anything. Every commit stays in the history.
+
+## Commits and the pull request
+- Commit once per ticket, when the ticket is finished and the gates pass.
+- The commit's subject starts with the ticket id and says what the ticket does,
+  in the imperative: `PM-<N>-<k>: Add the release index to /changelog`. The body
+  says what changed and why, in full sentences, and names the tests that cover it.
+- Do NOT push, open a pull request or merge. When your run ends, the workflow
+  pushes the branch, checks it, and opens the sprint's pull request itself, with a
+  description assembled from the tickets and your commits.
+- Every pull request is a finished, professional document: a reviewer should be
+  able to read the commits and the description cold and know what shipped and why.

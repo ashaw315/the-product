@@ -1,0 +1,75 @@
+// The sprint calendar and the loop's next step.
+//
+// The loop runs every day and acts only when the calendar says a sprint is
+// due. Sprint 1 starts on Monday 2027-01-04 and each sprint lasts a week, to
+// Sprint 53, the last. LOOP_EPOCH and LOOP_PERIOD_HOURS move the calendar, so
+// a rehearsal can run several sprints in a day on a test database.
+
+export const EPOCH = "2027-01-04T09:00:00Z";
+export const PERIOD_HOURS = 24 * 7;
+export const LAST_SPRINT = 53;
+export const MISSING_AFTER_HOURS = 24;
+
+const HOUR = 3_600_000;
+
+export function calendar(env = process.env) {
+  const epoch = new Date(env.LOOP_EPOCH || EPOCH);
+  const periodHours = Number(env.LOOP_PERIOD_HOURS || PERIOD_HOURS);
+  if (Number.isNaN(epoch.getTime())) throw new Error(`LOOP_EPOCH is not a date: ${env.LOOP_EPOCH}`);
+  if (!(periodHours > 0)) throw new Error(`LOOP_PERIOD_HOURS must be a positive number.`);
+  return { epoch, periodHours };
+}
+
+// When sprint n starts.
+export function sprintStart(n, { epoch, periodHours }) {
+  return new Date(epoch.getTime() + (n - 1) * periodHours * HOUR);
+}
+
+// The latest sprint that has started by `now`: 0 before Sprint 1, never more
+// than the last sprint.
+export function dueSprint(now, cal) {
+  const elapsed = now.getTime() - cal.epoch.getTime();
+  if (elapsed < 0) return 0;
+  return Math.min(LAST_SPRINT, Math.floor(elapsed / (cal.periodHours * HOUR)) + 1);
+}
+
+// state: {
+//   planned: highest sprint number planned (0 when only Sprint 0 exists),
+//   built:   highest sprint number with a finished build,
+//   shipped: highest sprint number shipped,
+//   pr:      the pull request of the sprint after `shipped`, if any:
+//            { number, state: "OPEN" | "MERGED" | "CLOSED" }
+// }
+//
+// Returns { action, sprint, due, missing }, where action is one of:
+//   plan    plan sprint `sprint`, then build it
+//   build   build sprint `sprint` (planned, and not yet built or without
+//           a pull request)
+//   wait    sprint `sprint`'s pull request is open and waiting on its checks
+//   ship    sprint `sprint`'s pull request merged; record and announce it
+//   blocked sprint `sprint`'s pull request was closed without merging
+//   idle    nothing is due
+//   done    the last sprint has shipped
+// and `missing` lists every due sprint that should have shipped by now.
+export function nextStep(now, state, cal) {
+  const due = dueSprint(now, cal);
+  const missing = [];
+  for (let n = state.shipped + 1; n <= due; n++) {
+    const late = now.getTime() - sprintStart(n, cal).getTime() >= MISSING_AFTER_HOURS * HOUR;
+    if (late) missing.push(n);
+  }
+  const step = (action, sprint) => ({ action, sprint, due, missing });
+
+  if (state.shipped >= LAST_SPRINT) return step("done", LAST_SPRINT);
+
+  const current = state.shipped + 1;
+  if (state.built >= current) {
+    if (!state.pr) return step("build", current);
+    if (state.pr.state === "OPEN") return step("wait", current);
+    if (state.pr.state === "MERGED") return step("ship", current);
+    return step("blocked", current);
+  }
+  if (state.planned >= current) return step("build", current);
+  if (due >= current) return step("plan", current);
+  return step("idle", current);
+}

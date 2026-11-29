@@ -201,8 +201,8 @@ before. The count keeps rising through Sprint 52. Nothing pauses to
 consolidate: superseded work is marked with a `<Reversal>` or `<Deprecated>`
 and kept.
 
-Each build runs within a spend ceiling of $1.85, which keeps the month within
-the product's $10 budget. Build tickets in priority order and push after each
+Each build runs within a spend ceiling of $1.85 ($1.60 on a sprint that opens
+a new era), which keeps the month within the product's $10 budget. Build tickets in priority order and commit after each
 one, so every finished ticket ships. Tickets the ceiling leaves unbuilt carry
 forward to the next sprint's roadmap.
 

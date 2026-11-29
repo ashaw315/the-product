@@ -15,10 +15,10 @@ The product is a public web application. There is no authentication: no login, n
 The product is called "the product". Its subject is itself: it shows its own usage and its own construction. It has no outside domain, no customers and no business integrations. Never introduce real-world domains (logistics, finance, commerce, social, health, wellness, traditions) or outside services.
 
 The codebase exists and every sprint builds on it, never replacing it:
-- The homepage at "/" shows the product's own metrics. The metric functions live in lib/product-metrics.ts and are async functions that read from the database: getNorthStar(), getEngagement(), getVelocity(), getFeatureCount(), getSprintCount(), getTestsPassing(), getNPSLiftIndex(), getUser() and getAllMetrics(). Features use them by awaiting them in server components. Do not plan new analytics or telemetry pipelines.
+- The homepage at "/" holds the line and the product as it is being built. The metric functions live in lib/product-metrics.ts and are async functions that read from the database: getNorthStar(), getEngagement(), getVelocity(), getFeatureCount(), getSprintCount(), getTestsPassing(), getUser() and getAllMetrics(). Features use them by awaiting them in server components. Do not plan new analytics or telemetry pipelines.
 - lib/ is read-only. Tickets never modify, extend or add files under lib/. If a feature needs a value, it derives it in a component from the functions above.
 - These routes are the company's own documentation and the build never changes them: ${SPINE_ROUTES.join(", ")}.
-- Work is built under app/ as new pages, flows and components, with tests under tests/ (Vitest and React Testing Library).
+- Work is built under app/ as new pages, flows and components, with tests under tests/ (Vitest, rendering with react-dom/server).
 
 The product grows across pages and flows, not only the homepage. A new feature joins an existing page, opens a new section on it, or opens a new page or flow that is linked from an existing one. Nothing that exists is moved or removed: earlier work is changed only by an update placed over it.`;
 
