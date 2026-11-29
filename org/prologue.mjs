@@ -117,9 +117,12 @@ async function lastPages(browser, site) {
     await page.waitForTimeout(1500);
     const slug = slugFor(route);
     out.push({ name: `${TAG}-run1-last-${slug}.png`, data: await page.screenshot({ fullPage: true }), type: "image/png" });
-    // One tall page, so the PDF keeps the page whole (PDF pages stop at 200in).
-    const height = Math.min(14400, await page.evaluate(() => document.documentElement.scrollHeight));
-    const pdf = await page.pdf({ width: "1280px", height: `${height}px`, printBackground: true });
+    // One page cut to the page's own height, as the record prints. Past what one
+    // PDF page can hold (200in), the page is cut into 4000px tiles, so nothing
+    // at the bottom is lost.
+    const docHeight = await page.evaluate(() => Math.ceil(document.documentElement.scrollHeight));
+    const height = docHeight <= 19000 ? Math.max(900, docHeight) : 4000;
+    const pdf = await page.pdf({ width: "1280px", height: `${height}px`, printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
     out.push({ name: `${TAG}-run1-last-${slug}.pdf`, data: pdf, type: "application/pdf" });
     await page.close();
   }
