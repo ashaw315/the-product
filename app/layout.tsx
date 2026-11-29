@@ -76,9 +76,9 @@ export default async function RootLayout({
             <footer className="foot">
               <span className="foot-brand">the product</span>
               <span>Sprint {sprint} of 52</span>
-              <span>
+              <Link href="/eras">
                 Era {String(era.n).padStart(2, "0")} · {era.name}
-              </span>
+              </Link>
             </footer>
           </div>
         </MotionRoot>

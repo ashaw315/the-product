@@ -1,0 +1,5 @@
+{
+  "about": "Each era from 2 to 13 is designed when it arrives, at its first sprint, and written here by the loop. Rows are only ever added. An era with no designed row uses its draft in eras.json.",
+  "version": 1,
+  "eras": []
+}

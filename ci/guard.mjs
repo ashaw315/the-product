@@ -13,6 +13,10 @@
 // build: a sprint's branch may only add its own sprint's files there, plus new
 // shared assets and the archive's manifest.
 //
+// The era file (design/eras-designed.json) is written by the loop too: on an
+// era's first sprint, the sprint's branch may add that one era's row, and
+// change nothing else in it.
+//
 // CI and the daily loop always run main's copy of this file, so a build can't
 // change the guard that checks it. The loop runs it with GUARD_STRICT=1, which
 // allows no change to the record at all.
@@ -71,6 +75,23 @@ export function recordAllowed({ status, file }, sprint) {
   );
 }
 
+// The era file. Kept here, not imported, because CI runs this file on its own.
+export const ERA_FILE = "design/eras-designed.json";
+const eraStarts = (sprint) => sprint >= 5 && (sprint - 1) % 4 === 0 && sprint <= 49;
+const eraOfSprint = (sprint) => Math.min(13, Math.max(1, Math.ceil(sprint / 4)));
+
+// On an era's first sprint, the era file gains exactly that era's row, after
+// every row main has, which stay as they were.
+export function eraFileHolds(before, after, sprint) {
+  if (!sprint || !eraStarts(sprint)) return false;
+  const b = before?.eras ?? [];
+  const a = after?.eras ?? [];
+  if (a.length !== b.length + 1) return false;
+  if (!b.every((row, i) => JSON.stringify(row) === JSON.stringify(a[i]))) return false;
+  const row = a.at(-1);
+  return row.n === eraOfSprint(sprint) && row.sprint === sprint && ["designed", "draft"].includes(row.source);
+}
+
 // A shipped collection keeps its name and its declaration.
 export function collectionsHold(before, after) {
   const b = before?.collections ?? {};
@@ -78,9 +99,10 @@ export function collectionsHold(before, after) {
   return Object.keys(b).every((name) => JSON.stringify(a[name]) === JSON.stringify(b[name]));
 }
 
-export function check(entries, sizeOf, { sprint = null, strict = false } = {}) {
+export function check(entries, sizeOf, { sprint = null, strict = false, eraFileOk = false } = {}) {
   const protectedFiles = entries
     .filter(({ file }) => PROTECTED.some((p) => p.test(file)))
+    .filter(({ status, file }) => !(file === ERA_FILE && status === "M" && eraFileOk && !strict))
     .concat(entries.filter((e) => RECORD.some((p) => p.test(e.file)) && (strict || !recordAllowed(e, sprint))))
     .map(({ file }) => file);
   const removed = entries
@@ -113,17 +135,28 @@ function main() {
     .filter(([status, file]) => status && file)
     .map(([status, file]) => ({ status: status[0], file }));
   const sizeOf = (file) => (existsSync(file) ? statSync(file).size : 0);
-  const { protectedFiles, removed } = check(entries, sizeOf, {
-    sprint: sprintOfBranch(branch),
-    strict: process.env.GUARD_STRICT === "1",
-  });
-
   const ref = execSync(`git rev-parse --verify -q origin/${base} || git rev-parse --verify -q ${base}`, {
     encoding: "utf8",
     shell: "/bin/bash",
   })
     .trim()
     .split("\n")[0];
+  const sprint = sprintOfBranch(branch);
+  let eraFileOk = false;
+  if (entries.some(({ status, file }) => status === "M" && file === ERA_FILE)) {
+    try {
+      const before = JSON.parse(execSync(`git show ${ref}:${ERA_FILE}`, { encoding: "utf8" }));
+      eraFileOk = eraFileHolds(before, JSON.parse(readFileSync(ERA_FILE, "utf8")), sprint);
+    } catch {
+      eraFileOk = false;
+    }
+  }
+  const { protectedFiles, removed } = check(entries, sizeOf, {
+    sprint,
+    strict: process.env.GUARD_STRICT === "1",
+    eraFileOk,
+  });
+
   const reordered = entries
     .filter(({ status, file }) => status === "M" && /^app\/.*\.(tsx|jsx|ts|js|mdx)$/.test(file))
     .filter(({ file }) => {

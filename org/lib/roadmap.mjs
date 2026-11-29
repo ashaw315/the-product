@@ -7,7 +7,7 @@
 // feature or page it builds on.
 
 // Routes the planning job and the build never change.
-export const SPINE_ROUTES = ["/archive", "/changelog", "/evolution", "/org", "/research", "/roadmap", "/specs", "/status"];
+export const SPINE_ROUTES = ["/archive", "/changelog", "/eras", "/evolution", "/org", "/research", "/roadmap", "/specs", "/status"];
 
 const ROUTE = /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*)?$/;
 
@@ -19,13 +19,25 @@ export function isSpineRoute(route) {
 
 // items: roadmap_items rows; events: roadmap_events rows.
 // Returns the items with `built` (true once built or shipped) and `carried`
-// (the number of sprints it has been carried).
+// (the number of sprints it has been carried). Events come in order: a
+// "carried" after "built" means the build was taken back before it merged
+// (the composition fallback), so the item is open again.
+export function isBuilt(mine) {
+  let built = false;
+  for (const e of mine) {
+    if (e.event === "shipped") return true;
+    if (e.event === "built") built = true;
+    if (e.event === "carried") built = false;
+  }
+  return built;
+}
+
 export function withStatus(items, events) {
   return items.map((item) => {
     const mine = events.filter((e) => e.item_id === item.id);
     return {
       ...item,
-      built: mine.some((e) => e.event === "built" || e.event === "shipped"),
+      built: isBuilt(mine),
       shipped: mine.some((e) => e.event === "shipped"),
       carried: mine.filter((e) => e.event === "carried").length,
     };

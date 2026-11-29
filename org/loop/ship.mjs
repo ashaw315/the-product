@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Records a merged sprint as shipped: the time, its pull request, and the
-// roadmap's "shipped" events for every feature it built.
+// roadmap's "shipped" events for every feature it built and kept (a feature
+// taken back by the composition fallback is carried, not shipped).
 //
 //   node ship.mjs <sprint> --pr 41
 
@@ -24,7 +25,8 @@ try {
       `insert into roadmap_events (item_id, sprint_number, event)
        select b.item_id, $1, 'shipped' from roadmap_events b
         where b.event = 'built' and b.sprint_number = $1
-          and not exists (select 1 from roadmap_events s where s.item_id = b.item_id and s.event = 'shipped')`,
+          and not exists (select 1 from roadmap_events s where s.item_id = b.item_id and s.event = 'shipped')
+          and not exists (select 1 from roadmap_events c where c.item_id = b.item_id and c.event = 'carried' and c.id > b.id)`,
       [n],
     );
     await tx.query(`update sprints set shipped_at = now(), pr_number = coalesce($2, pr_number) where number = $1`, [n, pr]);

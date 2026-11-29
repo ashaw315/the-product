@@ -79,6 +79,13 @@ for a sprint, and the layout applies it to the whole site.
 
 Sprint 0 uses era 1. The closing Sprint 53 stays in era 13.
 
+The table is the draft. Each era from 2 to 13 is designed on arrival: on the
+era's first sprint (5, 9, 13 … 49) the design director looks at the site as it
+stands and sets that era's row, keeping every rule below. A row that breaks a
+rule is redrawn, up to three times; after that the drafted row stands. Each
+arrived era is kept in `design/eras-designed.json`, with the sprint it arrived
+on, and `/eras` shows every era so far, newest first, as it was set.
+
 ### How the year builds
 
 - **Eras 1 to 6** refine and widen the house sans. Era 5 is the first keynote,
@@ -128,7 +135,7 @@ Import from `@/design`.
 
 | Mark | Use |
 |---|---|
-| `<Reversal sprint department>` | A change that supersedes earlier work. A solid, opaque patch laid over what it changes, rotated up to 3 degrees, labelled "Update · Sprint N · Department". Never transparent. |
+| `<Reversal sprint department rotate anchor scale>` | A change that supersedes earlier work. A solid, opaque patch laid over what it changes, rotated up to 3 degrees, labelled "Update · Sprint N · Department". Never transparent. The design director sets its rotation, the edge it is pinned to (`start`, `center` or `end`) and its scale (0.9 to 1.2) each sprint. |
 | `<Deprecated era sprint />` | A formal band over a superseded surface, hatched in the previous era's colors. |
 | `<Scaffold />` | "In development": a surface that is still being built. |
 | `<Lineage era />` | The lineage stamp, e1 › e2 › … |
@@ -193,6 +200,18 @@ dense page balanced:
 7. **Depth is for hierarchy.** Nearer layers are more important. Keep at most
    three depths in a scene.
 
+### The composition check
+
+Before each sprint merges, the design director looks at the first screen of the
+homepage and of every page the sprint changed, and judges whether each holds
+its balance. A balanced sprint merges. One out of balance gets notes, page by
+page, and a rebalance: a short build that changes only placement, scale and
+color, with commits that start "Rebalance". The director looks again after each
+rebalance, three times at most. If the pages are still out of balance after the
+third look, the sprint's pages are set back to the last balanced release, the
+update is kept, and the sprint's features carry to the next sprint's roadmap.
+The judgment, its notes and every look are kept.
+
 ## Build pace
 
 The product ships at full speed. Every sprint ships as many features as it can,
@@ -204,7 +223,7 @@ and kept.
 Each build runs within a spend ceiling of $1.85 ($1.60 on a sprint that opens
 a new era), which keeps the month within the product's $10 budget. Build tickets in priority order and commit after each
 one, so every finished ticket ships. Tickets the ceiling leaves unbuilt carry
-forward to the next sprint's roadmap.
+forward to the next sprint's roadmap. A rebalance runs within $0.40.
 
 ## What builds never do
 

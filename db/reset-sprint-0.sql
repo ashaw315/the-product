@@ -9,7 +9,8 @@
 
 truncate table sprints, tickets, features, hits, tests, captures restart identity cascade;
 
--- The loop's status lines, its posts and the feature store, where they exist,
+-- The loop's status lines, its posts, the design director's eras, moves and
+-- composition checks, and the feature store, where they exist,
 -- start again too; the posting tokens are kept. (The ledger goes with the sprints it references.)
 do $$
 begin
@@ -18,6 +19,9 @@ begin
   end if;
   if to_regclass('loop.posts') is not null then
     truncate table loop.posts restart identity;
+  end if;
+  if to_regclass('public.compositions') is not null then
+    truncate table compositions, design_moves, design_eras restart identity;
   end if;
   if to_regclass('store.entries') is not null then
     truncate table store.entries, store.collections restart identity;

@@ -2,7 +2,8 @@
 // The loop's first step, every day: reads where the sprints stand and decides
 // what, if anything, to do today.
 //
-// Outputs: action (plan | build | wait | ship | blocked | idle | done),
+// Outputs: action (plan | build | wait | rebalance | fallback | ship |
+// blocked | idle | done),
 // sprint, due, missing (comma-separated sprint numbers that should have
 // shipped by now), and pr (the pull request number, when there is one).
 //
@@ -31,7 +32,15 @@ try {
     pr = prs?.[0] ?? null;
   }
 
-  const step = nextStep(new Date(process.env.LOOP_NOW || Date.now()), { ...row, pr }, calendar());
+  let check = null;
+  if (pr?.state === "OPEN") {
+    [check] = await db.query(
+      `select attempt, balanced, fallback from compositions where sprint_number = $1 order by attempt desc limit 1`,
+      [current],
+    );
+  }
+
+  const step = nextStep(new Date(process.env.LOOP_NOW || Date.now()), { ...row, pr, check }, calendar());
   setOutput("action", step.action);
   setOutput("sprint", step.sprint);
   setOutput("due", step.due);
@@ -39,6 +48,7 @@ try {
   setOutput("pr", pr?.number ?? "");
   summary(
     `Calendar: Sprint ${step.due} is due. Planned ${row.planned}, built ${row.built}, shipped ${row.shipped}. ` +
+      (check ? `Composition: check ${check.attempt}, ${check.balanced ? "balanced" : "not balanced"}. ` : "") +
       `Today: ${step.action}${["idle", "done"].includes(step.action) ? "" : ` Sprint ${step.sprint}`}.` +
       (step.missing.length ? ` Late: Sprint ${step.missing.join(", ")}.` : ""),
   );

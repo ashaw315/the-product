@@ -1,7 +1,10 @@
 // The identity of the product across its 52 sprints, as thirteen eras of four
-// sprints each. The table itself lives in eras.json and is read-only for every
-// build. DESIGN.md explains each column and the rules the table keeps.
+// sprints each. eras.json holds era 1 and the drafts for eras 2 to 13; each
+// later era is designed when it arrives and written to eras-designed.json,
+// which replaces its draft. Both are read-only for every build. DESIGN.md
+// explains each column and the rules the table keeps.
 import table from "./eras.json";
+import designed from "./eras-designed.json";
 
 export type Palette = { ground: string; ink: string; accent: string; second: string };
 
@@ -27,7 +30,17 @@ export type Era = {
   sprints: [number, number];
 };
 
-export const ERAS = table.eras as Era[];
+type Designed = { n: number; source: "designed" | "draft"; sprint: number; era?: Era };
+
+const DESIGNED = new Map(
+  (designed.eras as Designed[]).filter((d) => d.source === "designed" && d.era).map((d) => [d.n, d.era as Era]),
+);
+
+/** The thirteen eras: each designed row where its era has one, else the draft. */
+export const ERAS = (table.eras as Era[]).map((e) => DESIGNED.get(e.n) ?? e);
+
+/** Whether an era was designed on arrival, or uses its draft. */
+export const isDesigned = (n: number) => DESIGNED.has(n);
 
 /** The line, set as written in every era. The case column never applies to it. */
 export const LINE: string = table.line;

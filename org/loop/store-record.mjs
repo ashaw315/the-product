@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Puts a recorded sprint's print files (PNGs, PDFs, the line crop, the ledger
+// Puts a recorded sprint's print files (PNGs, PDFs, the line crop, the views, the ledger
 // and SHA256SUMS) in the sprint's release, as a draft: private and untagged
 // until the sprint merges and ship publishes it.
 //
@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { releaseStore, tagFor } from "../lib/release.mjs";
 import { arg } from "./lib.mjs";
 
-const TYPES = { ".png": "image/png", ".pdf": "application/pdf", ".json": "application/json" };
+const TYPES = { ".png": "image/png", ".jpg": "image/jpeg", ".pdf": "application/pdf", ".json": "application/json" };
 
 const n = Number(process.argv[2]);
 const dir = join(arg("dir", "record-out"), tagFor(n));

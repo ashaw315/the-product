@@ -96,3 +96,9 @@ export async function getCaptures() {
     order by sprint_number desc, page asc
   `;
 }
+
+// /eras: the newest sprint planned, so the page shows the eras that have arrived.
+export async function getCurrentSprint(): Promise<number> {
+  const rows = (await sql`select coalesce(max(number), 0)::int as n from sprints`) as { n: number }[];
+  return rows[0]?.n ?? 0;
+}

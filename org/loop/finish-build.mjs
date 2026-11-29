@@ -46,13 +46,15 @@ async function main() {
       const unknown = built.filter((id) => !known.has(id));
       if (unknown.length) throw new Error(`Not tickets of Sprint ${n}: ${unknown.join(", ")}.`);
 
-      const already = new Set(
-        (
-          await tx.query(`select item_id from roadmap_events where event = 'built' and item_id = any($1)`, [
-            tickets.map((t) => t.roadmap_id).filter(Boolean),
-          ])
-        ).map((r) => r.item_id),
+      // Items built now: their last built or carried event is "built", or
+      // they have shipped. A feature taken back by the fallback is open again.
+      const latest = await tx.query(
+        `select distinct on (item_id) item_id, event from roadmap_events
+          where event in ('built', 'carried', 'shipped') and item_id = any($1)
+          order by item_id, (event = 'shipped') desc, id desc`,
+        [tickets.map((t) => t.roadmap_id).filter(Boolean)],
       );
+      const already = new Set(latest.filter((r) => r.event !== "carried").map((r) => r.item_id));
       for (const t of tickets) {
         if (t.kind !== "feature" || !t.roadmap_id || !built.includes(t.id) || already.has(t.roadmap_id)) continue;
         await tx.query(`insert into roadmap_events (item_id, sprint_number, event) values ($1, $2, 'built')`, [

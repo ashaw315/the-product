@@ -68,7 +68,9 @@ record, then plans the sprint that is due, builds it, or ships it once its pull
 request has merged. Sprint 1 is due on Monday 4 January 2027 and a new sprint is
 due every week through Sprint 53.
 
-- **Plan:** the planning job in `org/` writes the sprint's plan and tickets.
+- **Plan:** the planning job in `org/` writes the sprint's plan and tickets,
+  and the design director sets the sprint's moves (and, on an era's first
+  sprint, designs the era).
 - **Build:** Claude Code builds the tickets on `sprint-<N>-build`, one commit per
   ticket, with a read-only token, no database and a spend ceiling. It cannot
   push or open a pull request.
@@ -78,6 +80,11 @@ due every week through Sprint 53.
   its checks pass.
 - **Record:** before the pull request can merge, the whole site is recorded on
   the branch and its print files kept in the sprint's draft release.
+- **Composition:** the design director looks at the recorded pages and sets the
+  pull request's "Composition" check. Out of balance, the sprint is rebalanced
+  and looked at again, three times at most, then set back to the last balanced
+  release with its update kept and its features carried forward. A pull request
+  merges on its own only when its composition is balanced.
 - **Ship:** once merged, the sprint is recorded as shipped, its release is
   published, its ledger written to the database, its pull request's pages
   printed to PDFs, and a release note written (posted only with `POSTS_LIVE`).

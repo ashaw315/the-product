@@ -41,6 +41,7 @@ function check(n) {
       if (!existsSync(join(ROOT, "public/archive/_assets", m[1]))) fail(`${tag} ${p.route}: missing ${m[1]}`);
     }
     if (p.changed && !p.files.some((f) => f.kind === "png")) fail(`${tag} ${p.route}: changed but not captured`);
+    if (!p.files.some((f) => f.kind === "view")) fail(`${tag} ${p.route}: no first-screen view`);
   }
   const sums = join(resolve(args.out), tag, "SHA256SUMS");
   for (const line of readFileSync(sums, "utf8").trim().split("\n")) {
