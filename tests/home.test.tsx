@@ -36,7 +36,9 @@ async function render() {
 }
 
 describe("the homepage at Sprint 0", () => {
-  beforeEach(() => getSprintCount.mockReset());
+  beforeEach(() => {
+    getSprintCount.mockReset();
+  });
 
   it("holds the line in the hero", async () => {
     getSprintCount.mockResolvedValue(0);
