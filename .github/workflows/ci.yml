@@ -191,6 +191,27 @@ jobs:
           node org/record.mjs --sprint 1 --out "$RUNNER_TEMP/record"
           node org/record-check.mjs 0 1 --out "$RUNNER_TEMP/record"
 
+      # The era specimens, made as the prologue makes them (run 1's data and
+      # the pull requests are left out here).
+      - name: Make the era specimens
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          echo '{"captures":[]}' > "$RUNNER_TEMP/run1.json"
+          node org/prologue.mjs --data "$RUNNER_TEMP/run1.json" --no-upload --out "$RUNNER_TEMP/record/prologue"
+          test "$(ls "$RUNNER_TEMP"/record/prologue/sprint-0000-era-*.pdf | wc -l)" -eq 13
+
+      # A merged pull request's GitHub page, printed as the ship job prints
+      # each sprint's for the book (nothing is uploaded here).
+      - name: Print a pull request's pages
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          node org/loop/pr-pdf.mjs 0 13 --dir "$RUNNER_TEMP/record/pr" --no-upload
+          for f in "$RUNNER_TEMP"/record/pr/*.pdf; do
+            test "$(stat -c %s "$f")" -gt 20000 || { echo "$f is too small to be the page."; exit 1; }
+          done
+
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

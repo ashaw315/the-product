@@ -492,6 +492,18 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node loop/ship-record.mjs "${{ needs.gate.outputs.sprint }}" --commit "$(git rev-parse HEAD)"
 
+      - name: Install the browser
+        if: needs.gate.outputs.action == 'ship'
+        run: npx playwright install --with-deps chromium
+
+      # The pull request's GitHub page, its conversation and its changed files,
+      # printed to PDFs in the sprint's release for the book.
+      - name: Keep the pull request's pages
+        if: needs.gate.outputs.action == 'ship'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node loop/pr-pdf.mjs "${{ needs.gate.outputs.sprint }}" "${{ needs.gate.outputs.pr }}"
+
       # A short release note with the newest page, for the product's own
       # Instagram and Threads accounts. It posts only when the POSTS_LIVE
       # variable is "true"; until then it writes the note and the picture and
@@ -509,9 +521,7 @@ jobs:
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
-        run: |
-          npx playwright install --with-deps chromium
-          node loop/post.mjs "${{ needs.gate.outputs.sprint }}" --out "$RUNNER_TEMP/post.txt"
+        run: node loop/post.mjs "${{ needs.gate.outputs.sprint }}" --out "$RUNNER_TEMP/post.txt"
 
       # After the last sprint has shipped, the loop turns itself off.
       - name: Turn the loop off
