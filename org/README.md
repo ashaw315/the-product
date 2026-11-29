@@ -76,6 +76,8 @@ and every page they link to, up to 300. For each page it:
   print files (a 2x full-page PNG and a tiled vector PDF, plus the line's crop
   on the homepage); a page that didn't gets a small page pointing at the copy
   from the sprint that last changed it;
+- takes a first-screen view (a JPEG) of each page that changed, for the
+  composition check;
 - measures each `data-element`: its ink against the ground and its share of
   the first screen, and presses the page's `data-action="main"` control, so
   every feature is shown working before it merges.
@@ -127,6 +129,27 @@ draft until a run is started with "publish" ticked.
 8. **The status** (`loop/status.mjs`) writes one line per run to `loop_status`
    and emails the owner the same day when a sprint fails or is late.
 
+### The design director
+
+`loop/design.mjs` holds the design director's steps (`lib/design-agent.mjs`
+says what it is asked and checks each answer):
+
+- **plan** sets the sprint's moves before the build: the update's rotation,
+  anchor and scale, and one line of direction per ticket, which the brief
+  carries. On an era's first sprint it also designs the era's row from the
+  draft, against `lib/era-rules.mjs`, up to three tries before the draft stands.
+- **era-file** adds the arrived era to `design/eras-designed.json` on the
+  sprint's branch. The guard lets a sprint's branch add that one row and
+  nothing else.
+- **compose** looks at the homepage and the changed pages and writes the
+  judgment to `compositions`. The finish job sets the pull request's
+  "Composition" status, comments the notes, and starts the loop again when the
+  sprint is out of balance, so the gate (`MAX_CHECKS` in `loop/calendar.mjs`)
+  sends it to a rebalance or, after the third look, to the fallback.
+- **fallback** sets the sprint's pages back to main in new commits, keeps the
+  update's commits, and **carry** carries the sprint's features to the next
+  roadmap. The fallback's own look is recorded as the fourth.
+
 The planning calls and the build fall back to `claude-haiku-4-5` when the main
 model is unavailable (`FALLBACK_MODEL`).
 
@@ -156,6 +179,10 @@ without login, `product_site` and `product_loop`, that can add rows but never
 change or remove them. To use them, make a login role in Neon that belongs to
 one and point that side's `DATABASE_URL` at it.
 
+`004_design.sql` adds the design director's tables: `design_eras` (each era as
+it arrived), `design_moves` (each sprint's moves) and `compositions` (every
+look before a merge). All three are append-only.
+
 ## Layout
 
 | Path | What it holds |
@@ -166,6 +193,7 @@ one and point that side's `DATABASE_URL` at it.
 | `rehearse.mjs` | Rehearses several sprints on an empty local database |
 | `reset.mjs` | Resets a database to Sprint 0 |
 | `loop/` | The daily loop's steps |
+| `loop/design.mjs`, `lib/design-agent.mjs`, `lib/era-rules.mjs` | The design director |
 | `lib/setup.mjs` | The database's setup files, in order |
 | `lib/planner.mjs` | The order of the planning calls and the checks |
 | `lib/prompts/` | What each call is told |

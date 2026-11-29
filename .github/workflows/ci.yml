@@ -191,6 +191,21 @@ jobs:
           node org/record.mjs --sprint 1 --out "$RUNNER_TEMP/record"
           node org/record-check.mjs 0 1 --out "$RUNNER_TEMP/record"
 
+      # Each page's first-screen view, which the design director looks at,
+      # and the composition check run on them (answered by the rehearsal
+      # model, so nothing is sent to the API).
+      - name: Check the views and the composition
+        run: |
+          views=$(ls "$RUNNER_TEMP"/record/sprint-0000/*-view.jpg | wc -l)
+          echo "$views views"
+          test "$views" -gt 0
+          for f in "$RUNNER_TEMP"/record/sprint-0000/*-view.jpg; do
+            test "$(head -c 2 "$f" | od -An -tx1 | tr -d ' ')" = "ffd8" || { echo "$f is not a JPEG."; exit 1; }
+          done
+          node org/loop/design.mjs compose 0 --dir "$RUNNER_TEMP/record" --rehearsal
+          cat "$RUNNER_TEMP/record/composition.md"
+          psql "$DATABASE_URL" -Atc "select count(*) from compositions where sprint_number = 0 and balanced" | grep -qx 1
+
       # The era specimens, made as the prologue makes them (run 1's data and
       # the pull requests are left out here).
       - name: Make the era specimens

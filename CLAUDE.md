@@ -20,6 +20,10 @@ choices of layout, type and copy, and how to critique a page before you finish.
 Read it too. Where the two differ, `DESIGN.md` wins: the era decides the palette
 and the faces, and the toolbox decides the motion.
 
+The design director sets each sprint's moves before you build. A ticket may carry
+a `Design:` line: follow it as part of the ticket. The update's `<Reversal>` comes
+with its `rotate`, `anchor` and `scale` already chosen; use them as given.
+
 ## What you may change
 - Build under `app/` — new pages, routes, and components.
 - Put new components in `app/components/` (create it if needed) or beside the route that uses them.
@@ -106,6 +110,10 @@ every finished ticket count: commit after each one.
 
 ## Commits and the pull request
 - Commit once per ticket, when the ticket is finished and the gates pass.
+- A rebalance run is different: it carries the design director's notes and no
+  tickets. Change only placement, scale and color on the pages it names, and
+  start each commit's subject with `Rebalance`: `Rebalance /digest: Give the
+  heading its full width`.
 - The commit's subject starts with the ticket id and says what the ticket does,
   in the imperative: `PM-<N>-<k>: Add the release index to /changelog`. The body
   says what changed and why, in full sentences, and names the tests that cover it.
