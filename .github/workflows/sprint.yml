@@ -726,8 +726,8 @@ jobs:
         if: needs.gate.outputs.action == 'ship'
         run: npx playwright install --with-deps chromium
 
-      # The pull request's GitHub page, its conversation and its changed files,
-      # printed to PDFs in the sprint's release for the book.
+      # The pull request's GitHub page, its description and conversation,
+      # printed to a PDF in the sprint's release for the book.
       - name: Keep the pull request's pages
         if: needs.gate.outputs.action == 'ship'
         env:
