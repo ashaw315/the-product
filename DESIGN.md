@@ -21,7 +21,8 @@ design pass.
 
 The product presents itself as a software company presenting its product:
 a navigation bar, a hero with the line, product panels with live figures, a
-changelog, a roadmap, research, an evolution archive and a company page. The
+changelog, a roadmap, research, a company page and a status page. The footer
+gives the release: "Version 2.2 · Refinement". The
 copy is plain, confident and specific, in the voice of a company that ships
 every week.
 
@@ -139,7 +140,7 @@ Import from `@/design`.
 | `<Deprecated era sprint />` | A formal band over a superseded surface, hatched in the previous era's colors. |
 | `<Scaffold />` | "In development": a surface that is still being built. |
 | `<Lineage era />` | The lineage stamp, e1 › e2 › … |
-| `<EraLabel era />` | "Era 03 · Scale". |
+| `<EraLabel era />` | The era as a release: "Version 3 · Scale". |
 
 Departments are Essence, Growth and Brand.
 

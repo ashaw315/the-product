@@ -8,13 +8,15 @@ export default async function Roadmap() {
     number: number;
     title: string;
     vision: string;
+    shipped: boolean;
   }[];
+  const complete = items.filter((it) => it.shipped).length;
 
   return (
     <main className="pad">
       <h1 className="heading rise">roadmap</h1>
       <p className="label rise" style={{ marginTop: "0.75rem" }}>
-        {items.length} initiatives · 0 complete
+        {items.length} initiatives · {complete} complete
       </p>
       <div className="stack rise" style={{ marginTop: "2rem" }}>
         {items.map((it) => (

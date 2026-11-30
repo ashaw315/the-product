@@ -9,6 +9,11 @@
 // Routes the planning job and the build never change.
 export const SPINE_ROUTES = ["/archive", "/changelog", "/eras", "/evolution", "/org", "/research", "/roadmap", "/specs", "/status"];
 
+// The record pages stay protected and recorded, but they are kept off the nav,
+// so the planners are never told about them and no feature links to them.
+export const RECORD_ROUTES = ["/archive", "/eras", "/evolution"];
+export const PUBLIC_SPINE_ROUTES = SPINE_ROUTES.filter((r) => !RECORD_ROUTES.includes(r));
+
 const ROUTE = /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*)?$/;
 
 export const formatId = (n) => `R-${String(n).padStart(4, "0")}`;
@@ -70,7 +75,7 @@ export function roadmapForPlan(items, sprintNumber) {
 // Every route the product has: the homepage, the spine, and each route an
 // item has been planned on.
 export function knownRoutes(items) {
-  return [...new Set(["/", ...SPINE_ROUTES, ...items.map((i) => i.route)])];
+  return [...new Set(["/", ...PUBLIC_SPINE_ROUTES, ...items.map((i) => i.route)])];
 }
 
 // features: the new features a plan proposes, in order, as

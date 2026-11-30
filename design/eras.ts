@@ -54,6 +54,18 @@ export function eraForSprint(sprint: number): Era {
   return ERAS[n - 1];
 }
 
+/**
+ * The public version of a sprint: the era is the major version and the
+ * sprint's place in its era the minor, so Sprint 0 is 1.0, Sprint 6 is 2.2
+ * and the closing Sprint 53 is 13.5. The footer shows it with the era's name.
+ */
+export function versionForSprint(sprint: number): string {
+  const s = Math.max(0, Math.floor(sprint));
+  const era = eraForSprint(s);
+  const minor = s === 0 ? 0 : s - (era.n - 1) * 4;
+  return `${era.n}.${minor}`;
+}
+
 export function previousEra(era: Era): Era | null {
   return era.n > 1 ? ERAS[era.n - 2] : null;
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Archivo, Newsreader, Spline_Sans_Mono } from "next/font/google";
 import { getSprintCount } from "@/lib/product-metrics";
-import { MotionRoot, eraForSprint, eraVars } from "@/design";
+import { MotionRoot, eraForSprint, eraVars, versionForSprint } from "@/design";
 import "./globals.css";
 
 // The house sans, variable on width (62 to 125) and weight (100 to 900).
@@ -56,6 +56,8 @@ export default async function RootLayout({
       >
         <MotionRoot era={era.n}>
           <div className="frame">
+            {/* The record pages (/evolution, /archive, /eras) stay live and are
+                recorded every sprint, but are not linked from the nav. */}
             <nav className="nav">
               <Link href="/" className="brand">
                 the product
@@ -63,8 +65,6 @@ export default async function RootLayout({
               <Link href="/changelog">Changelog</Link>
               <Link href="/roadmap">Roadmap</Link>
               <Link href="/research">Research</Link>
-              <Link href="/evolution">Evolution</Link>
-              <Link href="/archive">Archive</Link>
               <Link href="/org">Company</Link>
               <Link href="/status">Status</Link>
               <span className="status-chip">
@@ -75,10 +75,9 @@ export default async function RootLayout({
             {children}
             <footer className="foot">
               <span className="foot-brand">the product</span>
-              <span>Sprint {sprint} of 52</span>
-              <Link href="/eras">
-                Era {String(era.n).padStart(2, "0")} · {era.name}
-              </Link>
+              <span>
+                Version {versionForSprint(sprint)} · {era.name}
+              </span>
             </footer>
           </div>
         </MotionRoot>
