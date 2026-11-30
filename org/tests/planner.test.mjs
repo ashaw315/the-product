@@ -32,7 +32,7 @@ test("Sprint 1 is planned by Essence with an update, one new feature and two rev
 });
 
 test("unbuilt roadmap items carry forward ahead of the update and new work", async () => {
-  const s1 = { number: 1, department: "Essence", pm_name: "K. Sato", pm_bio: "Previously at a developer platform.", built_at: "2027-01-04" };
+  const s1 = { number: 1, department: "Essence", pm_name: "K. Sato", pm_bio: "Previously at a developer platform.", built_at: "2026-12-21" };
   const state = {
     ...fresh(),
     sprints: [sprint0, s1],
