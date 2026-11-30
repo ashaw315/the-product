@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Keeps each pull request's GitHub page for the book: the conversation and the
-// changed files, each printed to a PDF in the sprint's release, with their
-// checksums.
+// Keeps each pull request's GitHub page for the book: its description and
+// conversation, printed to a PDF in the sprint's release, with its checksum.
+// The changed files are not printed: GitHub's files page loads large diffs
+// lazily, so a print of it held only part of the change.
 //
 //   node pr-pdf.mjs <sprint> <pr> [<pr> ...]          print and upload
 //   node pr-pdf.mjs <sprint> <pr> --dir out --no-upload   print only
@@ -15,14 +16,14 @@ import { pathToFileURL } from "node:url";
 import { releaseStore, sha256, tagFor } from "../lib/release.mjs";
 import { arg } from "./lib.mjs";
 
-export const pdfName = (sprint, pr, part) => `${tagFor(sprint)}-pr-${pr}${part === "files" ? "-files" : ""}.pdf`;
+export const pdfName = (sprint, pr) => `${tagFor(sprint)}-pr-${pr}.pdf`;
+
+// The changed-files PDFs that earlier runs kept, now taken out of the record.
+export const RETIRED = /-pr-\d+-files\.pdf$/;
+export const isRetired = (name) => RETIRED.test(name);
 
 export function prPages(repo, pr) {
-  const base = `https://github.com/${repo}/pull/${pr}`;
-  return [
-    { part: "conversation", url: base },
-    { part: "files", url: `${base}/files` },
-  ];
+  return [{ part: "conversation", url: `https://github.com/${repo}/pull/${pr}` }];
 }
 
 export async function printPages(repo, prs) {
@@ -79,8 +80,8 @@ async function main() {
   }
 
   const sums = [];
-  for (const { pr, part, pdf } of printed) {
-    const name = pdfName(sprint, pr, part);
+  for (const { pr, pdf } of printed) {
+    const name = pdfName(sprint, pr);
     sums.push(`${sha256(pdf)}  ${name}`);
     if (dir) writeFileSync(join(dir, name), pdf);
     if (store) await store.upload(release, name, pdf, "application/pdf");
@@ -93,7 +94,7 @@ async function main() {
     const existing = (release.assets ?? []).find((a) => a.name === sumsName);
     const before = existing ? (await (await fetch(existing.browser_download_url)).text()).split("\n").filter(Boolean) : [];
     const names = new Set(sums.map((l) => l.split("  ")[1]));
-    const merged = [...before.filter((l) => !names.has(l.split("  ")[1])), ...sums].sort((a, b) => a.split("  ")[1].localeCompare(b.split("  ")[1]));
+    const merged = [...before.filter((l) => !names.has(l.split("  ")[1]) && !isRetired(l.split("  ")[1])), ...sums].sort((a, b) => a.split("  ")[1].localeCompare(b.split("  ")[1]));
     await store.upload(release, sumsName, Buffer.from(`${merged.join("\n")}\n`), "text/plain");
   }
 }

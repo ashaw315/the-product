@@ -71,6 +71,15 @@ export function releaseStore({ repo, token, fetchImpl = fetch }) {
       return ok(res, `Publishing ${release.tag_name}`);
     },
 
+    // Takes one file out of the release. Returns whether it was there.
+    async remove(release, name) {
+      const existing = (release.assets ?? []).find((a) => a.name === name);
+      if (!existing) return false;
+      await ok(await fetchImpl(`${api}/releases/assets/${existing.id}`, { method: "DELETE", headers }), `Removing ${name}`);
+      release.assets = release.assets.filter((a) => a !== existing);
+      return true;
+    },
+
     // Uploads one file to the release, replacing a file of the same name.
     // Returns the file's download address.
     async upload(release, name, buffer, contentType) {

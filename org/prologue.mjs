@@ -7,7 +7,8 @@
 //   eras      a specimen of each of the thirteen eras as designed before
 //             Sprint 1, from design/eras.json
 //   PRs       every pull request merged into main from #12 on: its title, its
-//             description and PDFs of its GitHub page
+//             description and a PDF of its GitHub page (the changed-files
+//             PDFs earlier runs kept are taken out, with their checksums)
 //   extra     any other files given with --extra (the design pass's
 //             directions and motion demo, which live outside the repo)
 //
@@ -22,7 +23,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { basename, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { releaseStore, sha256, slugFor, tagFor } from "./lib/release.mjs";
-import { pdfName, printPages } from "./loop/pr-pdf.mjs";
+import { isRetired, pdfName, printPages } from "./loop/pr-pdf.mjs";
 import { arg } from "./loop/lib.mjs";
 import { printWhole } from "./lib/print.mjs";
 
@@ -195,8 +196,8 @@ async function main() {
   if (token) {
     const pulls = await mergedPulls(repo, token, from);
     files.push({ name: `${TAG}-prs.json`, data: Buffer.from(`${JSON.stringify(pulls, null, 2)}\n`), type: "application/json" });
-    for (const { pr, part, pdf } of await printPages(repo, pulls.map((p) => p.number))) {
-      files.push({ name: pdfName(0, pr, part), data: pdf, type: "application/pdf" });
+    for (const { pr, pdf } of await printPages(repo, pulls.map((p) => p.number))) {
+      files.push({ name: pdfName(0, pr), data: pdf, type: "application/pdf" });
     }
   }
 
@@ -216,6 +217,13 @@ async function main() {
     if (asset) {
       const res = await fetch(asset.url, { headers: { authorization: `Bearer ${token}`, accept: "application/octet-stream" } });
       if (res.ok) for (const line of (await res.text()).split("\n").filter(Boolean)) sums.set(line.split("  ")[1], line.split("  ")[0]);
+    }
+  }
+  for (const name of [...sums.keys()]) if (isRetired(name)) sums.delete(name);
+  if (store) {
+    for (const { name } of (release.assets ?? []).filter((a) => isRetired(a.name))) {
+      await store.remove(release, name);
+      console.log(`${name}  taken out`);
     }
   }
   if (outDir) mkdirSync(outDir, { recursive: true });
