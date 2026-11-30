@@ -1,8 +1,8 @@
 name: book samples
 
-# Scratch workflow, this branch only. Resets the live database to Sprint 0 with
-# org/reset.mjs (one transaction), after run 1's data was kept in the draft
-# sprint-0000 release and a Neon branch.
+# Scratch workflow, this branch only. Runs the prologue again, without the live
+# site, so the pull requests merged since (#14, #15, #16) join the draft
+# sprint-0000 release. Files of the same name are replaced; checksums kept.
 
 on:
   push:
@@ -13,10 +13,11 @@ permissions:
   contents: read
 
 jobs:
-  reset:
+  prologue:
     runs-on: ubuntu-24.04
-    env:
-      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    permissions:
+      contents: write
+      pull-requests: read
     defaults:
       run:
         working-directory: org
@@ -30,7 +31,13 @@ jobs:
           cache: npm
           cache-dependency-path: org/package-lock.json
       - run: npm ci
-      - name: What would be cleared
-        run: node reset.mjs
-      - name: Reset to Sprint 0
-        run: node reset.mjs --confirm reset-to-sprint-0
+      - run: npx playwright install --with-deps chromium
+      - name: Keep the prologue
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node prologue.mjs --out "$RUNNER_TEMP/prologue"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: prologue
+          path: ${{ runner.temp }}/prologue
+          retention-days: 30
