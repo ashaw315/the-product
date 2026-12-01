@@ -70,3 +70,14 @@ export function reviewSchema(department, ticketIds, properties) {
     },
   });
 }
+
+// The launch press release, written by Brand in Sprint 1.
+export function announceSchema() {
+  return object({
+    headline: str,
+    subhead: str,
+    body: strings,
+    quote: str,
+    about: str,
+  });
+}

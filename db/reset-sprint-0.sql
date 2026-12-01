@@ -11,7 +11,8 @@ truncate table sprints, tickets, features, hits, tests, captures restart identit
 
 -- The loop's status lines, its posts, the design director's eras, moves and
 -- composition checks, and the feature store, where they exist,
--- start again too; the posting tokens are kept. (The ledger goes with the sprints it references.)
+-- start again too; the posting tokens are kept. (The ledger and the press releases go
+-- with the sprints they reference.)
 do $$
 begin
   if to_regclass('public.loop_status') is not null then

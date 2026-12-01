@@ -48,6 +48,7 @@ export function rehearse(task, ctx) {
   if (task === "era") return { era: ctx.draft, rationale: `Era ${ctx.n} follows from the site as it stands, as drafted.` };
   if (task === "moves") return moves(ctx);
   if (task === "judge") return judge(ctx);
+  if (task === "announce") return announce(ctx);
   throw new Error(`Unknown task ${task}`);
 }
 
@@ -145,6 +146,23 @@ function review(ctx) {
         note: `${d.name} asks for one step of ${property} on this element, so the user feels the work at once.`,
       };
     }),
+  };
+}
+
+// Brand's launch release, built from the sprint's own plan.
+function announce(ctx) {
+  const first = ctx.tickets.find((t) => !/^update/i.test(t.title))?.title ?? ctx.title;
+  return {
+    headline: "The product launches today",
+    subhead: "A public web application that shows its own usage and its own construction, open to every visitor.",
+    body: [
+      "The company today launches the product, a public web application whose subject is itself. Every visitor is the user: there is no sign-up and nothing to install.",
+      `The product opens with its homepage, its line and the numbers it keeps about itself. This week the team adds ${first.toLowerCase()}, and the work continues from there.`,
+      "The company ships every week. Each sprint is planned by one of its three departments and reviewed by the other two, and every page the product has ever had is kept on the record.",
+      `${ctx.line} The next release is already on the roadmap.`,
+    ],
+    quote: `${ctx.line} Today the user can see the product as it is, and every week they will see it become more of what it is.`,
+    about: "The product is a public web application built and shipped every week by its own company, with departments for Essence, Growth and Brand. It reports on its own usage and its own construction.",
   };
 }
 

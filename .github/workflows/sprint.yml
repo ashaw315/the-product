@@ -104,7 +104,17 @@ jobs:
 
       - run: npm ci
 
-      # The plan is written to a file first, scanned, and only then saved.
+      # Every migration, so one added since the last reset is in place before
+      # the plan is saved. Each can be run more than once. A role that cannot
+      # change the schema leaves it as it is, and the plan goes on.
+      - name: Bring the database up to date
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: node migrate.mjs
+
+      # The plan is written to a file first, scanned, and only then saved. In
+      # Sprint 1 it carries Brand's press release, which is scanned with it.
       - name: Plan the sprint
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
@@ -735,9 +745,11 @@ jobs:
         run: node loop/pr-pdf.mjs "${{ needs.gate.outputs.sprint }}" "${{ needs.gate.outputs.pr }}"
 
       # A short release note with the newest page, for the product's own
-      # Instagram and Threads accounts. It posts only when the POSTS_LIVE
-      # variable is "true"; until then it writes the note and the picture and
-      # stops. A post that fails emails the owner and never fails the ship.
+      # Instagram and Threads accounts. Sprint 1's note is the launch post,
+      # which waits until a run posts and then goes out ahead of that sprint's
+      # note. It posts only when the POSTS_LIVE variable is "true"; until then
+      # it writes the note and the picture and stops. A post that fails emails
+      # the owner and never fails the ship.
       - name: Post the release note
         if: needs.gate.outputs.action == 'ship'
         continue-on-error: true

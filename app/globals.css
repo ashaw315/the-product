@@ -205,6 +205,110 @@ a {
   padding: var(--space);
 }
 
+/* ---- the press page ----
+   A narrow margin for the release's particulars beside the copy, the lead's
+   words on a solid block of the era's accent, and the line to close. */
+.press-release {
+  display: grid;
+  grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr);
+  gap: clamp(1.5rem, 5vw, 5rem);
+  align-items: start;
+  padding-bottom: clamp(2rem, 6vw, 5rem);
+}
+.press-release + .press-release {
+  border-top: var(--rule);
+  padding-top: clamp(2rem, 6vw, 5rem);
+}
+.press-margin {
+  position: sticky;
+  top: 1.5rem;
+  display: grid;
+  gap: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 2px solid var(--era-ink);
+}
+.press-date {
+  font-size: 0.9rem;
+  color: var(--era-ink);
+}
+.press-desk {
+  color: var(--era-accent);
+}
+.press-copy {
+  max-width: 52rem;
+}
+.press-headline {
+  font-size: clamp(2.2rem, 6vw, 4.75rem);
+  line-height: 0.95;
+  text-wrap: balance;
+}
+.press-subhead {
+  margin-top: 1.4rem;
+  max-width: 36ch;
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  line-height: 1.35;
+  color: var(--ink-30);
+  text-wrap: pretty;
+}
+.press-body {
+  display: grid;
+  gap: 1.15rem;
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+.press-body:empty {
+  display: none;
+}
+.press-dateline {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-right: 0.35rem;
+}
+.press-quote {
+  margin: clamp(2rem, 5vw, 3.5rem) 0 0 clamp(0rem, 6vw, 5rem);
+}
+.press-quote blockquote {
+  margin: 0;
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.press-quote figcaption {
+  margin-top: 1.25rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+.press-about {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-top: 1.25rem;
+  border-top: var(--rule);
+}
+.press-line {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  font-size: clamp(1.4rem, 3vw, 2.25rem);
+  line-height: 1;
+  color: var(--era-ink);
+}
+.press-end {
+  margin-top: 2rem;
+  text-align: center;
+  color: var(--ink-30);
+  letter-spacing: 0.4em;
+}
+@media (max-width: 720px) {
+  .press-release {
+    grid-template-columns: 1fr;
+  }
+  .press-margin {
+    position: static;
+    grid-auto-flow: column;
+    justify-content: start;
+    gap: 1rem;
+  }
+}
+
 /* ---- color blocks ---- */
 
 .block {

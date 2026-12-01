@@ -10,6 +10,12 @@
 // capture, made a JPEG (Instagram takes nothing else) and kept in the sprint's
 // release, whose address both networks fetch it from.
 //
+// The launch sprint's note is the launch post: Brand's headline, the line and
+// the press page, with the homepage. Until it has gone out on a network, it
+// waits there: the first run that posts to that network posts the launch
+// first, then the sprint's own note. With posting off, nothing is posted and
+// nothing fails.
+//
 // Needs DATABASE_URL, GITHUB_TOKEN and GITHUB_REPOSITORY. Posting needs
 // INSTAGRAM_USER_ID and THREADS_USER_ID, and a token for each, from the
 // loop.tokens table or, the first time, INSTAGRAM_TOKEN and THREADS_TOKEN.
@@ -23,6 +29,8 @@ import { releaseStore, tagFor } from "../lib/release.mjs";
 import { previousLedger } from "../lib/record.mjs";
 import { email } from "./status.mjs";
 import { arg } from "./lib.mjs";
+import { LAUNCH_SPRINT, launchPostFor } from "../lib/announcement.mjs";
+import { LINE } from "../lib/line.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const SITE = (process.env.SITE_URL || "https://the-product-red.vercel.app").replace(/\/$/, "");
@@ -46,6 +54,22 @@ export function noteFor({ sprint, title, features, route }) {
   let text = lines.join("\n\n");
   if (text.length > 480) text = `${text.slice(0, 477).replace(/\s+\S*$/, "")}…`;
   return text;
+}
+
+// The networks the launch post has not yet gone out on. posts: the rows of
+// loop.posts.
+export function launchPending(posts, networks = ["instagram", "threads"]) {
+  const done = new Set(posts.filter((p) => p.ok && p.sprint_number === LAUNCH_SPRINT).map((p) => p.network));
+  return networks.filter((n) => !done.has(n));
+}
+
+// What goes out on a network this run, in order: the launch first while it
+// is still waiting there, then this sprint's note.
+export function postsFor({ sprint, network, launch, pending, note }) {
+  const queue = [];
+  if (launch && sprint !== LAUNCH_SPRINT && pending.includes(network)) queue.push({ sprint: LAUNCH_SPRINT, ...launch });
+  queue.push({ sprint, ...note });
+  return queue;
 }
 
 // The first screen of a full-page 2x PNG, as a JPEG 1440 wide.
@@ -111,6 +135,29 @@ async function renew(network, token) {
   return { token: body.access_token, expires_at: body.expires_in ? new Date(Date.now() + body.expires_in * 1000) : null };
 }
 
+async function readAnnouncement(db) {
+  try {
+    const [a] = await db.query(`select headline from announcements where sprint_number = $1`, [LAUNCH_SPRINT]);
+    return a ?? null;
+  } catch {
+    return null; // before the announcements table exists
+  }
+}
+
+// The picture for a page: its first screen, cut from the record's capture
+// and kept in the sprint's release. Returns its address.
+async function picture(store, release, n, page) {
+  // An unchanged page keeps the capture from the sprint that last changed it,
+  // which lives in that sprint's release.
+  const source = (page.files ?? []).find((f) => f.kind === "png");
+  const home = source && source.sprint !== undefined && source.sprint !== n ? await store.find(source.sprint) : release;
+  const asset = source && (home?.assets ?? []).find((a) => a.name === source.name);
+  if (!asset) throw new Error(`The capture of ${page.route} is not in the releases.`);
+  const png = Buffer.from(await (await fetch(asset.browser_download_url)).arrayBuffer());
+  const jpeg = await firstScreenJpeg(png);
+  return store.upload(release, `${tagFor(n)}-post.jpg`, jpeg, "image/jpeg");
+}
+
 async function main() {
   const n = Number(process.argv[2]);
   if (!Number.isInteger(n) || n < 1) {
@@ -119,37 +166,51 @@ async function main() {
   }
   const live = process.argv.includes("--live") || process.env.POSTS_LIVE === "true";
   const ledger = JSON.parse(readFileSync(`${ROOT}/ledger/${tagFor(n)}.json`, "utf8"));
-  const page = newestPage(ledger, previousLedger(ROOT, n));
 
   const db = connect();
   const failures = [];
   try {
-    const [sprint] = await db.query(`select prd->>'title' as title from sprints where number = $1`, [n]);
-    const features = await db.query(
-      `select i.title from roadmap_events e join roadmap_items i on i.id = e.item_id
-        where e.event = 'shipped' and e.sprint_number = $1 order by i.id`,
-      [n],
-    );
-    const text = noteFor({ sprint: n, title: sprint?.title, features: features.map((f) => f.title), route: page.route });
+    const announcement = await readAnnouncement(db);
+    const launching = n === LAUNCH_SPRINT && announcement;
+    // The launch goes out with the homepage; every other sprint with its
+    // newest page.
+    const page = launching ? (ledger.pages.find((p) => p.route === "/") ?? ledger.pages[0]) : newestPage(ledger, previousLedger(ROOT, n));
+
+    let text;
+    if (launching) {
+      text = launchPostFor(announcement, { site: SITE, line: LINE });
+    } else {
+      const [sprint] = await db.query(`select prd->>'title' as title from sprints where number = $1`, [n]);
+      const features = await db.query(
+        `select i.title from roadmap_events e join roadmap_items i on i.id = e.item_id
+          where e.event = 'shipped' and e.sprint_number = $1 order by i.id`,
+        [n],
+      );
+      text = noteFor({ sprint: n, title: sprint?.title, features: features.map((f) => f.title), route: page.route });
+    }
 
     const store = releaseStore({ repo: process.env.GITHUB_REPOSITORY, token: process.env.GITHUB_TOKEN });
     const release = await store.find(n);
     if (!release) throw new Error(`There is no release for Sprint ${n}.`);
-    // An unchanged page keeps the capture from the sprint that last changed it,
-    // which lives in that sprint's release.
-    const source = (page.files ?? []).find((f) => f.kind === "png");
-    const home = source && source.sprint !== undefined && source.sprint !== n ? await store.find(source.sprint) : release;
-    const asset = source && (home?.assets ?? []).find((a) => a.name === source.name);
-    if (!asset) throw new Error(`The capture of ${page.route} is not in the releases.`);
-    const png = Buffer.from(await (await fetch(asset.browser_download_url)).arrayBuffer());
-    const jpeg = await firstScreenJpeg(png);
-    const image = await store.upload(release, `${tagFor(n)}-post.jpg`, jpeg, "image/jpeg");
+    const image = await picture(store, release, n, page);
 
     console.log(`The note for Sprint ${n}, with ${page.route}:\n\n${text}\n\n${image}`);
     if (!live) {
       writeFileSync(arg("out", "post.txt"), `${text}\n\n${image}\n`);
       console.log("\nNot posted: posting is off (POSTS_LIVE is not true).");
+      if (announcement && n !== LAUNCH_SPRINT) console.log("The launch post waits for the first run that posts.");
       return;
+    }
+
+    // The launch post, kept in the launch sprint's release, for any network
+    // it has not yet gone out on.
+    let launch = null;
+    const pending = launchPending(await db.query(`select sprint_number, network, ok from loop.posts`));
+    if (announcement && n !== LAUNCH_SPRINT && pending.length) {
+      const first = await store.find(LAUNCH_SPRINT);
+      const asset = (first?.assets ?? []).find((a) => a.name === `${tagFor(LAUNCH_SPRINT)}-post.jpg`);
+      if (asset) launch = { text: launchPostFor(announcement, { site: SITE, line: LINE }), image: asset.browser_download_url };
+      else failures.push(`The launch post's picture is not in the Sprint ${LAUNCH_SPRINT} release; it waits for the next run.`);
     }
 
     for (const network of ["instagram", "threads"]) {
@@ -160,18 +221,29 @@ async function main() {
         failures.push(`${network}: no account or token is set up`);
         continue;
       }
-      try {
-        const id =
-          network === "instagram"
-            ? await publish(IG, userId, token, { image_url: image, caption: text }, "status_code")
-            : await publish(TH, userId, token, { media_type: "IMAGE", image_url: image, text }, "status");
-        await db.query(`insert into loop.posts (sprint_number, network, ok, post_id) values ($1, $2, true, $3)`, [n, network, id]);
-        console.log(`Posted to ${network}.`);
-        const fresh = await renew(network, token);
-        await db.query(`insert into loop.tokens (network, token, expires_at) values ($1, $2, $3)`, [network, fresh.token, fresh.expires_at]);
-      } catch (error) {
-        failures.push(`${network}: ${error.message}`);
-        await db.query(`insert into loop.posts (sprint_number, network, ok, error) values ($1, $2, false, $3)`, [n, network, error.message.slice(0, 500)]);
+      let posted = false;
+      for (const post of postsFor({ sprint: n, network, launch, pending, note: { text, image } })) {
+        try {
+          const id =
+            network === "instagram"
+              ? await publish(IG, userId, token, { image_url: post.image, caption: post.text }, "status_code")
+              : await publish(TH, userId, token, { media_type: "IMAGE", image_url: post.image, text: post.text }, "status");
+          await db.query(`insert into loop.posts (sprint_number, network, ok, post_id) values ($1, $2, true, $3)`, [post.sprint, network, id]);
+          console.log(`Posted Sprint ${post.sprint}'s note to ${network}.`);
+          posted = true;
+        } catch (error) {
+          failures.push(`${network}: ${error.message}`);
+          await db.query(`insert into loop.posts (sprint_number, network, ok, error) values ($1, $2, false, $3)`, [post.sprint, network, error.message.slice(0, 500)]);
+        }
+      }
+      // A post that went out renews the token and keeps the new one.
+      if (posted) {
+        try {
+          const fresh = await renew(network, token);
+          await db.query(`insert into loop.tokens (network, token, expires_at) values ($1, $2, $3)`, [network, fresh.token, fresh.expires_at]);
+        } catch (error) {
+          failures.push(`${network}: ${error.message}`);
+        }
       }
     }
   } catch (error) {
