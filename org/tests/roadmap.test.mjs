@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { withStatus, requiredNewFeatures, roadmapForPlan, checkFeatures, formatId, isSpineRoute } from "../lib/roadmap.mjs";
+import { withStatus, requiredNewFeatures, roadmapForPlan, checkFeatures, formatId, isSpineRoute, knownRoutes, RECORD_ROUTES } from "../lib/roadmap.mjs";
+import { PRODUCT } from "../lib/prompts/company.mjs";
 import { candidatesFor, confirmPick } from "../lib/targets.mjs";
 
 const item = (id, sprint, extra = {}) => ({
@@ -108,4 +109,16 @@ test("an invalid pick falls back to the oldest candidate", () => {
   assert.deepEqual(confirmPick("b", candidates), { element: candidates[0], fallback: false });
   assert.deepEqual(confirmPick("zzz", candidates), { element: candidates[1], fallback: true });
   assert.deepEqual(confirmPick("a", []), { element: null, fallback: false });
+});
+
+test("the record pages stay protected but are never offered to the planners", () => {
+  const routes = knownRoutes([]);
+  for (const r of RECORD_ROUTES) {
+    assert.equal(isSpineRoute(r), true);
+    assert.equal(routes.includes(r), false);
+    assert.equal(PRODUCT.includes(r), false);
+  }
+  assert.ok(routes.includes("/changelog"));
+  const problems = checkFeatures([{ title: "Gallery", route: "/gallery", builds_on: "/evolution" }], { required: 1, items: [] });
+  assert.ok(problems.length > 0);
 });

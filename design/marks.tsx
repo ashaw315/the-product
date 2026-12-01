@@ -95,7 +95,7 @@ export function Deprecated({ era, sprint }: { era: Era; sprint: number }) {
         borderColor: prev.palette.ink,
       }}
     >
-      <span>Deprecated in Sprint {sprint} · previous version in the archive</span>
+      <span>Deprecated in Sprint {sprint}</span>
     </div>
   );
 }
@@ -110,11 +110,11 @@ export function Lineage({ era }: { era: Era }) {
   return <span className="lineage mono">{lineage(era)}</span>;
 }
 
-/** The era label: "Era 03 · Scale". */
+/** The era label, as a release: "Version 3 · Scale". */
 export function EraLabel({ era }: { era: Era }) {
   return (
     <span className="era-label mono">
-      Era {String(era.n).padStart(2, "0")} · {era.name}
+      Version {era.n} · {era.name}
     </span>
   );
 }

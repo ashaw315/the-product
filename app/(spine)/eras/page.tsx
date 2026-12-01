@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
 import { ERAS, FAMILY_VAR, eraForSprint, isDesigned, type Era } from "@/design/eras";
 import { getCurrentSprint } from "@/lib/spine";
+
+// A record page: live and recorded every sprint, kept off the nav and out of search.
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export const dynamic = "force-dynamic";
 

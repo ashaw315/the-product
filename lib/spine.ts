@@ -16,7 +16,8 @@ export async function getRoadmap() {
     select
       number,
       prd->>'title' as title,
-      prd->>'vision_statement' as vision
+      prd->>'vision_statement' as vision,
+      shipped_at is not null as shipped
     from sprints
     where number > 0
     order by number desc

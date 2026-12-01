@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import table from "../design/eras.json";
-import { ERAS, LINE, LINE_BREAK, contrast, eraForSprint, eraVars } from "../design/eras";
+import { ERAS, LINE, LINE_BREAK, contrast, eraForSprint, eraVars, versionForSprint } from "../design/eras";
 import { levers } from "../design/levers";
 
 // The rules the era table keeps (DESIGN.md, "Rules the table keeps").
@@ -123,6 +123,18 @@ describe("eraForSprint", () => {
         expect(v[k], `era ${e.n} ${k}`).toBeTruthy();
       }
     }
+  });
+});
+
+describe("versionForSprint", () => {
+  it("counts the era as the major version and the sprint within it as the minor", () => {
+    expect(versionForSprint(0)).toBe("1.0");
+    expect(versionForSprint(1)).toBe("1.1");
+    expect(versionForSprint(4)).toBe("1.4");
+    expect(versionForSprint(5)).toBe("2.1");
+    expect(versionForSprint(6)).toBe("2.2");
+    expect(versionForSprint(52)).toBe("13.4");
+    expect(versionForSprint(53)).toBe("13.5");
   });
 });
 
