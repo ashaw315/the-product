@@ -195,6 +195,11 @@ jobs:
           STORE_SOURCE=record npx next start -p 3000 > "$RUNNER_TEMP/next.log" 2>&1 &
           for i in $(seq 1 60); do curl -fs -o /dev/null http://127.0.0.1:3000/ && break; sleep 1; done
           node org/record.mjs --sprint 0 --out "$RUNNER_TEMP/record"
+          # The record presses each feature, and a counted feature shows the
+          # count; clear the first record's presses (the only entries on this
+          # test database; the table is append-only, so truncate) so the second
+          # starts from the same counts.
+          psql "$DATABASE_URL" -c "truncate table store.entries restart identity"
           node org/record.mjs --sprint 1 --out "$RUNNER_TEMP/record"
           node org/record-check.mjs 0 1 --out "$RUNNER_TEMP/record"
 
