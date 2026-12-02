@@ -107,6 +107,9 @@ test("the brief gives the engineer the tickets and the rules, and nothing else",
 test("the pull request has a clean title and the standard sections", () => {
   assert.equal(prTitle(3, "  A release index. "), "Sprint 3: A release index");
   assert.equal(prTitle(3, ""), "Sprint 3: Weekly release");
+  assert.equal(prTitle(3, "Sprint 3: Say more with less."), "Sprint 3: Say more with less");
+  assert.equal(prTitle(12, "sprint 12 - The index"), "Sprint 12: The index");
+  assert.equal(prTitle(3, "Sprint planning, done right"), "Sprint 3: Sprint planning, done right");
   const body = prBody({
     sprint: { number: 3, department: "Brand", pm_name: "R. Ito", pm_title: "Head of Brand", prd: { proposed_solution: "We add an index.", success_metrics: ["getFeatureCount() grows."] } },
     tickets,

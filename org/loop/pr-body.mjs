@@ -13,11 +13,12 @@ import { pathToFileURL } from "node:url";
 import { connect } from "../lib/db.mjs";
 import { arg, setOutput } from "./lib.mjs";
 import { ticketsInCommits } from "./finish-build.mjs";
+import { bareTitle } from "../lib/titles.mjs";
 
 const clean = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
 
 export function prTitle(n, prdTitle) {
-  const title = clean(prdTitle).replace(/[.]+$/, "");
+  const title = bareTitle(prdTitle).replace(/[.]+$/, "");
   return `Sprint ${n}: ${title || "Weekly release"}`;
 }
 

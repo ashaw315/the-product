@@ -28,6 +28,7 @@ import { announceSystem, announceMessage } from "./prompts/announce.mjs";
 import { LAUNCH_SPRINT, checkAnnouncement, announcementFor } from "./announcement.mjs";
 import { calendar, sprintStart } from "../loop/calendar.mjs";
 import { LINE } from "./line.mjs";
+import { bareTitle } from "./titles.mjs";
 
 export const MAX_CANDIDATES = 12;
 
@@ -210,7 +211,7 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
       vision: state.vision,
       line: LINE,
       lead,
-      title: plan.prd.title,
+      title: bareTitle(plan.prd.title),
       tickets: tickets.map(({ title }) => ({ title })),
     };
     const answer = await withOneRetry(
@@ -237,7 +238,7 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
     lead,
     research,
     prd: {
-      title: plan.prd.title,
+      title: bareTitle(plan.prd.title),
       vision_statement: state.vision,
       problem_statement: plan.prd.problem_statement,
       proposed_solution: plan.prd.proposed_solution,
