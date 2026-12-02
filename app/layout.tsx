@@ -1,29 +1,37 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Archivo, Newsreader, Spline_Sans_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { getSprintCount } from "@/lib/product-metrics";
 import { hasAnnouncements } from "@/lib/spine";
 import { MotionRoot, eraForSprint, eraVars, versionForSprint } from "@/design";
 import "./globals.css";
 
+// The faces are kept in the repository (app/fonts, licenses in licenses/), so
+// a build never has to download them: a font server's bad answer can't fail it.
+
 // The house sans, variable on width (62 to 125) and weight (100 to 900).
-const archivo = Archivo({
-  subsets: ["latin"],
-  axes: ["wdth"],
+const archivo = localFont({
+  src: "./fonts/archivo-latin-wdth-wght.woff2",
+  weight: "100 900",
+  style: "normal",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
   variable: "--font-archivo",
 });
 
-// The serif companion, introduced in era 7.
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
+// The serif companion, introduced in era 7. Variable on optical size and weight.
+const newsreader = localFont({
+  src: [
+    { path: "./fonts/newsreader-latin-opsz-wght.woff2", weight: "200 800", style: "normal" },
+    { path: "./fonts/newsreader-latin-opsz-wght-italic.woff2", weight: "200 800", style: "italic" },
+  ],
   variable: "--font-newsreader",
 });
 
-const mono = Spline_Sans_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const mono = localFont({
+  src: [
+    { path: "./fonts/spline-sans-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/spline-sans-mono-latin-500-normal.woff2", weight: "500", style: "normal" },
+  ],
   variable: "--font-mono",
 });
 
