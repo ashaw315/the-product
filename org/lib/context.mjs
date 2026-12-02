@@ -60,12 +60,18 @@ export async function originalTickets(db, itemIds) {
   );
 }
 
-// The two most recent captures of the homepage, older first.
+// The homepage as it looked in the two most recent sprints, older first: one
+// picture a sprint, its first screen where there is one, else the full page.
+// A sprint records the homepage in several kinds (PDF, archive link and so
+// on), and only pictures go to the user.
+export const HOMEPAGE_CAPTURES_SQL = `select sprint_number, image_url from (
+    select distinct on (sprint_number) sprint_number, image_url
+      from captures where page = '/' and kind in ('view', 'png')
+     order by sprint_number desc, (kind = 'view') desc, captured_at desc
+  ) latest order by sprint_number desc limit 2`;
+
 export async function recentHomepageCaptures(db) {
-  const rows = await db.query(
-    `select sprint_number, image_url from captures where page = '/'
-      order by sprint_number desc, captured_at desc limit 2`,
-  );
+  const rows = await db.query(HOMEPAGE_CAPTURES_SQL);
   return rows.reverse();
 }
 
