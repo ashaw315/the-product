@@ -348,13 +348,13 @@ jobs:
       - name: Check protected paths
         env:
           GUARD_STRICT: "1"
-          GITHUB_BASE_REF: ${{ needs.gate.outputs.action == 'rebalance' && env.BRANCH || 'main' }}
+          GUARD_BASE: ${{ needs.gate.outputs.action == 'rebalance' && env.BRANCH || 'main' }}
         run: node "$RUNNER_TEMP/ci/guard.mjs"
 
       - name: Check the branch against main
         if: env.REBALANCE == 'true'
         env:
-          GITHUB_HEAD_REF: ${{ env.BRANCH }}
+          GUARD_HEAD: ${{ env.BRANCH }}
         run: node "$RUNNER_TEMP/ci/guard.mjs"
 
       - name: Scan for listed words
@@ -376,7 +376,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add design/eras-designed.json
             git commit -m "$(sed -n 's/^message=//p' "$RUNNER_TEMP/era.txt")"
-            GITHUB_HEAD_REF="$BRANCH" node "$RUNNER_TEMP/ci/guard.mjs"
+            GUARD_HEAD="$BRANCH" node "$RUNNER_TEMP/ci/guard.mjs"
           fi
 
       - name: Write the pull request
@@ -454,7 +454,7 @@ jobs:
         id: fallback
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          GITHUB_HEAD_REF: ${{ env.BRANCH }}
+          GUARD_HEAD: ${{ env.BRANCH }}
         run: |
           git config user.name "the product"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -640,7 +640,7 @@ jobs:
       - name: Add the record to the branch
         env:
           GH_TOKEN: ${{ github.token }}
-          GITHUB_HEAD_REF: sprint-${{ needs.gate.outputs.sprint }}-build
+          GUARD_HEAD: sprint-${{ needs.gate.outputs.sprint }}-build
         run: |
           git fetch origin "$BRANCH"
           git fetch "$RUNNER_TEMP/artifact/record/record.bundle" "HEAD:refs/heads/$BRANCH"

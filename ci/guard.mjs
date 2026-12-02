@@ -112,9 +112,14 @@ export function check(entries, sizeOf, { sprint = null, strict = false, eraFileO
   return { protectedFiles, removed };
 }
 
+// A shallow fetch into a full clone makes the clone shallow at that commit.
+// The loop's rebalance checks the branch twice (against the sprint's branch,
+// then against main), and after the first shallow fetch main was no longer
+// reachable: "no merge base". So a full clone fetches in full.
 function diff(base) {
   try {
-    execSync(`git fetch origin ${base} --depth=1`, { stdio: "ignore" });
+    const shallow = execSync("git rev-parse --is-shallow-repository", { encoding: "utf8" }).trim() === "true";
+    execSync(`git fetch origin ${base}${shallow ? " --depth=1" : ""}`, { stdio: "ignore" });
     return execSync(`git diff --name-status --no-renames origin/${base}...HEAD`, { encoding: "utf8" });
   } catch {
     return execSync(`git diff --name-status --no-renames ${base}...HEAD`, { encoding: "utf8" });
@@ -126,9 +131,20 @@ export function sprintOfBranch(branch) {
   return m ? Number(m[1]) : null;
 }
 
+// GitHub sets GITHUB_BASE_REF and GITHUB_HEAD_REF itself and ignores a
+// workflow's own values for them, so the loop names its branches in
+// GUARD_BASE and GUARD_HEAD. On a pull request, GitHub's own are used.
+export function refs(env, currentBranch) {
+  return {
+    base: env.GUARD_BASE || env.GITHUB_BASE_REF || "main",
+    branch: env.GUARD_HEAD || env.GITHUB_HEAD_REF || currentBranch(),
+  };
+}
+
 function main() {
-  const base = process.env.GITHUB_BASE_REF || "main";
-  const branch = process.env.GITHUB_HEAD_REF || execSync("git rev-parse --abbrev-ref HEAD", { encoding: "utf8" }).trim();
+  const { base, branch } = refs(process.env, () =>
+    execSync("git rev-parse --abbrev-ref HEAD", { encoding: "utf8" }).trim(),
+  );
   const entries = diff(base)
     .split("\n")
     .map((line) => line.trim().split(/\s+/))
