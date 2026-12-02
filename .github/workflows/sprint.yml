@@ -227,7 +227,9 @@ jobs:
           if [ "$REBALANCE" = "true" ]; then flag="--rebalance"; fi
           node org/loop/build-prompt.mjs "$SPRINT" --out "$RUNNER_TEMP/brief.md" $flag
           delimiter="BRIEF_$(openssl rand -hex 16)"
-          { echo "text<<$delimiter"; cat "$RUNNER_TEMP/brief.md"; echo "$delimiter"; } >> "$GITHUB_OUTPUT"
+          # The brief has no newline at its end, so one is added before the
+          # delimiter; without it the delimiter shares the brief's last line.
+          { echo "text<<$delimiter"; cat "$RUNNER_TEMP/brief.md"; echo; echo "$delimiter"; } >> "$GITHUB_OUTPUT"
 
       - name: Build the sprint
         id: agent
