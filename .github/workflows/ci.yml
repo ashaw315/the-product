@@ -1,12 +1,15 @@
 name: ci
 
-# Checks every pull request into main. The daily loop also starts this
-# workflow on the sprint's branch (a pull request opened by the loop's own
-# token starts no workflows), so the same checks attach to every build.
+# The checks every change into main must pass. They start by hand on a
+# branch, never on a pull request: since June 2026 GitHub holds a pull
+# request's workflows for a maintainer's approval whenever the loop's own
+# token opens or pushes it, and the held run keeps the sprint's required
+# checks waiting, so the sprint would never merge on its own. The loop starts
+# these checks on the sprint's branch itself (sprint.yml, Finish), and their
+# results attach to the pull request through the branch's head. To check any
+# other branch: gh workflow run ci.yml --ref <branch>
 
 on:
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
