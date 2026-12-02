@@ -34,9 +34,11 @@ jobs:
 
       # Always main's copy of the guard, so a pull request can't change the
       # guard that checks it.
+      # A plain fetch: a shallow one would make this full clone shallow, and
+      # once main has moved past the branch's start there'd be no merge base.
       - name: Check protected paths
         run: |
-          git fetch origin main --depth=1
+          git fetch origin main
           git show origin/main:ci/guard.mjs > "$RUNNER_TEMP/guard.mjs"
           node "$RUNNER_TEMP/guard.mjs"
 
