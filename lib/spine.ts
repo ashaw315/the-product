@@ -103,3 +103,24 @@ export async function getCurrentSprint(): Promise<number> {
   const rows = (await sql`select coalesce(max(number), 0)::int as n from sprints`) as { n: number }[];
   return rows[0]?.n ?? 0;
 }
+
+// /press — the company's press releases, newest first.
+export async function getAnnouncements() {
+  return sql`
+    select sprint_number, department, published_on::text as published_on, headline, subhead, body,
+           quote, quote_name, quote_title, about
+    from announcements
+    order by sprint_number desc
+  `;
+}
+
+// Whether the company has published a release yet (the footer links to /press
+// once it has). False while the table does not exist.
+export async function hasAnnouncements(): Promise<boolean> {
+  try {
+    const rows = await sql`select 1 from announcements limit 1`;
+    return rows.length > 0;
+  } catch {
+    return false;
+  }
+}

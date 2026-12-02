@@ -8,6 +8,8 @@
 //    update, then the new features.
 // 4. Each of the other two departments reviews the tickets, adds one
 //    requirement to every ticket and restates the vision.
+// 5. In the launch sprint, Brand writes the press release the product
+//    launches with.
 //
 // Every answer is checked in code. An answer that breaks a rule is sent back
 // once with the problems listed; if it still fails, the sprint is not planned
@@ -18,14 +20,18 @@ import { pickLead } from "./roster.mjs";
 import { checkRestatement, brandAnswer } from "./restatement.mjs";
 import { candidatesFor, confirmPick } from "./targets.mjs";
 import { requiredNewFeatures, roadmapForPlan, knownRoutes, checkFeatures, formatId } from "./roadmap.mjs";
-import { planSchema, reviewSchema } from "./schemas.mjs";
+import { planSchema, reviewSchema, announceSchema } from "./schemas.mjs";
 import { planSystem, planMessage } from "./prompts/plan.mjs";
 import { reviewSystem, reviewMessage } from "./prompts/review.mjs";
 import { USER_SYSTEM, userMessage } from "./prompts/user.mjs";
+import { announceSystem, announceMessage } from "./prompts/announce.mjs";
+import { LAUNCH_SPRINT, checkAnnouncement, announcementFor } from "./announcement.mjs";
+import { calendar, sprintStart } from "../loop/calendar.mjs";
+import { LINE } from "./line.mjs";
 
 export const MAX_CANDIDATES = 12;
 
-export async function planSprint({ state, previousTickets = [], originals = [], screens = [], model, log = () => {} }) {
+export async function planSprint({ state, previousTickets = [], originals = [], screens = [], model, log = () => {}, env = process.env }) {
   const { last } = state;
   if (last.number > 0 && !last.built_at) {
     throw new Error(`Sprint ${last.number} has not been built yet. It is finished before the next sprint is planned.`);
@@ -196,6 +202,35 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
     restatements.push({ department, ...checkRestatement(department, n, said(department), review.restatement, state.vision).restatement });
   }
 
+  // 5. The launch.
+  let announcement = null;
+  if (n === LAUNCH_SPRINT) {
+    const actx = {
+      sprintNumber: n,
+      vision: state.vision,
+      line: LINE,
+      lead,
+      title: plan.prd.title,
+      tickets: tickets.map(({ title }) => ({ title })),
+    };
+    const answer = await withOneRetry(
+      (feedback) =>
+        model.call({
+          task: "announce",
+          ctx: actx,
+          system: announceSystem(),
+          content: announceMessage(actx) + feedback,
+          schema: announceSchema(),
+          maxTokens: 4000,
+        }),
+      checkAnnouncement,
+      `Brand's announcement for Sprint ${n}`,
+    );
+    const date = sprintStart(n, calendar(env)).toISOString().slice(0, 10);
+    announcement = announcementFor(answer, { sprintNumber: n, date, lead });
+    log(`Brand announces the launch: "${announcement.headline}"`);
+  }
+
   return {
     sprintNumber: n,
     department: pen,
@@ -219,6 +254,7 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
     newItems,
     carried: open.map((i) => i.id),
     update,
+    announcement,
   };
 }
 

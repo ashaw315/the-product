@@ -7,7 +7,7 @@
 // feature or page it builds on.
 
 // Routes the planning job and the build never change.
-export const SPINE_ROUTES = ["/archive", "/changelog", "/eras", "/evolution", "/org", "/research", "/roadmap", "/specs", "/status"];
+export const SPINE_ROUTES = ["/archive", "/changelog", "/eras", "/evolution", "/org", "/press", "/research", "/roadmap", "/specs", "/status"];
 
 // The record pages stay protected and recorded, but they are kept off the nav,
 // so the planners are never told about them and no feature links to them.

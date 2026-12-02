@@ -24,7 +24,7 @@ npm run dev
 ```
 
 The homepage is at `/`: the line, and the product as it is being built. The
-spine is at `/changelog`, `/roadmap`, `/org`, `/status`, `/specs/0` and
+spine is at `/changelog`, `/roadmap`, `/org`, `/status`, `/specs/0`, `/press` and
 `/archive`. With only Sprint 0 seeded, the spine shows its empty states.
 
 ## Features and the feature store

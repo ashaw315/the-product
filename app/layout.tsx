@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Archivo, Newsreader, Spline_Sans_Mono } from "next/font/google";
 import { getSprintCount } from "@/lib/product-metrics";
+import { hasAnnouncements } from "@/lib/spine";
 import { MotionRoot, eraForSprint, eraVars, versionForSprint } from "@/design";
 import "./globals.css";
 
@@ -44,7 +45,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const sprint = await currentSprint();
+  const [sprint, press] = await Promise.all([currentSprint(), hasAnnouncements()]);
   const era = eraForSprint(sprint);
 
   return (
@@ -75,6 +76,9 @@ export default async function RootLayout({
             {children}
             <footer className="foot">
               <span className="foot-brand">the product</span>
+              {/* The press page joins the footer once the company has
+                  published its first release. */}
+              {press ? <Link href="/press">Press</Link> : null}
               <span>
                 Version {versionForSprint(sprint)} · {era.name}
               </span>

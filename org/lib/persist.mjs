@@ -1,6 +1,7 @@
 // Writes a planned sprint to the database in one transaction: the sprint
 // (with the release notes for the sprint before it), its tickets and their requirements, the three restatements, the roadmap's
-// new items and events, and the update. If anything fails, nothing is written.
+// new items and events, the update and, in the launch sprint, Brand's press
+// release. If anything fails, nothing is written.
 
 export async function savePlan(db, plan) {
   const n = plan.sprintNumber;
@@ -70,6 +71,15 @@ export async function savePlan(db, plan) {
           n,
         ]);
       }
+    }
+
+    if (plan.announcement) {
+      const a = plan.announcement;
+      await tx.query(
+        `insert into announcements (sprint_number, department, published_on, headline, subhead, body, quote, quote_name, quote_title, about)
+         values ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10)`,
+        [n, a.department, a.published_on, a.headline, a.subhead, JSON.stringify(a.body), a.quote, a.quote_name, a.quote_title, a.about],
+      );
     }
   });
 }

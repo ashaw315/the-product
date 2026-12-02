@@ -16,6 +16,12 @@ notes for the sprint before. The builder reads what it writes and builds it.
    forward first, then the update, then the new features.
 4. **The other two departments review.** Each adds one requirement to every
    ticket, on the element the ticket acts on, and restates the vision.
+5. **Brand announces the launch.** In Sprint 1 only, Brand writes the press
+   release the product launches with: a headline, a subhead, three to five
+   paragraphs, the lead's words and "About the product". Code checks it (no
+   figures, no addresses, within its lengths), dates it the day the sprint
+   starts and saves it with the plan, so it is scanned with the plan first.
+   It is published at `/press`, which the footer links to from then on.
 
 Every answer is checked in code against the rules below. An answer that breaks
 a rule is sent back once with the problems listed. If it still fails, nothing
@@ -96,6 +102,10 @@ At ship the loop also prints the pull request's GitHub page to PDFs
 newest page (`loop/post.mjs`). The note is posted to the product's Instagram
 and Threads accounts only when the `POSTS_LIVE` variable is `true`; a failed
 post emails the owner and never stops the ship.
+
+Sprint 1's note is the launch post: Brand's headline, the line and the press
+page, with the homepage. It waits on each network until it has gone out there,
+so the first run that posts sends the launch ahead of its own sprint's note.
 
 ## The prologue
 
@@ -183,6 +193,12 @@ one and point that side's `DATABASE_URL` at it.
 it arrived), `design_moves` (each sprint's moves) and `compositions` (every
 look before a merge). All three are append-only.
 
+`005_announcements.sql` adds `announcements`: each press release as Brand
+wrote it, with its date and the lead it quotes. Append-only; a reset clears it
+with the sprints. `migrate.mjs` applies every migration to a database, and the
+loop runs it before each plan, so a migration added after the last reset is in
+place before anything needs it.
+
 ## Layout
 
 | Path | What it holds |
@@ -192,6 +208,8 @@ look before a merge). All three are append-only.
 | `prologue.mjs` | Keeps the work before Sprint 1 |
 | `rehearse.mjs` | Rehearses several sprints on an empty local database |
 | `reset.mjs` | Resets a database to Sprint 0 |
+| `migrate.mjs` | Applies every migration to a database |
+| `lib/announcement.mjs`, `lib/prompts/announce.mjs` | Brand's launch release and the launch post |
 | `loop/` | The daily loop's steps |
 | `loop/design.mjs`, `lib/design-agent.mjs`, `lib/era-rules.mjs` | The design director |
 | `lib/setup.mjs` | The database's setup files, in order |
