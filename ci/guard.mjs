@@ -112,9 +112,14 @@ export function check(entries, sizeOf, { sprint = null, strict = false, eraFileO
   return { protectedFiles, removed };
 }
 
+// A shallow fetch into a full clone makes the clone shallow at that commit.
+// The loop's rebalance checks the branch twice (against the sprint's branch,
+// then against main), and after the first shallow fetch main was no longer
+// reachable: "no merge base". So a full clone fetches in full.
 function diff(base) {
   try {
-    execSync(`git fetch origin ${base} --depth=1`, { stdio: "ignore" });
+    const shallow = execSync("git rev-parse --is-shallow-repository", { encoding: "utf8" }).trim() === "true";
+    execSync(`git fetch origin ${base}${shallow ? " --depth=1" : ""}`, { stdio: "ignore" });
     return execSync(`git diff --name-status --no-renames origin/${base}...HEAD`, { encoding: "utf8" });
   } catch {
     return execSync(`git diff --name-status --no-renames ${base}...HEAD`, { encoding: "utf8" });
