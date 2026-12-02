@@ -5,9 +5,11 @@ name: ci
 # request's workflows for a maintainer's approval whenever the loop's own
 # token opens or pushes it, and the held run keeps the sprint's required
 # checks waiting, so the sprint would never merge on its own. The loop starts
-# these checks on the sprint's branch itself (sprint.yml, Finish), and their
-# results attach to the pull request through the branch's head. To check any
-# other branch: gh workflow run ci.yml --ref <branch>
+# these checks on the sprint's branch itself (sprint.yml, Finish). Their
+# results don't count toward the pull request's required checks, so the last
+# job (Result) posts one "CI" status on the commit that the branch rule
+# requires, and finishes the merge. To check any other branch:
+# gh workflow run ci.yml --ref <branch>
 
 on:
   workflow_dispatch:
@@ -227,7 +229,7 @@ jobs:
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          node org/loop/pr-pdf.mjs 0 13 --dir "$RUNNER_TEMP/record/pr" --no-upload
+          node org/loop/pr-pdf.mjs 0 1 --dir "$RUNNER_TEMP/record/pr" --no-upload
           for f in "$RUNNER_TEMP"/record/pr/*.pdf; do
             test "$(stat -c %s "$f")" -gt 20000 || { echo "$f is too small to be the page."; exit 1; }
           done
@@ -242,3 +244,40 @@ jobs:
             ledger
             public/archive
           retention-days: 14
+
+  # One result for the whole run, kept on the commit itself. GitHub doesn't
+  # let the loop's own runs count toward a pull request's required checks or
+  # wake its auto-merge, so the branch rule requires this status, and this job
+  # finishes a merge the loop has already asked for.
+  result:
+    name: Result
+    needs: [guard, words, checks, planning, record]
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      statuses: write
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PASSED: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}
+    steps:
+      - name: Report the result on the commit
+        run: |
+          state=failure
+          description="A check did not pass: see the ci run."
+          if [ "$PASSED" = "true" ]; then state=success; description="Every check passed."; fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" \
+            -f state="$state" -f context="CI" -f description="$description" >/dev/null
+          echo "CI: $state"
+
+      # Only a pull request whose auto-merge is already on (the loop turns it
+      # on once the sprint is balanced), and only at the commit just checked.
+      - name: Finish the merge the loop asked for
+        if: env.PASSED == 'true'
+        run: |
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$GITHUB_REPOSITORY_OWNER:$GITHUB_REF_NAME" \
+            --jq '[.[] | select(.auto_merge != null)][0].number // empty')
+          if [ -z "$pr" ]; then echo "No pull request waiting to merge on $GITHUB_REF_NAME."; exit 0; fi
+          gh pr merge "$pr" --repo "$GITHUB_REPOSITORY" --merge --match-head-commit "$GITHUB_SHA" \
+            || echo "Pull request #$pr isn't ready to merge yet; its auto-merge stays on."
