@@ -19,6 +19,7 @@ import { readState, previousTickets, originalTickets, recentHomepageCaptures } f
 import { liveModel, rehearsalModel } from "./lib/model.mjs";
 import { planSprint } from "./lib/planner.mjs";
 import { savePlan } from "./lib/persist.mjs";
+import { screensFrom } from "./lib/screens.mjs";
 
 const { values: args } = parseArgs({
   options: {
@@ -30,21 +31,6 @@ const { values: args } = parseArgs({
 });
 
 const log = (line) => console.log(line);
-
-async function screensFrom(captures) {
-  const screens = [];
-  for (const c of captures) {
-    try {
-      const res = await fetch(c.image_url);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const media_type = (res.headers.get("content-type") || "image/png").split(";")[0];
-      screens.push({ media_type, data: Buffer.from(await res.arrayBuffer()).toString("base64") });
-    } catch (error) {
-      log(`Skipping the Sprint ${c.sprint_number} capture (${error.message}).`);
-    }
-  }
-  return screens;
-}
 
 async function saveFrom(db, path) {
   const plan = JSON.parse(readFileSync(path, "utf8"));
@@ -68,7 +54,7 @@ async function planNext(db) {
     state,
     previousTickets: await previousTickets(db, n - 1),
     originals: await originalTickets(db, open),
-    screens: args.rehearsal ? captures.map(() => ({})) : await screensFrom(captures),
+    screens: args.rehearsal ? captures.map(() => ({})) : await screensFrom(captures, { log }),
     model,
     log,
   });
