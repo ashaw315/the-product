@@ -238,6 +238,10 @@ jobs:
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ github.token }}
+          # A rebalance run is started by the loop's own "Check again" step,
+          # so its actor is the github-actions bot, which the action refuses
+          # unless it is named here.
+          allowed_bots: github-actions
           prompt: ${{ steps.brief.outputs.text }}
           claude_args: >-
             --model ${{ env.BUILD_MODEL }}
@@ -261,6 +265,10 @@ jobs:
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ github.token }}
+          # A rebalance run is started by the loop's own "Check again" step,
+          # so its actor is the github-actions bot, which the action refuses
+          # unless it is named here.
+          allowed_bots: github-actions
           prompt: ${{ steps.brief.outputs.text }}
           claude_args: >-
             --model ${{ env.FALLBACK_MODEL }}
