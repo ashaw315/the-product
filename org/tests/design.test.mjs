@@ -80,6 +80,7 @@ test("the requests are sincere and carry the line as written", () => {
 test("the design director holds every page square and high-end", () => {
   assert.match(DESIGN_DIRECTOR, /never tilted|Nothing is ever tilted/);
   assert.match(DESIGN_DIRECTOR, /slick, high-end and exact/);
+  assert.match(DESIGN_DIRECTOR, /launch page for a flagship product: one idea per screen/);
   assert.equal(MOVES_SCHEMA.properties.patch, undefined);
   const tickets = [{ id: "PM-6-1", kind: "update", element_id: "home.line", route: "/" }];
   const ask = movesRequest({ sprint: 6, era: drafts[1], pen: "Growth", tickets, views: [] })[0].text;

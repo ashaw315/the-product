@@ -65,7 +65,7 @@ export function Reversal({
 }) {
   return (
     <div className="reversal">
-      <div className="reversal-label mono">
+      <div className="reversal-label">
         Update · Sprint {sprint} · {department}
       </div>
       <div className="reversal-body">{children}</div>
@@ -81,7 +81,7 @@ export function Deprecated({ era, sprint }: { era: Era; sprint: number }) {
   const prev = previousEra(era) ?? era;
   return (
     <div
-      className="deprecated mono"
+      className="deprecated"
       style={{
         background: `color-mix(in srgb, ${prev.palette.second} 10%, ${era.palette.ground})`,
         color: prev.palette.ink,
@@ -93,9 +93,9 @@ export function Deprecated({ era, sprint }: { era: Era; sprint: number }) {
   );
 }
 
-/** Marks a surface that is still being built. */
+/** Marks a surface that is still being built: a quiet solid pill. */
 export function Scaffold({ label = "In development" }: { label?: string }) {
-  return <span className="scaffold mono">{label}</span>;
+  return <span className="scaffold">{label}</span>;
 }
 
 /** The era's lineage stamp, e1 › e2 › … */
