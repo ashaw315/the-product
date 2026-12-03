@@ -172,7 +172,7 @@ test("a feature the record couldn't press goes back to the engineer as a repair"
     "not a route",
   ]);
   assert.deepEqual(items.map((i) => i.route), ["/reach/choose", "/reach/first"]);
-  assert.match(items[0].instruction, /its main action failed: locator\.click: Timeout 10000ms exceeded\.; HTTP 500/);
+  assert.match(items[0].instruction, /its main action failed: locator\.click: Timeout 10000ms exceeded; HTTP 500\. Change nothing else\./);
   assert.match(items[0].instruction, /when the page first loads/);
 
   const re = rebalanceBrief(5, { attempt: 1, routes: ["/reach/choose"], notes: { notes: "The record pressed every feature on the built site, and these did not work.", rebalance: items, repair: true } });

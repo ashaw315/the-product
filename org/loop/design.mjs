@@ -304,7 +304,7 @@ export function repairItems(problems) {
   }
   return [...byRoute].map(([route, what]) => ({
     route,
-    instruction: `Make this page and its main action work when the page first loads, as CLAUDE.md asks: the record found that ${what.join("; ")}. Change nothing else.`,
+    instruction: `Make this page and its main action work when the page first loads, as CLAUDE.md asks: the record found that ${what.map((w) => w.replace(/\.$/, "")).join("; ")}. Change nothing else.`,
   }));
 }
 
