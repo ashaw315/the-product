@@ -1,12 +1,12 @@
 // The sprint calendar and the loop's next step.
 //
 // The loop runs every day and acts only when the calendar says a sprint is
-// due. Sprint 1 starts on Monday 2026-12-21 and each sprint lasts a week, to
-// Sprint 53, the last (Sprint 52 the week of 2027-12-13, Sprint 53 the week of
-// 2027-12-20). LOOP_EPOCH and LOOP_PERIOD_HOURS move the calendar, so
+// due. Sprint 1 starts on Monday 2026-12-07 and each sprint lasts a week, to
+// Sprint 53, the last (Sprint 52 the week of 2027-11-29, Sprint 53 the week of
+// 2027-12-06). LOOP_EPOCH and LOOP_PERIOD_HOURS move the calendar, so
 // a rehearsal can run several sprints in a day on a test database.
 
-export const EPOCH = "2026-12-21T09:00:00Z";
+export const EPOCH = "2026-12-07T09:00:00Z";
 export const PERIOD_HOURS = 24 * 7;
 export const LAST_SPRINT = 53;
 export const MISSING_AFTER_HOURS = 24;
