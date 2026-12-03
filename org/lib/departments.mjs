@@ -27,8 +27,8 @@ export const DEPARTMENTS = {
     name: "Brand",
     mandate:
       "Brand is responsible for the product's identity. It keeps the product current with each era of the brand: " +
-      "its face, case, color and alignment, and the confident tilt of a brand that is alive.",
-    properties: ["era", "tilt"],
+      "its face, case, color and alignment, set square to the grid with the precision of a brand that is established.",
+    properties: ["era", "align"],
     reading: "era",
     readingNote: "Every era still on the page is brand debt.",
   },
@@ -43,7 +43,7 @@ export const PROPERTIES = {
   heat: "one more step of heat (weight and the accent bar)",
   size: "one more step of size",
   era: "bring its skin forward to the current era",
-  tilt: "one more step of tilt",
+  align: "set it one more step onto the era's grid: square, flush to its column, aligned with what is beside it",
 };
 
 export function penFor(sprintNumber) {

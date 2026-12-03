@@ -21,8 +21,8 @@ Read it too. Where the two differ, `DESIGN.md` wins: the era decides the palette
 and the faces, and the toolbox decides the motion.
 
 The design director sets each sprint's moves before you build. A ticket may carry
-a `Design:` line: follow it as part of the ticket. The update's `<Reversal>` comes
-with its `rotate`, `anchor` and `scale` already chosen; use them as given.
+a `Design:` line: follow it as part of the ticket. The update's `<Reversal>` sits
+square to the grid at the width of its column; never tilt, rotate or overlap a card.
 
 ## What you may change
 - Build under `app/` — new pages, routes, and components.

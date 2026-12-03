@@ -402,10 +402,9 @@ a {
   display: inline-block;
   background: var(--era-ground);
   color: var(--era-ink);
-  border: 2px solid var(--era-ink);
+  border: 1px solid var(--era-ink);
   border-radius: var(--era-radius);
   padding: 0.9rem 1.1rem;
-  box-shadow: 6px 6px 0 var(--era-accent);
 }
 .reversal-label {
   font-size: 0.72rem;

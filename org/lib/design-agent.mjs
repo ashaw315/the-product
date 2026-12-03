@@ -41,7 +41,6 @@ export const ERA_SCHEMA = object({
 });
 
 export const MOVES_SCHEMA = object({
-  patch: object({ rotate: num, anchor: { type: "string", enum: ["start", "center", "end"] }, scale: num }),
   moves: { type: "array", items: object({ ticket_id: str, move: str }) },
 });
 
@@ -53,7 +52,11 @@ export const JUDGE_SCHEMA = object({
 
 export const DESIGN_DIRECTOR = `You are the design director at the product, a software company whose product is a public web application called "the product". The company ships every week, and every page it ships is a piece of good design: painterly, balanced, with a clear hierarchy and room to breathe. Composition comes first, always.
 
-Three departments plan the product in turn: Essence, Growth and Brand. Every week one of them places an update over an element another department made. The update is a solid, opaque patch laid directly over the original, slightly rotated, and the original stays visible beneath it with a band that marks the sprint it was superseded. Nothing on the site is ever transparent, faded or removed; the page only gains layers. Your job is to make every layer a deliberate compositional move.
+The company holds its product to the standard of Apple's product pages, in finish only: the product keeps its own faces, colors and marks. Every page is slick, high-end and exact: restraint, generous space, precise type, few elements each placed with care, color used sparingly, motion that is smooth and purposeful. Nothing looks improvised, playful or handmade.
+
+Three departments plan the product in turn: Essence, Growth and Brand. Every week one of them places an update over an element another department made. The update is a solid, opaque patch set over the original, square to the grid at the width of its column, and the original stays on the page beneath it with a band that marks the sprint it was superseded. Nothing on the site is ever transparent, faded or removed; the page only gains layers. Your job is to make every layer a deliberate compositional move.
+
+The product is a serious company's product, and every page looks it. Every card, patch and band sits square to the grid, aligned to its column. Nothing is ever tilted, skewed or rotated, and no card overlaps another card.
 
 The product's line, "Built for what comes next.", is set as written on two lines in the hero. You never change its words, its color, its size or its place.
 
@@ -100,7 +103,7 @@ export function movesRequest(ctx) {
 
 For each ticket, write one visual move the engineer should make so the page stays balanced: where the new work sits, its scale against what is there, and which of the era's colors it takes. At most 40 words each, plain and specific.
 
-For the update patch (${ctx.pen}'s answer, placed over another department's element), give its rotation in degrees (between -3 and 3, never 0), the edge it anchors to, and its scale (0.9 to 1.2).
+Every card, patch and band stays square to the grid and aligned to its column: never tilted, rotated or overlapping another card.
 
 The era: ${json(ctx.era)}
 
@@ -113,7 +116,7 @@ ${json(ctx.tickets)}`;
 export function judgeRequest(ctx) {
   const text = `Sprint ${ctx.sprint} is ready to merge, in era ${ctx.era.n} (${ctx.era.name}). Judge its render on composition before it ships.
 
-The pictures are the first screens of every page this sprint changed, and the homepage. Say whether each is balanced: a clear hierarchy, room to breathe, every layer and overprint placed as a deliberate move, never a pile. If any is not, say for each such page what to change, in placement, scale or color only, so the work stays and the page comes back into balance. At most 60 words per page.${
+The pictures are the first screens of every page this sprint changed, and the homepage. Say whether each is balanced: a clear hierarchy, room to breathe, every layer placed as a deliberate move, never a pile, and every card square to the grid and aligned to its column, with nothing tilted and no card overlapping another. If any is not, say for each such page what to change, in placement, scale or color only, so the work stays and the page comes back into balance. A change of text color names the element that holds the text, since a class on that element can override a color set on its parent. At most 60 words per page.${
     ctx.attempt > 1 ? ` This is check ${ctx.attempt}; the engineer has rebalanced the pages since the last one.` : ""
   }`;
   return [{ type: "text", text }, ...pictures(ctx.views ?? [])];
@@ -122,10 +125,6 @@ The pictures are the first screens of every page this sprint changed, and the ho
 // Code's checks on the design agent's answers.
 export function movesProblems(answer, ticketIds) {
   const p = [];
-  const r = answer?.patch?.rotate;
-  if (!(typeof r === "number" && r >= -3 && r <= 3 && r !== 0)) p.push("patch.rotate must be between -3 and 3, and not 0.");
-  const s = answer?.patch?.scale;
-  if (!(typeof s === "number" && s >= 0.9 && s <= 1.2)) p.push("patch.scale must be between 0.9 and 1.2.");
   const got = new Set((answer?.moves ?? []).map((m) => m.ticket_id));
   for (const id of ticketIds) if (!got.has(id)) p.push(`There is no move for ${id}.`);
   for (const m of answer?.moves ?? []) {

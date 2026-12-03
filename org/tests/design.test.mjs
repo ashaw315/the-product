@@ -7,7 +7,7 @@ import { join } from "node:path";
 
 import { rehearse } from "../lib/rehearsal.mjs";
 import { eraProblems, eraStarts, eraOfSprint } from "../lib/era-rules.mjs";
-import { ERA_SCHEMA, JUDGE_SCHEMA, MOVES_SCHEMA, judgeProblems, movesProblems, eraRequest, judgeRequest, DESIGN_DIRECTOR } from "../lib/design-agent.mjs";
+import { ERA_SCHEMA, JUDGE_SCHEMA, MOVES_SCHEMA, judgeProblems, movesProblems, eraRequest, judgeRequest, movesRequest, DESIGN_DIRECTOR } from "../lib/design-agent.mjs";
 import { eraFile, pickViews, designEra, repairItems, keepFixes } from "../loop/design.mjs";
 
 import { brief, rebalanceBrief } from "../loop/build-prompt.mjs";
@@ -51,7 +51,6 @@ test("the design director's moves are checked against the sprint's tickets", () 
   ];
   const answer = rehearse("moves", { sprint: 6, tickets });
   assert.deepEqual(movesProblems(answer, tickets.map((t) => t.id)), []);
-  assert.ok(movesProblems({ ...answer, patch: { ...answer.patch, rotate: 0 } }, ["PM-6-1", "PM-6-2"]).length);
   assert.ok(movesProblems({ ...answer, moves: answer.moves.slice(1) }, ["PM-6-1", "PM-6-2"]).some((p) => p.includes("PM-6-1")));
 });
 
@@ -76,6 +75,16 @@ test("the requests are sincere and carry the line as written", () => {
   assert.match(DESIGN_DIRECTOR, /solid, opaque patch/);
   const words = [eraRequest({ n: 5, sprint: 17, eras: drafts, draft: drafts[4], next: drafts[5], views: [] })[0].text, judgeRequest({ sprint: 6, era: drafts[1], attempt: 2, views: [] })[0].text, DESIGN_DIRECTOR].join(" ");
   assert.doesNotMatch(words, /parod|absurd|satir|joke|ironic/i);
+});
+
+test("the design director holds every page square and high-end", () => {
+  assert.match(DESIGN_DIRECTOR, /never tilted|Nothing is ever tilted/);
+  assert.match(DESIGN_DIRECTOR, /slick, high-end and exact/);
+  assert.equal(MOVES_SCHEMA.properties.patch, undefined);
+  const tickets = [{ id: "PM-6-1", kind: "update", element_id: "home.line", route: "/" }];
+  const ask = movesRequest({ sprint: 6, era: drafts[1], pen: "Growth", tickets, views: [] })[0].text;
+  assert.doesNotMatch(ask, /rotation in degrees|between -3 and 3/);
+  assert.match(judgeRequest({ sprint: 6, era: drafts[1], attempt: 1, views: [] })[0].text, /no card overlapping another/);
 });
 
 test("the views are the homepage first, then the newest pages", () => {
@@ -123,9 +132,9 @@ test("the brief carries the design director's moves, and a rebalance only its no
     { id: "PM-6-1", title: "Update to the line", kind: "update", element_id: "home.note", route: "/", department: "Growth", acceptance_criteria: [] },
     { id: "PM-6-2", title: "Digest", kind: "feature", route: "/digest", acceptance_criteria: [] },
   ];
-  const moves = { patch: { rotate: 1.2, anchor: "end", scale: 1.1 }, moves: [{ ticket_id: "PM-6-2", move: "Set the digest in one column." }] };
+  const moves = { moves: [{ ticket_id: "PM-6-2", move: "Set the digest in one column." }] };
   const text = brief(6, tickets, [], { moves });
-  assert.match(text, /<Reversal sprint=\{6\} department="Growth" rotate=\{1\.2\} anchor="end" scale=\{1\.1\}>/);
+  assert.match(text, /<Reversal sprint=\{6\} department="Growth">, square to the grid/);
   assert.match(text, /Design: Set the digest in one column\./);
   const plain = brief(6, tickets, []);
   assert.match(plain, /<Reversal sprint=\{6\} department="Growth">/);

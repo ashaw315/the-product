@@ -48,33 +48,21 @@ export function Line({ era, className }: { era: Era; className?: string }) {
 export type Department = "Essence" | "Growth" | "Brand";
 
 /**
- * A reversal: a solid, opaque patch laid over what it changes, slightly
- * rotated, with the sprint and the department that made the change.
- * No transparency and no fading.
+ * A reversal: a solid, opaque patch set over what it changes, square to the
+ * grid and at the width of its column, with the sprint and the department that
+ * made the change. Never tilted, never scaled, never transparent.
  */
 export function Reversal({
   sprint,
   department,
-  rotate = -1.5,
-  anchor = "start",
-  scale = 1,
   children,
 }: {
   sprint: number;
   department: Department;
-  /** Degrees, -3 to 3: the design director's move for the sprint. */
-  rotate?: number;
-  /** The edge the patch turns about. */
-  anchor?: "start" | "center" | "end";
-  /** 0.9 to 1.2 of the original's size. */
-  scale?: number;
   children: ReactNode;
 }) {
-  const r = Math.max(-3, Math.min(3, rotate));
-  const s = Math.max(0.9, Math.min(1.2, scale));
-  const origin = { start: "left top", center: "center", end: "right top" }[anchor] ?? "left top";
   return (
-    <div className="reversal" style={{ transform: `rotate(${r}deg) scale(${s})`, transformOrigin: origin }}>
+    <div className="reversal">
       <div className="reversal-label mono">
         Update · Sprint {sprint} · {department}
       </div>

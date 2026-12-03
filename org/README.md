@@ -144,9 +144,8 @@ draft until a run is started with "publish" ticked.
 `loop/design.mjs` holds the design director's steps (`lib/design-agent.mjs`
 says what it is asked and checks each answer):
 
-- **plan** sets the sprint's moves before the build: the update's rotation,
-  anchor and scale, and one line of direction per ticket, which the brief
-  carries. On an era's first sprint it also designs the era's row from the
+- **plan** sets the sprint's moves before the build: one line of direction
+  per ticket, which the brief carries. On an era's first sprint it also designs the era's row from the
   draft, against `lib/era-rules.mjs`, up to three tries before the draft stands.
 - **era-file** adds the arrived era to `design/eras-designed.json` on the
   sprint's branch. The guard lets a sprint's branch add that one row and
