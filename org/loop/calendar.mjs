@@ -12,6 +12,9 @@ export const LAST_SPRINT = 53;
 export const MISSING_AFTER_HOURS = 24;
 // Composition checks before the fallback (see design.mjs).
 export const MAX_CHECKS = 3;
+// The commit that sets a fallback's update back too, after the fallback's own
+// pull request failed its checks; the gate looks for it on the branch.
+export const stripSubject = (n) => `Sprint ${n}: set the update back too`;
 
 const HOUR = 3_600_000;
 
@@ -41,7 +44,10 @@ export function dueSprint(now, cal) {
 //   built:   highest sprint number with a finished build,
 //   shipped: highest sprint number shipped,
 //   pr:      the pull request of the sprint after `shipped`, if any:
-//            { number, state: "OPEN" | "MERGED" | "CLOSED" }
+//            { number, state: "OPEN" | "MERGED" | "CLOSED", ci, stripped },
+//            where ci is the state of its "CI" status ("success", "failure",
+//            "pending", or null before CI has run) and stripped is true once
+//            the branch has set the update back too
 //   check:   that sprint's latest composition check, if any:
 //            { attempt, balanced, fallback }
 // }
@@ -55,8 +61,13 @@ export function dueSprint(now, cal) {
 //           the engineer rebalances it on the same branch
 //   fallback   still out of balance after MAX_CHECKS checks: the sprint keeps
 //           its update, carries its features and merges
+//   strip   the fallback's pull request failed its checks: the update is set
+//           back too, and the sprint merges with only its record
 //   ship    sprint `sprint`'s pull request merged; record and announce it
-//   blocked sprint `sprint`'s pull request was closed without merging
+//   blocked sprint `sprint`'s pull request was closed without merging, or
+//           failed its checks even with only its record
+// A balanced sprint whose pull request fails its checks goes to the fallback,
+// so a sprint never waits on checks that won't pass.
 //   idle    nothing is due
 //   done    the last sprint has shipped
 // and `missing` lists every due sprint that should have shipped by now.
@@ -76,6 +87,10 @@ export function nextStep(now, state, cal) {
     if (!state.pr) return step("build", current);
     if (state.pr.state === "OPEN") {
       const c = state.check;
+      if (state.pr.ci === "failure" && c && (c.balanced || c.fallback)) {
+        if (!c.fallback) return step("fallback", current);
+        return step(state.pr.stripped ? "blocked" : "strip", current);
+      }
       if (!c || c.balanced || c.fallback) return step("wait", current);
       return step(c.attempt >= MAX_CHECKS ? "fallback" : "rebalance", current);
     }
