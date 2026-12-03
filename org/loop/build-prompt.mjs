@@ -45,7 +45,7 @@ export function brief(n, tickets, requirements, design = {}) {
       const where = `${t.element_id}${t.route ? ` on ${t.route}` : ""}`;
       lines.push(
         t.kind === "update"
-          ? `Update to ${where}: place the change over it with <Reversal sprint={${n}} department="${t.department}">, square to the grid at the width of its column, and mark the original beneath it with <Deprecated>. Nothing is removed.`
+          ? `Update to ${where}: place the change over it with <Reversal sprint={${n}} department="${t.department}">, square to the grid at the width of its column, and mark the original beneath it with <Deprecated>. Nothing is removed. Its words are the product's own, written for a customer; they never describe the card, the slot or the layout.`
           : `Element: ${where}.`,
       );
     }

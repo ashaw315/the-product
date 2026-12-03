@@ -33,7 +33,8 @@ a navigation bar, a hero with the line, product panels with live figures, a
 changelog, a roadmap, research, a company page and a status page. The footer
 gives the release: "Version 2.2 · Refinement". The
 copy is plain, confident and specific, in the voice of a company that ships
-every week.
+every week. Copy speaks to the customer about the product. It never describes
+the page itself: not its slots, cards, grid, layout or the rules it follows.
 
 ## Type
 
@@ -135,8 +136,9 @@ every era, on two lines: "Built for" / "what comes next." The case column never
 applies to it.
 
 `<Line era={era} />` draws it as one composed knot: a copy for every era so far,
-each in its era's cut, on a fixed orbit around the first, with the current era
-on top. By Sprint 52 the knot holds thirteen copies. Place it in the hero and
+each in its era's cut, on a tight fixed orbit around the first, with the current
+era on top in its ink and the earlier eras beneath it as a quiet tint of the
+ground. By Sprint 52 the knot holds thirteen copies. Place it in the hero and
 nowhere else. Never restyle it, recolor it, resize its copies or set its text.
 
 ## The marks
@@ -146,7 +148,7 @@ Import from `@/design`.
 | Mark | Use |
 |---|---|
 | `<Reversal sprint department>` | A change that supersedes earlier work. A solid, opaque patch set over what it changes, square to the grid at the width of its column, labelled "Update · Sprint N · Department". Never tilted, never transparent. |
-| `<Deprecated era sprint />` | A formal band over a superseded surface, hatched in the previous era's colors. |
+| `<Deprecated era sprint />` | A formal notice over a superseded surface: a hairline rule on a quiet tint of the previous era's ground. |
 | `<Scaffold />` | "In development": a surface that is still being built. |
 | `<Lineage era />` | The lineage stamp, e1 › e2 › … |
 | `<EraLabel era />` | The era as a release: "Version 3 · Scale". |
@@ -241,4 +243,6 @@ forward to the next sprint's roadmap. A rebalance runs within $0.40.
 - Restyle, recolor or set the text of the line.
 - Name a font, a weight or a hex color directly; use the era variables.
 - Use opacity, transparency or fades, in CSS or in motion.
+- Write copy about the page itself (its slots, cards, layout or rules) instead
+  of about the product.
 - Add an animation library or a UI framework; the toolbox is the motion.

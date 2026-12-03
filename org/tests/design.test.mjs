@@ -135,6 +135,7 @@ test("the brief carries the design director's moves, and a rebalance only its no
   const moves = { moves: [{ ticket_id: "PM-6-2", move: "Set the digest in one column." }] };
   const text = brief(6, tickets, [], { moves });
   assert.match(text, /<Reversal sprint=\{6\} department="Growth">, square to the grid/);
+  assert.match(text, /never describe the card, the slot or the layout/);
   assert.match(text, /Design: Set the digest in one column\./);
   const plain = brief(6, tickets, []);
   assert.match(plain, /<Reversal sprint=\{6\} department="Growth">/);
