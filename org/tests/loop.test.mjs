@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { calendar, dueSprint, nextStep, sprintStart, LAST_SPRINT } from "../loop/calendar.mjs";
+import { calendar, dueSprint, nextStep, sprintStart, stripSubject, LAST_SPRINT } from "../loop/calendar.mjs";
 import { brief, budgetFor, isEraStart, BUDGET, ERA_SPRINT_BUDGET } from "../loop/build-prompt.mjs";
 import { prBody, prTitle } from "../loop/pr-body.mjs";
 import { ticketsInCommits } from "../loop/finish-build.mjs";
@@ -49,6 +49,21 @@ test("a due sprint is planned, then built, then waits, then ships", () => {
   assert.deepEqual(nextStep(monday, state(1, 1, 0, { number: 9, state: "MERGED" }), cal).action, "ship");
   assert.deepEqual(nextStep(monday, state(1, 1, 0, { number: 9, state: "CLOSED" }), cal).action, "blocked");
   assert.deepEqual(nextStep(monday, state(1, 1, 1), cal).action, "idle");
+});
+
+test("a pull request whose checks fail never waits: fallback, then strip, then blocked", () => {
+  const monday = at("2026-12-21T09:17:00Z");
+  const open = (pr, check) => ({ ...state(1, 1, 0, { number: 9, state: "OPEN", ...pr }), check });
+  const balanced = { attempt: 1, balanced: true, fallback: false };
+  const fell = { attempt: 4, balanced: false, fallback: true };
+  assert.equal(nextStep(monday, open({ ci: "pending" }, balanced), cal).action, "wait");
+  assert.equal(nextStep(monday, open({ ci: null }, fell), cal).action, "wait");
+  assert.equal(nextStep(monday, open({ ci: "failure" }, balanced), cal).action, "fallback");
+  assert.equal(nextStep(monday, open({ ci: "failure" }, fell), cal).action, "strip");
+  assert.equal(nextStep(monday, open({ ci: "failure", stripped: true }, fell), cal).action, "blocked");
+  // An unbalanced sprint is rebalanced whatever its checks say.
+  assert.equal(nextStep(monday, open({ ci: "failure" }, { attempt: 1, balanced: false, fallback: false }), cal).action, "rebalance");
+  assert.equal(stripSubject(6), "Sprint 6: set the update back too");
 });
 
 test("a sprint still unshipped a day after it started is late", () => {

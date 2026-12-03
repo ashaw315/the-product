@@ -14,9 +14,11 @@
 //       Before the merge: the design director judges the first screens of
 //       every page the sprint changed, and the homepage, and the check is
 //       written to the database. Outputs balanced, attempt and notes.
-//   node design.mjs fallback <sprint>
+//   node design.mjs fallback <sprint> [--strip]
 //       After the last unbalanced check: sets the branch back to main's pages
 //       and keeps only the update, in new commits. Outputs the carried tickets.
+//       With --strip, after the fallback's own checks failed: sets the update
+//       back too, so the sprint merges with only its record.
 //   node design.mjs carry <sprint> --tickets PM-5-2,PM-5-3
 //       Marks the features of those tickets carried: open again on the roadmap.
 //   node design.mjs repair <sprint> --problems <record-out>/<tag>/problems.json
@@ -50,7 +52,7 @@ import { eraOfSprint, eraProblems, eraStarts, resolveEras } from "../lib/era-rul
 import { tagFor } from "../lib/record.mjs";
 import { loadTickets } from "./build-prompt.mjs";
 import { ticketsInCommits } from "./finish-build.mjs";
-import { MAX_CHECKS } from "./calendar.mjs";
+import { MAX_CHECKS, stripSubject } from "./calendar.mjs";
 import { arg, setOutput, summary } from "./lib.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -224,6 +226,20 @@ async function compose(db, sprint, model) {
   const routes = ["/", ...ledger.pages.filter((p) => p.changed && p.route !== "/").map((p) => p.route)];
   const views = await loadViews(pickViews(ledger, { routes, limit: 12 }), dir);
   const fallback = process.argv.includes("--fallback");
+  if (fallback) {
+    // The fallback is judged once. When its update is set back too, the check
+    // already written stands, and the model is not asked again.
+    const [done] = await db.query(`select balanced, notes from compositions where sprint_number = $1 and attempt = $2`, [sprint, MAX_CHECKS + 1]);
+    if (done) {
+      setOutput("balanced", String(done.balanced));
+      setOutput("attempt", MAX_CHECKS + 1);
+      setOutput("notes", done.notes.notes);
+      const lines = [`Composition, check ${MAX_CHECKS + 1} (fallback): the update set back too; the sprint ships its record.`, done.notes.notes];
+      writeFileSync(join(dir, "composition.md"), `${lines.join("\n")}\n`);
+      summary(lines.join("\n"));
+      return;
+    }
+  }
   const [last] = await db.query(`select coalesce(max(attempt), 0)::int as n from compositions where sprint_number = $1`, [sprint]);
   const attempt = fallback ? MAX_CHECKS + 1 : last.n + 1;
   if (attempt > MAX_CHECKS + 1) throw new Error(`Sprint ${sprint} has had every check it gets.`);
@@ -257,7 +273,7 @@ const RECORD_PATHS = /^(public\/archive\/|ledger\/)/;
 // Sets the branch back to main's pages and tests, keeping the record, in one
 // commit; then lays each of the update ticket's commits back on top. If the
 // update can't be laid back cleanly, the sprint keeps only the record.
-async function fallback(db, sprint) {
+async function fallback(db, sprint, { strip = false } = {}) {
   const { tickets } = await loadTickets(db, sprint);
   const update = tickets.find((t) => t.kind === "update");
   const changed = git(["diff", "--name-status", "--no-renames", "origin/main...HEAD"])
@@ -271,6 +287,14 @@ async function fallback(db, sprint) {
   }
   const subjects = git(["log", "--reverse", "--format=%H %s", "origin/main..HEAD"]).split("\n").filter(Boolean);
   const built = ticketsInCommits(subjects.map((l) => l.slice(41)), sprint);
+  if (strip) {
+    // The features carried when the fallback first ran; only the update goes now.
+    git(["commit", "--allow-empty", "-m", stripSubject(sprint), "-m", "The sprint's checks did not pass with the update laid on main's pages. The update is set back too; the sprint ships its record."]);
+    setOutput("carried", "");
+    setOutput("kept", "");
+    console.log(`Sprint ${sprint} sets its update back too and ships its record.`);
+    return;
+  }
   git(["commit", "--allow-empty", "-m", `Sprint ${sprint}: set the pages back to main`, "-m", "The design director found the sprint out of balance after three checks. The update is kept; the features carry to the next sprint."]);
 
   const setBack = git(["rev-parse", "HEAD"]);
@@ -363,7 +387,7 @@ async function main() {
       writeFileSync(arg("out", "design.json"), JSON.stringify(out, null, 2));
     } else if (command === "era-file") await writeEraFile(db, sprint);
     else if (command === "compose") await compose(db, sprint, await model());
-    else if (command === "fallback") await fallback(db, sprint);
+    else if (command === "fallback") await fallback(db, sprint, { strip: process.argv.includes("--strip") });
     else if (command === "carry") await carry(db, sprint);
     else if (command === "repair") await repair(db, sprint);
     else throw new Error(`Unknown step ${command}.`);
