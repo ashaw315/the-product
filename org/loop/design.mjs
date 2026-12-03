@@ -22,6 +22,11 @@
 //       back too, so the sprint merges with only its record.
 //   node design.mjs carry <sprint> --tickets PM-5-2,PM-5-3
 //       Marks the features of those tickets carried: open again on the roadmap.
+//   node design.mjs repair <sprint> --problems <record-out>/<tag>/problems.json
+//       When the record finds a page that fails or a main action that won't
+//       press, writes a failed check that names them, so the next run sends
+//       the sprint back to its engineer, and after the last check to the
+//       fallback, instead of stopping.
 //
 // Needs DATABASE_URL, ANTHROPIC_API_KEY (unless --rehearsal) and, to fetch an
 // earlier sprint's views from its release, GITHUB_REPOSITORY.
@@ -316,6 +321,38 @@ async function fallback(db, sprint, { strip = false } = {}) {
   console.log(`Sprint ${sprint} falls back: ${kept ? `${update.id} kept` : "no update kept"}, ${fixes} rebalance fixes kept, ${carried.length} features carried.`);
 }
 
+// The record's problems, by route: "<route>: <what failed>" or "<path>: HTTP n".
+export function repairItems(problems) {
+  const byRoute = new Map();
+  for (const p of problems) {
+    const m = /^(\/[^\s:]*): (.+)$/.exec(p);
+    if (!m) continue;
+    byRoute.set(m[1], [...(byRoute.get(m[1]) ?? []), m[2]]);
+  }
+  return [...byRoute].map(([route, what]) => ({
+    route,
+    instruction: `Make this page and its main action work when the page first loads, as CLAUDE.md asks: the record found that ${what.map((w) => w.replace(/\.$/, "")).join("; ")}. Change nothing else.`,
+  }));
+}
+
+async function repair(db, sprint) {
+  const file = arg("problems", "");
+  const problems = file && existsSync(file) ? readJson(file) : [];
+  const items = repairItems(problems);
+  if (!items.length) throw new Error("The record stopped without naming a page to repair.");
+  const [last] = await db.query(`select coalesce(max(attempt), 0)::int as n from compositions where sprint_number = $1`, [sprint]);
+  const attempt = last.n + 1;
+  if (attempt > MAX_CHECKS) throw new Error(`Sprint ${sprint} has had every check it gets.`);
+  const notes = { notes: "The record pressed every feature on the built site, and these did not work.", rebalance: items, repair: true };
+  await db.query(
+    `insert into compositions (sprint_number, attempt, balanced, fallback, routes, notes) values ($1, $2, false, false, $3, $4)`,
+    [sprint, attempt, items.map((i) => i.route), JSON.stringify(notes)],
+  );
+  const lines = [`Check ${attempt}: the record found ${items.length === 1 ? "a page" : `${items.length} pages`} to repair.`, ...items.map((i) => `- ${i.route}: ${i.instruction}`)];
+  summary(lines.join("\n"));
+  console.log(lines.join("\n"));
+}
+
 // Lays the design director's rebalance fixes back on the pages that stay, in
 // the order they were made, so the fallback keeps the layout it was steered
 // toward and no page's debt grows from sprint to sprint. Each fix keeps only its
@@ -397,7 +434,7 @@ async function main() {
     const sprint = Number(target);
     // Sprint 0's composition can be checked (CI does), nothing else of it.
     const lowest = command === "compose" ? 0 : 1;
-    if (!Number.isInteger(sprint) || sprint < lowest) throw new Error("Usage: node design.mjs <plan|save|era-file|compose|fallback|carry> <sprint>");
+    if (!Number.isInteger(sprint) || sprint < lowest) throw new Error("Usage: node design.mjs <plan|save|era-file|compose|fallback|carry|repair> <sprint>");
     const model = () => (rehearsal ? rehearsalModel() : liveModel());
     if (command === "plan") {
       const out = await plan(db, sprint, await model());
@@ -406,6 +443,7 @@ async function main() {
     else if (command === "compose") await compose(db, sprint, await model());
     else if (command === "fallback") await fallback(db, sprint, { strip: process.argv.includes("--strip") });
     else if (command === "carry") await carry(db, sprint);
+    else if (command === "repair") await repair(db, sprint);
     else throw new Error(`Unknown step ${command}.`);
   } catch (error) {
     console.error(error.message);

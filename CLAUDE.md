@@ -67,7 +67,9 @@ Features work. A feature that needs shared data uses the feature store in
   and `read` from `lib/store-client.ts` add an entry and read the totals.
 - Values are structured only: never a visitor's words, names or contact details.
 - Mark each feature's main control `data-action="main"`. Before every release it
-  is pressed on the built site, and the release stops if pressing it fails.
+  is pressed on the built site, once, as the page first loads, and the sprint
+  goes back for repair if pressing it fails. So it is never disabled on load: a
+  choice starts with one option picked.
 - Test it with the store mocked, as `tests/store.test.ts` mocks the database.
 
 ## The metrics API (read-only)
