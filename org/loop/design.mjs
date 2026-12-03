@@ -16,7 +16,8 @@
 //       written to the database. Outputs balanced, attempt and notes.
 //   node design.mjs fallback <sprint> [--strip]
 //       After the last unbalanced check: sets the branch back to main's pages
-//       and keeps only the update, in new commits. Outputs the carried tickets.
+//       and keeps the update and the design director's rebalance fixes to the
+//       pages that stay, in new commits. Outputs the carried tickets.
 //       With --strip, after the fallback's own checks failed: sets the update
 //       back too, so the sprint merges with only its record.
 //   node design.mjs carry <sprint> --tickets PM-5-2,PM-5-3
@@ -295,7 +296,7 @@ async function fallback(db, sprint, { strip = false } = {}) {
     console.log(`Sprint ${sprint} sets its update back too and ships its record.`);
     return;
   }
-  git(["commit", "--allow-empty", "-m", `Sprint ${sprint}: set the pages back to main`, "-m", "The design director found the sprint out of balance after three checks. The update is kept; the features carry to the next sprint."]);
+  git(["commit", "--allow-empty", "-m", `Sprint ${sprint}: set the pages back to main`, "-m", "The design director found the sprint out of balance after three checks. The update and the rebalance fixes are kept; the features carry to the next sprint."]);
 
   const setBack = git(["rev-parse", "HEAD"]);
   let kept = false;
@@ -312,10 +313,12 @@ async function fallback(db, sprint, { strip = false } = {}) {
       console.log(`The update ${update.id} could not be laid back on main's pages; the sprint keeps only its record.`);
     }
   }
+  const fixes = keepFixes(subjects);
   const carried = built.filter((id) => tickets.find((t) => t.id === id)?.kind === "feature");
   setOutput("carried", carried.join(","));
   setOutput("kept", kept ? update.id : "");
-  console.log(`Sprint ${sprint} falls back: ${kept ? `${update.id} kept` : "no update kept"}, ${carried.length} features carried.`);
+  setOutput("fixes", fixes);
+  console.log(`Sprint ${sprint} falls back: ${kept ? `${update.id} kept` : "no update kept"}, ${fixes} rebalance fixes kept, ${carried.length} features carried.`);
 }
 
 // The record's problems, by route: "<route>: <what failed>" or "<path>: HTTP n".
@@ -349,6 +352,57 @@ async function repair(db, sprint) {
   summary(lines.join("\n"));
   console.log(lines.join("\n"));
 }
+
+// Lays the design director's rebalance fixes back on the pages that stay, in
+// the order they were made, so the fallback keeps the layout it was steered
+// toward and no page's debt grows from sprint to sprint. Each fix keeps only its
+// changes to files the branch still has; a fix that touches only pages set back,
+// or that won't lay back cleanly, is left out. Returns how many were kept.
+export function keepFixes(subjects) {
+  let kept = 0;
+  for (const line of subjects) {
+    const sha = line.slice(0, 40);
+    const subject = line.slice(41);
+    if (!/^Rebalance\b/.test(subject)) continue;
+    const before = git(["rev-parse", "HEAD"]);
+    try {
+      git(["cherry-pick", "--no-commit", "-X", "theirs", sha]);
+    } catch {}
+    const touched = git(["diff", "--cached", "--name-only", "--no-renames", before])
+      .split("\n")
+      .concat(git(["diff", "--name-only", "--diff-filter=U"]).split("\n"))
+      .filter(Boolean);
+    let clean = true;
+    for (const file of new Set(touched)) {
+      if (has(before, file)) continue;
+      git(["rm", "-q", "-f", "--ignore-unmatch", "--", file]);
+    }
+    if (git(["diff", "--name-only", "--diff-filter=U"])) clean = false;
+    const staged = clean && git(["diff", "--cached", "--name-only", before]);
+    if (!staged) {
+      try {
+        git(["cherry-pick", "--quit"]);
+      } catch {}
+      git(["reset", "-q", "--hard", before]);
+      continue;
+    }
+    try {
+      git(["cherry-pick", "--quit"]);
+    } catch {}
+    git(["commit", "-q", "-m", `Keep the fix: ${subject}`, "-m", `The design director's rebalance, laid back on the pages that stay (from ${sha.slice(0, 7)}).`]);
+    kept++;
+  }
+  return kept;
+}
+
+const has = (commit, file) => {
+  try {
+    execFileSync("git", ["cat-file", "-e", `${commit}:${file}`], { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 async function carry(db, sprint) {
   const ids = (arg("tickets", "") || "").split(",").filter(Boolean);

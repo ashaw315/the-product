@@ -1,11 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { rehearse } from "../lib/rehearsal.mjs";
 import { eraProblems, eraStarts, eraOfSprint } from "../lib/era-rules.mjs";
 import { ERA_SCHEMA, JUDGE_SCHEMA, MOVES_SCHEMA, judgeProblems, movesProblems, eraRequest, judgeRequest, DESIGN_DIRECTOR } from "../lib/design-agent.mjs";
-import { eraFile, pickViews, designEra, repairItems } from "../loop/design.mjs";
+import { eraFile, pickViews, designEra, repairItems, keepFixes } from "../loop/design.mjs";
+
 import { brief, rebalanceBrief } from "../loop/build-prompt.mjs";
 import { calendar, nextStep, MAX_CHECKS } from "../loop/calendar.mjs";
 import { withStatus } from "../lib/roadmap.mjs";
@@ -180,4 +184,47 @@ test("a feature the record couldn't press goes back to the engineer as a repair"
   assert.match(re, /### \/reach\/first\n/);
   assert.doesNotMatch(re, /Change only placement, scale and color/);
   assert.match(re, /starts with "Rebalance"/);
+});
+
+test("the fallback keeps the rebalance fixes to the pages that stay, and leaves out the rest", () => {
+  const dir = mkdtempSync(join(tmpdir(), "keep-fixes-"));
+  const home = process.cwd();
+  const sh = (...args) => execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
+  const put = (file, text) => {
+    mkdirSync(join(dir, file, ".."), { recursive: true });
+    writeFileSync(join(dir, file), text);
+  };
+  try {
+    sh("init", "-q", "-b", "main");
+    sh("config", "user.email", "t@example.com");
+    sh("config", "user.name", "t");
+    put("app/page.tsx", "card A tilt 6\ncard B wide\nfooter\n");
+    sh("add", "-A");
+    sh("commit", "-q", "-m", "main");
+    sh("switch", "-q", "-c", "sprint");
+    put("app/feature/page.tsx", "feature v1\n");
+    sh("add", "-A");
+    sh("commit", "-q", "-m", "PM-7-2: Add a feature");
+    put("app/page.tsx", "card A tilt 6\ncard B wide\ncard C update\nfooter\n");
+    sh("commit", "-qam", "PM-7-1: Place the update");
+    put("app/page.tsx", "card A tilt 2\ncard B wide\ncard C update\nfooter\n");
+    put("app/feature/page.tsx", "feature v2\n");
+    sh("commit", "-qam", "Rebalance /: Ease card A's tilt");
+    put("app/feature/page.tsx", "feature v3\n");
+    sh("commit", "-qam", "Rebalance /feature: Centre it");
+    const subjects = sh("log", "--reverse", "--format=%H %s", "main..HEAD").split("\n");
+    // The fallback's first steps: the pages go back to main's, the update is laid back.
+    sh("rm", "-q", "app/feature/page.tsx");
+    sh("checkout", "main", "--", "app/page.tsx");
+    sh("commit", "-q", "-m", "Sprint 7: set the pages back to main");
+    sh("cherry-pick", "-X", "theirs", subjects[1].slice(0, 40));
+    process.chdir(dir);
+    assert.equal(keepFixes(subjects), 1);
+    assert.equal(readFileSync(join(dir, "app/page.tsx"), "utf8"), "card A tilt 2\ncard B wide\ncard C update\nfooter\n");
+    assert.equal(sh("ls-files", "app/feature/page.tsx"), "");
+    assert.equal(sh("log", "-1", "--format=%s"), "Keep the fix: Rebalance /: Ease card A's tilt");
+    assert.equal(sh("status", "--porcelain"), "");
+  } finally {
+    process.chdir(home);
+  }
 });
