@@ -415,16 +415,14 @@ a {
 .deprecated {
   display: flex;
   align-items: center;
-  min-height: 3rem;
-  padding: 0 var(--gutter);
-  border-top: 1.5px solid;
-  border-bottom: 1.5px solid;
-  font-size: 0.75rem;
+  min-height: 2.5rem;
+  padding: 0 1.1rem;
+  border-top: 1px solid;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
 }
 .deprecated span {
-  background: var(--era-ground);
-  color: var(--era-ink);
-  padding: 0.25rem 0.6rem;
+  color: inherit;
 }
 
 .scaffold {

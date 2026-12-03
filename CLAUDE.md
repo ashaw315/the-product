@@ -23,6 +23,8 @@ and the faces, and the toolbox decides the motion.
 The design director sets each sprint's moves before you build. A ticket may carry
 a `Design:` line: follow it as part of the ticket. The update's `<Reversal>` sits
 square to the grid at the width of its column; never tilt, rotate or overlap a card.
+Every word on a page speaks to the customer about the product. Never write copy
+that describes the page itself: its slots, cards, grid, layout or design rules.
 
 ## What you may change
 - Build under `app/` — new pages, routes, and components.

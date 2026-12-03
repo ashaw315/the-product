@@ -5,9 +5,11 @@ import { ERAS, FAMILY_VAR, LINE_BREAK, lineage, markColor, previousEra, type Era
 
 /**
  * The line, as one composed knot: a copy for every era so far, each in its
- * era's cut of the house faces, on a fixed orbit around the first. The current
- * era's copy sits on top in its ink. Era 13 sets the last copy in Foundation's
- * cut. Place it; never restyle it, recolor it, or set its text.
+ * era's cut of the house faces, on a tight fixed orbit around the first. The
+ * current era's copy sits on top in its ink; earlier eras sit beneath it as a
+ * quiet tint of the ground, a depth you notice second. Era 13 sets the last
+ * copy in Foundation's cut. Place it; never restyle it, recolor it, or set its
+ * text.
  */
 export function Line({ era, className }: { era: Era; className?: string }) {
   const ground = era.palette.ground;
@@ -29,8 +31,8 @@ export function Line({ era, className }: { era: Era; className?: string }) {
           fontWeight: k.weight,
           letterSpacing: k.tracking,
           fontSize: `calc(${(k.size * 0.95) / 660} * 100cqi)`,
-          color: current ? era.palette.ink : markColor(k, ground),
-          transform: `translate(calc(${(Math.cos(a) * 2.4).toFixed(2)} * 1cqi), calc(${(Math.sin(a) * 1.8).toFixed(2)} * 1cqi))`,
+          color: current ? era.palette.ink : `color-mix(in srgb, ${markColor(k, ground)} 14%, ${ground})`,
+          transform: `translate(calc(${(Math.cos(a) * 0.9).toFixed(2)} * 1cqi), calc(${(Math.sin(a) * 0.7).toFixed(2)} * 1cqi))`,
           zIndex: current ? 2 : 1,
         };
         return (
@@ -71,16 +73,19 @@ export function Reversal({
   );
 }
 
-/** A formal deprecation band, hatched in the previous era's colors. */
+/**
+ * A formal deprecation notice over a superseded surface: a hairline rule and a
+ * quiet tint of the previous era's ground, with the sprint that replaced it.
+ */
 export function Deprecated({ era, sprint }: { era: Era; sprint: number }) {
   const prev = previousEra(era) ?? era;
   return (
     <div
       className="deprecated mono"
       style={{
-        background: `repeating-linear-gradient(-45deg, ${prev.palette.ground} 0 10px, ${prev.palette.second} 10px 20px)`,
+        background: `color-mix(in srgb, ${prev.palette.second} 10%, ${era.palette.ground})`,
         color: prev.palette.ink,
-        borderColor: prev.palette.ink,
+        borderColor: `color-mix(in srgb, ${prev.palette.ink} 30%, ${era.palette.ground})`,
       }}
     >
       <span>Deprecated in Sprint {sprint}</span>
