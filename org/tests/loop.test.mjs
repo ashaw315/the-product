@@ -13,35 +13,35 @@ const cal = calendar({});
 const at = (iso) => new Date(iso);
 const state = (planned, built, shipped, pr = null) => ({ planned, built, shipped, pr });
 
-test("Sprint 1 starts on Monday 21 December 2026, and each sprint lasts a week", () => {
-  assert.equal(sprintStart(1, cal).toISOString(), "2026-12-21T09:00:00.000Z");
-  assert.equal(sprintStart(2, cal).toISOString(), "2026-12-28T09:00:00.000Z");
-  assert.equal(dueSprint(at("2026-12-21T08:59:00Z"), cal), 0);
-  assert.equal(dueSprint(at("2026-12-21T09:00:00Z"), cal), 1);
-  assert.equal(dueSprint(at("2026-12-27T23:00:00Z"), cal), 1);
+test("Sprint 1 starts on Monday 7 December 2026, and each sprint lasts a week", () => {
+  assert.equal(sprintStart(1, cal).toISOString(), "2026-12-07T09:00:00.000Z");
+  assert.equal(sprintStart(2, cal).toISOString(), "2026-12-14T09:00:00.000Z");
+  assert.equal(dueSprint(at("2026-12-07T08:59:00Z"), cal), 0);
+  assert.equal(dueSprint(at("2026-12-07T09:00:00Z"), cal), 1);
+  assert.equal(dueSprint(at("2026-12-13T23:00:00Z"), cal), 1);
   assert.equal(dueSprint(at("2028-06-01T00:00:00Z"), cal), LAST_SPRINT);
 });
 
 test("the run ends in the same late-December week a year on", () => {
-  assert.equal(sprintStart(52, cal).toISOString(), "2027-12-13T09:00:00.000Z");
-  assert.equal(sprintStart(LAST_SPRINT, cal).toISOString(), "2027-12-20T09:00:00.000Z");
+  assert.equal(sprintStart(52, cal).toISOString(), "2027-11-29T09:00:00.000Z");
+  assert.equal(sprintStart(LAST_SPRINT, cal).toISOString(), "2027-12-06T09:00:00.000Z");
 });
 
 test("the calendar can be moved for a rehearsal", () => {
-  const fast = calendar({ LOOP_EPOCH: "2026-12-21T00:00:00Z", LOOP_PERIOD_HOURS: "2" });
-  assert.equal(dueSprint(at("2026-12-21T05:00:00Z"), fast), 3);
+  const fast = calendar({ LOOP_EPOCH: "2026-12-07T00:00:00Z", LOOP_PERIOD_HOURS: "2" });
+  assert.equal(dueSprint(at("2026-12-07T05:00:00Z"), fast), 3);
   assert.throws(() => calendar({ LOOP_EPOCH: "soon" }));
   assert.throws(() => calendar({ LOOP_PERIOD_HOURS: "0" }));
 });
 
 test("before Sprint 1 is due, the loop does nothing", () => {
-  const step = nextStep(at("2026-12-16T09:00:00Z"), state(0, 0, 0), cal);
+  const step = nextStep(at("2026-12-02T09:00:00Z"), state(0, 0, 0), cal);
   assert.equal(step.action, "idle");
   assert.deepEqual(step.missing, []);
 });
 
 test("a due sprint is planned, then built, then waits, then ships", () => {
-  const monday = at("2026-12-21T09:17:00Z");
+  const monday = at("2026-12-07T09:17:00Z");
   assert.deepEqual(nextStep(monday, state(0, 0, 0), cal).action, "plan");
   assert.deepEqual(nextStep(monday, state(1, 0, 0), cal).action, "build");
   assert.deepEqual(nextStep(monday, state(1, 1, 0), cal).action, "build");
@@ -52,7 +52,7 @@ test("a due sprint is planned, then built, then waits, then ships", () => {
 });
 
 test("a pull request whose checks fail never waits: fallback, then strip, then blocked", () => {
-  const monday = at("2026-12-21T09:17:00Z");
+  const monday = at("2026-12-07T09:17:00Z");
   const open = (pr, check) => ({ ...state(1, 1, 0, { number: 9, state: "OPEN", ...pr }), check });
   const balanced = { attempt: 1, balanced: true, fallback: false };
   const fell = { attempt: 4, balanced: false, fallback: true };
@@ -67,15 +67,15 @@ test("a pull request whose checks fail never waits: fallback, then strip, then b
 });
 
 test("a sprint still unshipped a day after it started is late", () => {
-  const tuesday = at("2026-12-22T09:17:00Z");
+  const tuesday = at("2026-12-08T09:17:00Z");
   assert.deepEqual(nextStep(tuesday, state(1, 1, 0, { number: 9, state: "OPEN" }), cal).missing, [1]);
-  assert.deepEqual(nextStep(at("2026-12-21T20:00:00Z"), state(1, 1, 0), cal).missing, []);
-  assert.deepEqual(nextStep(at("2026-12-29T08:00:00Z"), state(0, 0, 0), cal).missing, [1]);
-  assert.deepEqual(nextStep(at("2026-12-29T10:00:00Z"), state(0, 0, 0), cal).missing, [1, 2]);
+  assert.deepEqual(nextStep(at("2026-12-07T20:00:00Z"), state(1, 1, 0), cal).missing, []);
+  assert.deepEqual(nextStep(at("2026-12-15T08:00:00Z"), state(0, 0, 0), cal).missing, [1]);
+  assert.deepEqual(nextStep(at("2026-12-15T10:00:00Z"), state(0, 0, 0), cal).missing, [1, 2]);
 });
 
 test("a late sprint is still the next one built: sprints are never skipped", () => {
-  const step = nextStep(at("2027-01-06T09:17:00Z"), state(0, 0, 0), cal);
+  const step = nextStep(at("2026-12-23T09:17:00Z"), state(0, 0, 0), cal);
   assert.equal(step.action, "plan");
   assert.equal(step.sprint, 1);
   assert.deepEqual(step.missing, [1, 2, 3]);
@@ -143,8 +143,8 @@ test("built tickets are read from the commit subjects, in order, once each", () 
 });
 
 test("the status line is one line, and a failure or a late sprint raises an alert", () => {
-  const s = { date: "2026-12-21", sprint: 1, action: "build", outcome: "success", note: "4 commits", missing: [] };
-  assert.equal(statusLine(s), "2026-12-21 · Sprint 1 · build: success · 4 commits");
+  const s = { date: "2026-12-07", sprint: 1, action: "build", outcome: "success", note: "4 commits", missing: [] };
+  assert.equal(statusLine(s), "2026-12-07 · Sprint 1 · build: success · 4 commits");
   assert.equal(needsAlert(s), false);
   assert.equal(needsAlert({ ...s, outcome: "failure" }), true);
   assert.equal(needsAlert({ ...s, action: "blocked" }), true);

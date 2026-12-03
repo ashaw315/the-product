@@ -101,7 +101,7 @@ test("Sprint 1 opens with Brand's release, dated the day the sprint starts", asy
   const a = plan.announcement;
   assert.equal(a.sprint_number, 1);
   assert.equal(a.department, "Brand");
-  assert.equal(a.published_on, "2026-12-21");
+  assert.equal(a.published_on, "2026-12-07");
   assert.equal(a.quote_name, plan.lead.name);
   assert.equal(a.quote_title, plan.lead.title);
   assert.deepEqual(checkAnnouncement(a), []);
