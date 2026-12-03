@@ -348,6 +348,9 @@ const t = ledger.totals;
 console.log(
   `Recorded Sprint ${sprint}: ${t.routes} pages (${t.changed} changed), site map ${t.depth} deep, ${t.elements} elements, ${t.features} features, ink ${t.ink}.`,
 );
+// The loop reads these to send a sprint with a broken feature back to its
+// engineer (design.mjs repair).
+writeFileSync(join(OUT, "problems.json"), `${JSON.stringify(problems, null, 2)}\n`);
 if (problems.length) {
   console.error("Problems:");
   for (const p of problems) console.error(`  ${p}`);

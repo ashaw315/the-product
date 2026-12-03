@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { rehearse } from "../lib/rehearsal.mjs";
 import { eraProblems, eraStarts, eraOfSprint } from "../lib/era-rules.mjs";
 import { ERA_SCHEMA, JUDGE_SCHEMA, MOVES_SCHEMA, judgeProblems, movesProblems, eraRequest, judgeRequest, DESIGN_DIRECTOR } from "../lib/design-agent.mjs";
-import { eraFile, pickViews, designEra } from "../loop/design.mjs";
+import { eraFile, pickViews, designEra, repairItems } from "../loop/design.mjs";
 import { brief, rebalanceBrief } from "../loop/build-prompt.mjs";
 import { calendar, nextStep, MAX_CHECKS } from "../loop/calendar.mjs";
 import { withStatus } from "../lib/roadmap.mjs";
@@ -162,4 +162,22 @@ test("a feature taken back by the fallback is open on the roadmap again", () => 
   assert.deepEqual(withStatus(items, events).map((i) => i.built), [true, false, true]);
   const rebuilt = withStatus(items, [...events, { item_id: 2, event: "built" }]);
   assert.equal(rebuilt[1].built, true);
+});
+
+test("a feature the record couldn't press goes back to the engineer as a repair", () => {
+  const items = repairItems([
+    "/reach/choose: its main action failed: locator.click: Timeout 10000ms exceeded.",
+    "/reach/choose: HTTP 500",
+    "/reach/first: its main action failed: locator.click: Timeout 10000ms exceeded.",
+    "not a route",
+  ]);
+  assert.deepEqual(items.map((i) => i.route), ["/reach/choose", "/reach/first"]);
+  assert.match(items[0].instruction, /its main action failed: locator\.click: Timeout 10000ms exceeded\.; HTTP 500/);
+  assert.match(items[0].instruction, /when the page first loads/);
+
+  const re = rebalanceBrief(5, { attempt: 1, routes: ["/reach/choose"], notes: { notes: "The record pressed every feature on the built site, and these did not work.", rebalance: items, repair: true } });
+  assert.match(re, /You are repairing Sprint 5/);
+  assert.match(re, /### \/reach\/first\n/);
+  assert.doesNotMatch(re, /Change only placement, scale and color/);
+  assert.match(re, /starts with "Rebalance"/);
 });

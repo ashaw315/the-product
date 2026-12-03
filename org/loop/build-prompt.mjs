@@ -75,14 +75,24 @@ export function brief(n, tickets, requirements, design = {}) {
 // The brief for a rebalance: the design director's notes on the pages that
 // lost their balance. The work stays; only placement, scale and color change.
 export function rebalanceBrief(n, check) {
-  const lines = [
-    `You are rebalancing Sprint ${n} of the product before it merges. Follow every rule in CLAUDE.md at the repository root, and DESIGN.md for every surface.`,
-    "",
-    `The design director checked the sprint's render (check ${check.attempt}) and found it out of balance.${check.notes?.notes ? ` ${check.notes.notes}` : ""}`,
-    "",
-    "Change only placement, scale and color, on the pages named below. Every element stays, in its order, and every feature keeps working; nothing is removed.",
-    "",
-  ];
+  const repair = check.notes?.repair === true;
+  const lines = repair
+    ? [
+        `You are repairing Sprint ${n} of the product before it merges. Follow every rule in CLAUDE.md at the repository root, and DESIGN.md for every surface.`,
+        "",
+        `The record pressed every feature on the built site (check ${check.attempt}). ${check.notes?.notes ?? ""}`,
+        "",
+        "Fix only what is named below, on the pages named. Every element stays, in its order and place; nothing is removed.",
+        "",
+      ]
+    : [
+        `You are rebalancing Sprint ${n} of the product before it merges. Follow every rule in CLAUDE.md at the repository root, and DESIGN.md for every surface.`,
+        "",
+        `The design director checked the sprint's render (check ${check.attempt}) and found it out of balance.${check.notes?.notes ? ` ${check.notes.notes}` : ""}`,
+        "",
+        "Change only placement, scale and color, on the pages named below. Every element stays, in its order, and every feature keeps working; nothing is removed.",
+        "",
+      ];
   const items = check.notes?.rebalance ?? [];
   if (items.length) for (const r of items) lines.push(`### ${r.route}`, r.instruction, "");
   else

@@ -519,6 +519,7 @@ jobs:
       # A sprint recorded again (after a rebalance or the fallback) starts its
       # own record afresh; earlier sprints' records are never touched.
       - name: Record every page
+        id: record
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
@@ -528,6 +529,17 @@ jobs:
           for i in $(seq 1 60); do curl -fs -o /dev/null http://127.0.0.1:3000/ && break; sleep 1; done
           node "$RUNNER_TEMP/main/org/record.mjs" --sprint "$SPRINT" --root "$GITHUB_WORKSPACE" --out "$RUNNER_TEMP/record"
           node "$RUNNER_TEMP/main/org/record-check.mjs" "$SPRINT" --root "$GITHUB_WORKSPACE" --out "$RUNNER_TEMP/record"
+
+      # A page that fails or a main action that won't press sends the sprint
+      # back to its engineer as a failed check (the fallback after the last),
+      # so the loop goes on by itself. The fallback's own record has no check
+      # left, so it stops here and the status line reports it.
+      - name: Send the sprint back for repair
+        if: failure() && steps.record.outcome == 'failure' && needs.gate.outputs.action != 'fallback'
+        working-directory: ${{ runner.temp }}/main/org
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: node loop/design.mjs repair "$SPRINT" --problems "$RUNNER_TEMP/record/sprint-$(printf %04d "$SPRINT")/problems.json"
 
       - name: Commit the record
         run: |
