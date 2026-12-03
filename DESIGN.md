@@ -42,7 +42,7 @@ the page itself: not its slots, cards, grid, layout or the rules it follows.
 |---|---|---|
 | House sans | Archivo, variable | Width 62 to 125, weight 100 to 900. Every era's display cut. |
 | Serif companion | Newsreader, variable | Introduced in era 7, the first rebrand. |
-| Labels and figures | Spline Sans Mono | 400 and 500. Sprint numbers, stamps, metadata. |
+| Figures | Spline Sans Mono | 400 and 500. Figures, sprint numbers and stamps only. Never for labels. |
 
 All three are open-license and load through `next/font` in `app/layout.tsx`.
 Use the classes `.face`, `.declarative`, `.heading`, `.label` and `.mono`, or the
@@ -149,7 +149,7 @@ Import from `@/design`.
 |---|---|
 | `<Reversal sprint department>` | A change that supersedes earlier work. A solid, opaque patch set over what it changes, square to the grid at the width of its column, labelled "Update · Sprint N · Department". Never tilted, never transparent. |
 | `<Deprecated era sprint />` | A formal notice over a superseded surface: a hairline rule on a quiet tint of the previous era's ground. |
-| `<Scaffold />` | "In development": a surface that is still being built. |
+| `<Scaffold />` | "In development": a quiet solid pill on a surface that is still being built. |
 | `<Lineage era />` | The lineage stamp, e1 › e2 › … |
 | `<EraLabel era />` | The era as a release: "Version 3 · Scale". |
 
@@ -211,6 +211,24 @@ dense page balanced:
 6. **Space follows the era.** Use `--space`, which scales with the era's density.
 7. **Depth is for hierarchy.** Nearer layers are more important. Keep at most
    three depths in a scene.
+
+### The launch-page finish
+
+Every page reads like a launch page for a flagship product. These rules hold at
+any density:
+
+1. **One idea per screen.** Each scene opens with one large headline and gives
+   it room; the hero holds the line alone on the first screen. A scene that
+   tries to say two things becomes two scenes.
+2. **Tiles, never boxes.** Planes, panels, metrics and updates are solid fills
+   with soft corners (`.plane`, `.panel`, `.metric`, `<Reversal>`). Nothing is
+   outlined in ink; hairlines are `--ink-12` and only separate rows.
+3. **Quiet labels.** Labels are short, in sentence case, in the house sans at
+   the `.label` size. Capitals and the mono face are for figures and stamps.
+4. **Space before elements.** When a page feels busy, add space or open a new
+   scene; never shrink type or squeeze columns to fit more in.
+5. **Few, large, exact.** Fewer elements, set larger, aligned to the grid. One
+   figure set big says more than six set small.
 
 ### The composition check
 
