@@ -166,17 +166,14 @@ function announce(ctx) {
   };
 }
 
-// The design director's moves: one per ticket, and a patch turned a little
-// further each sprint, alternating sides.
+// The design director's moves: one per ticket.
 function moves(ctx) {
-  const turn = 0.5 + ((ctx.sprint * 0.7) % 2);
   return {
-    patch: { rotate: Math.round((ctx.sprint % 2 ? -turn : turn) * 10) / 10, anchor: ["start", "center", "end"][ctx.sprint % 3], scale: 1 },
     moves: ctx.tickets.map((t) => ({
       ticket_id: t.id,
       move:
         t.kind === "update"
-          ? `Lay the patch over ${t.element_id} at its own width, in the era's accent, so the original's top edge still shows.`
+          ? `Set the patch over ${t.element_id} square to the grid at the width of its column, in the era's accent.`
           : `Set ${t.route ?? "the new page"} on the era's grid with one large figure in ink and the rest at body size, leaving the right third open.`,
     })),
   };

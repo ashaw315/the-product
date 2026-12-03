@@ -28,10 +28,9 @@ export const REBALANCE_BUDGET = 0.4;
 
 const parse = (v) => (Array.isArray(v) ? v : typeof v === "string" ? JSON.parse(v || "[]") : []);
 
-// design: { moves: { patch, moves: [{ ticket_id, move }] } } from the design
+// design: { moves: { moves: [{ ticket_id, move }] } } from the design
 // director, when it has chosen them for this sprint.
 export function brief(n, tickets, requirements, design = {}) {
-  const patch = design.moves?.patch;
   const moveFor = (id) => design.moves?.moves?.find((m) => m.ticket_id === id)?.move;
   const lines = [
     `You are implementing Sprint ${n} of the product. Follow every rule in CLAUDE.md at the repository root, and DESIGN.md for every surface.`,
@@ -46,9 +45,7 @@ export function brief(n, tickets, requirements, design = {}) {
       const where = `${t.element_id}${t.route ? ` on ${t.route}` : ""}`;
       lines.push(
         t.kind === "update"
-          ? `Update to ${where}: place the change over it with <Reversal sprint={${n}} department="${t.department}"${
-              patch ? ` rotate={${patch.rotate}} anchor="${patch.anchor}" scale={${patch.scale}}` : ""
-            }>, and mark the original beneath it with <Deprecated>. Nothing is removed.`
+          ? `Update to ${where}: place the change over it with <Reversal sprint={${n}} department="${t.department}">, square to the grid at the width of its column, and mark the original beneath it with <Deprecated>. Nothing is removed.`
           : `Element: ${where}.`,
       );
     }

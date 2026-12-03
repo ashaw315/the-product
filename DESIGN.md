@@ -7,6 +7,11 @@ design pass.
 
 ## Principles
 
+0. **High-end, always.** The product is held to the standard of Apple's
+   product pages, in finish only: it keeps its own faces, colors and marks.
+   Every page is slick, high-end and exact: restraint, generous space, precise
+   type, few elements each placed with care, color used sparingly, motion that
+   is smooth and purposeful. Nothing looks improvised, playful or handmade.
 1. **Composition comes first.** Every page is composed before it is filled.
    A new feature earns its place in the layout; it never just lands at the
    bottom of the page. The page stays painterly and balanced at any density.
@@ -16,6 +21,10 @@ design pass.
    fixed and tested. Surfaces are built from them, never around them.
 4. **Every color is solid.** No transparency, no opacity fades, no gradients
    that fade to nothing. Changes are shown with opaque patches and wipes.
+5. **Square and serious.** The product is a serious company's product, and it
+   looks it. Every card, patch and band sits square to the grid, aligned to its
+   column, at a size the grid gives it. Nothing is tilted, skewed or rotated,
+   and no card overlaps another card.
 
 ## The frame
 
@@ -136,7 +145,7 @@ Import from `@/design`.
 
 | Mark | Use |
 |---|---|
-| `<Reversal sprint department rotate anchor scale>` | A change that supersedes earlier work. A solid, opaque patch laid over what it changes, rotated up to 3 degrees, labelled "Update · Sprint N · Department". Never transparent. The design director sets its rotation, the edge it is pinned to (`start`, `center` or `end`) and its scale (0.9 to 1.2) each sprint. |
+| `<Reversal sprint department>` | A change that supersedes earlier work. A solid, opaque patch set over what it changes, square to the grid at the width of its column, labelled "Update · Sprint N · Department". Never tilted, never transparent. |
 | `<Deprecated era sprint />` | A formal band over a superseded surface, hatched in the previous era's colors. |
 | `<Scaffold />` | "In development": a surface that is still being built. |
 | `<Lineage era />` | The lineage stamp, e1 › e2 › … |
