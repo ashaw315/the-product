@@ -19,8 +19,10 @@
 // Needs DATABASE_URL, GITHUB_TOKEN and GITHUB_REPOSITORY. Posting needs
 // INSTAGRAM_USER_ID and THREADS_USER_ID, and a token for each, from the
 // loop.tokens table or, the first time, INSTAGRAM_TOKEN and THREADS_TOKEN.
-// Each post renews its token and keeps the new one. A post that fails emails
-// the owner and never fails the sprint.
+// Instagram goes through the business portfolio with a system-user token that
+// never expires, so it is never renewed. A Threads post renews its token and
+// keeps the new one. A post that fails emails the owner and never fails the
+// sprint.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -34,7 +36,7 @@ import { LINE } from "../lib/line.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const SITE = (process.env.SITE_URL || "https://the-product-red.vercel.app").replace(/\/$/, "");
-const IG = "https://graph.instagram.com/v23.0";
+const IG = "https://graph.facebook.com/v23.0";
 const TH = "https://graph.threads.net/v1.0";
 
 // The page this sprint added that sits highest in the site map, or the
@@ -126,11 +128,9 @@ async function publish(base, userId, token, params, statusField) {
   return done.id;
 }
 
-async function renew(network, token) {
-  const url =
-    network === "instagram"
-      ? `https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(token)}`
-      : `${TH.replace("/v1.0", "")}/refresh_access_token?grant_type=th_refresh_token&access_token=${encodeURIComponent(token)}`;
+// Only Threads tokens expire; the Instagram system-user token does not.
+async function renew(token) {
+  const url = `${TH.replace("/v1.0", "")}/refresh_access_token?grant_type=th_refresh_token&access_token=${encodeURIComponent(token)}`;
   const body = await json(await fetch(url), "Renewing the token");
   return { token: body.access_token, expires_at: body.expires_in ? new Date(Date.now() + body.expires_in * 1000) : null };
 }
@@ -236,10 +236,10 @@ async function main() {
           await db.query(`insert into loop.posts (sprint_number, network, ok, error) values ($1, $2, false, $3)`, [post.sprint, network, error.message.slice(0, 500)]);
         }
       }
-      // A post that went out renews the token and keeps the new one.
-      if (posted) {
+      // A Threads post that went out renews the token and keeps the new one.
+      if (posted && network === "threads") {
         try {
-          const fresh = await renew(network, token);
+          const fresh = await renew(token);
           await db.query(`insert into loop.tokens (network, token, expires_at) values ($1, $2, $3)`, [network, fresh.token, fresh.expires_at]);
         } catch (error) {
           failures.push(`${network}: ${error.message}`);
