@@ -14,9 +14,9 @@ async function pressTotal(): Promise<number> {
   }
 }
 
-// The guide to the press: three sentences and a way back. It is reached only
-// from the press section on the homepage. All of its type is one size, the body
-// size of this page, with no bold weight and no accent color.
+// The guide to the press: a headline at the page's large scale, three body
+// sentences and a way back. It is reached only from the press section on the
+// homepage. The body text is one size, with no bold weight and no accent color.
 const TEXT = {
   margin: 0,
   fontSize: "1.125rem",
@@ -37,9 +37,9 @@ export default async function Guide() {
         <Reveal>
           <article
             data-element="guide.body"
-            style={{ display: "flex", flexDirection: "column", gap: "calc(var(--space) * 1)" }}
+            style={{ display: "flex", flexDirection: "column", gap: "calc(var(--space) * 2)" }}
           >
-            <h1 data-element="guide.headline" style={TEXT}>
+            <h1 data-element="guide.headline" className="declarative" style={{ margin: 0, color: "var(--era-ink)" }}>
               About the press
             </h1>
             <p data-element="guide.what" style={TEXT}>
