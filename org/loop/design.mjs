@@ -32,7 +32,7 @@
 // earlier sprint's views from its release, GITHUB_REPOSITORY.
 
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { connect } from "../lib/db.mjs";
@@ -286,7 +286,7 @@ async function fallback(db, sprint, { strip = false } = {}) {
     if (status.startsWith("A")) git(["rm", "-q", "--", file]);
     else git(["checkout", "origin/main", "--", file]);
   }
-  const subjects = git(["log", "--reverse", "--format=%H %s", "origin/main..HEAD"]).split("\n").filter(Boolean);
+  const subjects = sprintWork(git(["log", "--reverse", "--format=%H %s", "origin/main..HEAD"]).split("\n").filter(Boolean), sprint);
   const built = ticketsInCommits(subjects.map((l) => l.slice(41)), sprint);
   if (strip) {
     // The features carried when the fallback first ran; only the update goes now.
@@ -304,6 +304,8 @@ async function fallback(db, sprint, { strip = false } = {}) {
     const mine = subjects.filter((l) => l.slice(41).startsWith(`${update.id}`)).map((l) => l.slice(0, 40));
     try {
       for (const sha of mine) git(["cherry-pick", "-x", "-X", "theirs", "--allow-empty", sha]);
+      const missing = missingImports(git(["diff", "--name-only", "--no-renames", setBack]).split("\n").filter(Boolean));
+      if (missing.length) throw new Error(`The update imports what the pages no longer have: ${missing.join(", ")}`);
       kept = mine.length > 0;
     } catch {
       try {
@@ -357,7 +359,8 @@ async function repair(db, sprint) {
 // the order they were made, so the fallback keeps the layout it was steered
 // toward and no page's debt grows from sprint to sprint. Each fix keeps only its
 // changes to files the branch still has; a fix that touches only pages set back,
-// or that won't lay back cleanly, is left out. Returns how many were kept.
+// that won't lay back cleanly, or that imports a file the branch no longer has,
+// is left out. Returns how many were kept.
 export function keepFixes(subjects) {
   let kept = 0;
   for (const line of subjects) {
@@ -365,8 +368,10 @@ export function keepFixes(subjects) {
     const subject = line.slice(41);
     if (!/^Rebalance\b/.test(subject)) continue;
     const before = git(["rev-parse", "HEAD"]);
+    // No "-X theirs" here: a fix that conflicts with the pages that stay would
+    // bring back the sprint's own lines around it, features included.
     try {
-      git(["cherry-pick", "--no-commit", "-X", "theirs", sha]);
+      git(["cherry-pick", "--no-commit", sha]);
     } catch {}
     const touched = git(["diff", "--cached", "--name-only", "--no-renames", before])
       .split("\n")
@@ -378,6 +383,7 @@ export function keepFixes(subjects) {
       git(["rm", "-q", "-f", "--ignore-unmatch", "--", file]);
     }
     if (git(["diff", "--name-only", "--diff-filter=U"])) clean = false;
+    if (clean && missingImports(git(["diff", "--cached", "--name-only", "--no-renames", before]).split("\n").filter(Boolean)).length) clean = false;
     const staged = clean && git(["diff", "--cached", "--name-only", before]);
     if (!staged) {
       try {
@@ -393,6 +399,39 @@ export function keepFixes(subjects) {
     kept++;
   }
   return kept;
+}
+
+// The sprint's own commits, oldest first: everything before an earlier
+// fallback's set-back, so a second fallback starts from the same work as the
+// first and never lays back what the first one laid back.
+export function sprintWork(subjects, sprint) {
+  const i = subjects.findIndex((l) => l.slice(41) === `Sprint ${sprint}: set the pages back to main`);
+  return i === -1 ? subjects : subjects.slice(0, i);
+}
+
+const isFile = (p) => existsSync(p) && statSync(p).isFile();
+const CODE = /\.(m?[jt]sx?)$/;
+const RESOLVE = ["", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".json", ".css", "/index.ts", "/index.tsx", "/index.js", "/index.jsx"];
+
+// The site's own imports, in these files as they stand in the working tree,
+// that point at nothing: "@/..." from the repository root, "./..." and
+// "../..." from the file. Read as text; nothing is run.
+export function missingImports(files, root = process.cwd()) {
+  const missing = [];
+  for (const file of files) {
+    if (!CODE.test(file)) continue;
+    const path = join(root, file);
+    if (!existsSync(path)) continue;
+    const text = readFileSync(path, "utf8");
+    for (const [, spec] of text.matchAll(/(?:from\s+|import\s*\(\s*|import\s+)["']([^"']+)["']/g)) {
+      let base;
+      if (spec.startsWith("@/")) base = join(root, spec.slice(2));
+      else if (spec.startsWith(".")) base = join(path, "..", spec);
+      else continue;
+      if (!RESOLVE.some((ext) => isFile(base + ext))) missing.push(`${file}: ${spec}`);
+    }
+  }
+  return missing;
 }
 
 const has = (commit, file) => {

@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { rehearse } from "../lib/rehearsal.mjs";
 import { eraProblems, eraStarts, eraOfSprint } from "../lib/era-rules.mjs";
 import { ERA_SCHEMA, JUDGE_SCHEMA, MOVES_SCHEMA, judgeProblems, movesProblems, eraRequest, judgeRequest, movesRequest, DESIGN_DIRECTOR } from "../lib/design-agent.mjs";
-import { eraFile, pickViews, designEra, repairItems, keepFixes } from "../loop/design.mjs";
+import { eraFile, pickViews, designEra, repairItems, keepFixes, missingImports, sprintWork } from "../loop/design.mjs";
 
 import { brief, rebalanceBrief } from "../loop/build-prompt.mjs";
 import { calendar, nextStep, MAX_CHECKS } from "../loop/calendar.mjs";
@@ -238,4 +238,65 @@ test("the fallback keeps the rebalance fixes to the pages that stay, and leaves 
   } finally {
     process.chdir(home);
   }
+});
+
+test("the fallback leaves out a fix that would bring back a feature it set back", () => {
+  const dir = mkdtempSync(join(tmpdir(), "keep-fixes-"));
+  const home = process.cwd();
+  const sh = (...args) => execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
+  const put = (file, text) => {
+    mkdirSync(join(dir, file, ".."), { recursive: true });
+    writeFileSync(join(dir, file), text);
+  };
+  try {
+    sh("init", "-q", "-b", "main");
+    sh("config", "user.email", "t@example.com");
+    sh("config", "user.name", "t");
+    put("app/page.tsx", 'import { Band } from "@/app/band";\n<Band />\n<Pill gap="24" />\nfooter\n');
+    put("app/band.tsx", "export const Band = () => null;\n");
+    sh("add", "-A");
+    sh("commit", "-q", "-m", "main");
+    sh("switch", "-q", "-c", "sprint");
+    put("app/press.tsx", "export const Press = () => null;\n");
+    put("app/page.tsx", 'import { Band } from "@/app/band";\nimport { Press } from "@/app/press";\n<Band />\n<Press />\n<Pill gap="24" />\nfooter\n');
+    sh("add", "-A");
+    sh("commit", "-q", "-m", "PM-8-2: Add the press");
+    // A fix written over the press: the band and the pill around it change.
+    put("app/page.tsx", 'import { Press } from "@/app/press";\n<div className="band" />\n<Press />\n<Pill gap="8" />\nfooter\n');
+    sh("commit", "-qam", "Rebalance /: Solid band, pill one unit below");
+    const subjects = sh("log", "--reverse", "--format=%H %s", "main..HEAD").split("\n");
+    sh("rm", "-q", "app/press.tsx");
+    sh("checkout", "main", "--", "app/page.tsx");
+    sh("commit", "-q", "-m", "Sprint 8: set the pages back to main");
+    process.chdir(dir);
+    assert.equal(keepFixes(subjects), 0);
+    assert.deepEqual(missingImports(["app/page.tsx"]), []);
+    assert.equal(sh("log", "-1", "--format=%s"), "Sprint 8: set the pages back to main");
+    assert.equal(sh("status", "--porcelain"), "");
+  } finally {
+    process.chdir(home);
+  }
+});
+
+test("missing imports are the site's own, resolved from the root or the file", () => {
+  const dir = mkdtempSync(join(tmpdir(), "imports-"));
+  mkdirSync(join(dir, "app/components"), { recursive: true });
+  mkdirSync(join(dir, "design"), { recursive: true });
+  writeFileSync(join(dir, "design/index.ts"), "");
+  writeFileSync(join(dir, "app/components/pill.tsx"), "");
+  writeFileSync(
+    join(dir, "app/page.tsx"),
+    'import React from "react";\nimport { Pill } from "./components/pill";\nimport { Layer } from "@/design";\nimport { PressButton } from "@/app/components/press-button";\nimport "./gone.css";\n',
+  );
+  assert.deepEqual(missingImports(["app/page.tsx", "README.md", "app/absent.tsx"], dir), [
+    "app/page.tsx: @/app/components/press-button",
+    "app/page.tsx: ./gone.css",
+  ]);
+});
+
+test("a second fallback starts from the sprint's own work", () => {
+  const line = (n, s) => `${String(n).repeat(40)} ${s}`;
+  const subjects = [line(1, "PM-1-1: Update"), line(2, "Rebalance /: Fix"), line(3, "Sprint 1: set the pages back to main"), line(4, "PM-1-1: Update"), line(5, "Keep the fix: Rebalance /: Fix")];
+  assert.deepEqual(sprintWork(subjects, 1), subjects.slice(0, 2));
+  assert.deepEqual(sprintWork(subjects.slice(0, 2), 1), subjects.slice(0, 2));
 });
