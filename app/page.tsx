@@ -1,4 +1,7 @@
+import Link from "next/link";
 import { getSprintCount } from "@/lib/product-metrics";
+import { tally } from "@/lib/store";
+import { PressButton } from "@/app/components/press-button";
 import { Deprecated, Layer, Line, Reveal, Reversal, Scaffold, Scene, eraForSprint } from "@/design";
 
 export const dynamic = "force-dynamic";
@@ -11,9 +14,18 @@ async function currentSprint(): Promise<number> {
   }
 }
 
+async function pressTotal(): Promise<number> {
+  try {
+    return (await tally("press-count")).total;
+  } catch {
+    return 0;
+  }
+}
+
 // The homepage. The hero holds the line, and the product is still being built.
 export default async function Home() {
   const era = eraForSprint(await currentSprint());
+  const presses = await pressTotal();
 
   return (
     <main className="pad">
@@ -52,6 +64,38 @@ export default async function Home() {
               <Scaffold label="Building" />
             </div>
           </div>
+        </Reveal>
+      </Scene>
+      <Scene>
+        <Reveal>
+          {/* The press: the one action the product has, and its count. The
+              section is one column, flush to the line's edge, with room above. */}
+          <section
+            data-element="home.press"
+            className="plane"
+            style={{
+              marginTop: "calc(var(--space) * 4)",
+              padding: "calc(var(--space) * 2)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "calc(var(--space) * 1.5)",
+            }}
+          >
+            <h2 data-element="home.press.heading" style={{ margin: 0, fontSize: "1rem", fontWeight: 400 }}>
+              Press the product
+            </h2>
+            <p data-element="home.press.sentence" style={{ margin: 0, fontSize: "1rem", fontWeight: 400 }}>
+              Each press adds one to the count, so the product shows how many people have pressed it.
+            </p>
+            <PressButton initial={presses} />
+            <Link
+              data-element="home.press.guide"
+              href="/guide"
+              style={{ fontSize: "1rem", color: "var(--era-ink)" }}
+            >
+              What this does
+            </Link>
+          </section>
         </Reveal>
       </Scene>
     </main>

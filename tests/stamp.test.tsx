@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 const getSprintCount = vi.fn<() => Promise<number>>();
 vi.mock("@/lib/product-metrics", () => ({ getSprintCount: () => getSprintCount() }));
+vi.mock("@/lib/store", () => ({ tally: async () => ({ total: 0 }) }));
 
 vi.mock("../design/motion", () => {
   function Pass({ children }: { children?: ReactNode }) {
