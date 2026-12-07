@@ -1,5 +1,5 @@
 import { getSprintCount } from "@/lib/product-metrics";
-import { Layer, Line, Reveal, Scaffold, Scene, eraForSprint } from "@/design";
+import { Deprecated, Layer, Line, Reveal, Reversal, Scaffold, Scene, eraForSprint } from "@/design";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +25,32 @@ export default async function Home() {
         </Layer>
         <Reveal>
           <div data-element="home.scaffold">
-            <Scaffold label="Building" />
+            {/* The Essence update sits over the Sprint 0 stamp. The stamp is one
+                line of plain text: no border, background or icon. The original
+                stays beneath it as the record of the change. */}
+            <div
+              data-element="home.scaffold.update"
+              style={{ display: "flex", flexDirection: "column", borderTop: "3px solid var(--era-accent)" }}
+            >
+              <Reversal sprint={1} department="Essence">
+                <p
+                  data-element="home.scaffold.stamp"
+                  style={{
+                    margin: 0,
+                    fontSize: "0.85rem",
+                    fontWeight: 400,
+                    color: "var(--era-ink)",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  Built, and still building.
+                </p>
+              </Reversal>
+            </div>
+            <div data-element="home.scaffold.record">
+              <Deprecated era={era} sprint={1} />
+              <Scaffold label="Building" />
+            </div>
           </div>
         </Reveal>
       </Scene>
