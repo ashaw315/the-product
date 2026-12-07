@@ -49,7 +49,10 @@ export default async function Home() {
             </div>
             <div data-element="home.scaffold.record">
               <Deprecated era={era} sprint={1} />
-              <Scaffold label="Building" />
+              {/* The pill sits 24px clear of the Deprecated band above it. */}
+              <div data-element="home.scaffold.building" style={{ marginTop: "24px" }}>
+                <Scaffold label="Building" />
+              </div>
             </div>
           </div>
         </Reveal>
