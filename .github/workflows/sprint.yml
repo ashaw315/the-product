@@ -401,8 +401,10 @@ jobs:
             exit 0
           fi
           if git ls-remote --exit-code "$remote" "refs/heads/$BRANCH" >/dev/null; then
-            open=$(gh pr list --head "$BRANCH" --state all --json number --jq length)
-            if [ "$open" != "0" ]; then echo "::error::$BRANCH already has a pull request."; exit 1; fi
+            # Only an open pull request holds the branch. Closed ones from the
+            # first run keep the same branch names and are left alone.
+            open=$(gh pr list --head "$BRANCH" --state open --json number --jq length)
+            if [ "$open" != "0" ]; then echo "::error::$BRANCH already has an open pull request."; exit 1; fi
             git push "$remote" ":refs/heads/$BRANCH"
           fi
           git push "$remote" "HEAD:refs/heads/$BRANCH"
