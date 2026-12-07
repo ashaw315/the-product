@@ -1,0 +1,921 @@
+{
+  "sprint": 1,
+  "tag": "sprint-0001",
+  "era": 1,
+  "recorded_at": "2026-12-07T21:37:47.223Z",
+  "site": "http://127.0.0.1:3000",
+  "totals": {
+    "routes": 12,
+    "depth": 2,
+    "flows": 1,
+    "unlinked": 3,
+    "features": 1,
+    "actions": 1,
+    "elements": 17,
+    "reversals": 1,
+    "changed": 12,
+    "ink": 0.097,
+    "height": 14332
+  },
+  "pages": [
+    {
+      "route": "/",
+      "depth": 0,
+      "linked_from": null,
+      "html_sha256": "a6b651b85fc30a3c270a18f42c08f895111317ff4c41dfdacab003b867632f3e",
+      "changed": true,
+      "archive": "/archive/sprint-0001",
+      "height": 1931,
+      "reversals": 1,
+      "action": true,
+      "ink": 0.37,
+      "elements": [
+        {
+          "id": "home.line",
+          "label": null,
+          "first_screen": true,
+          "ink": 0.138,
+          "reach": 0.283
+        },
+        {
+          "id": "home.scaffold",
+          "label": null,
+          "first_screen": true,
+          "ink": 0.703,
+          "reach": 0.213
+        },
+        {
+          "id": "home.scaffold.update",
+          "label": null,
+          "first_screen": true,
+          "ink": 0.995,
+          "reach": 0.147
+        },
+        {
+          "id": "home.scaffold.stamp",
+          "label": null,
+          "first_screen": true,
+          "ink": 1,
+          "reach": 0.014
+        },
+        {
+          "id": "home.scaffold.record",
+          "label": null,
+          "first_screen": true,
+          "ink": 0.064,
+          "reach": 0.067
+        },
+        {
+          "id": "home.press",
+          "label": null,
+          "first_screen": false,
+          "ink": 0.993,
+          "reach": 0
+        },
+        {
+          "id": "home.press.heading",
+          "label": null,
+          "first_screen": false,
+          "ink": 1,
+          "reach": 0
+        },
+        {
+          "id": "home.press.sentence",
+          "label": null,
+          "first_screen": false,
+          "ink": 1,
+          "reach": 0
+        },
+        {
+          "id": "home.press.control",
+          "label": null,
+          "first_screen": false,
+          "ink": 1,
+          "reach": 0
+        },
+        {
+          "id": "home.press.count",
+          "label": null,
+          "first_screen": false,
+          "ink": 1,
+          "reach": 0
+        },
+        {
+          "id": "home.press.guide",
+          "label": null,
+          "first_screen": false,
+          "ink": 1,
+          "reach": 0
+        }
+      ],
+      "files": [
+        {
+          "kind": "png",
+          "route": "/",
+          "name": "sprint-0001-home.png",
+          "sha256": "0db607fbc59c678c2147be59eaf9475d68ed884ec6bd63f8d750ff8eb7a95f79",
+          "bytes": 145703,
+          "sprint": 1
+        },
+        {
+          "kind": "view",
+          "route": "/",
+          "name": "sprint-0001-home-view.jpg",
+          "sha256": "c2e1d64d04b1cc48826c20cffbadfcca8a82d0f2bde90863a955999c8d1e07a5",
+          "bytes": 47803,
+          "sprint": 1
+        },
+        {
+          "kind": "pdf",
+          "route": "/",
+          "name": "sprint-0001-home.pdf",
+          "sha256": "2994447e14b56834ada9db540dfcdf78fe45b1807ce94a3d6f17696d06d71400",
+          "bytes": 113144,
+          "sprint": 1
+        },
+        {
+          "kind": "line",
+          "route": "/",
+          "name": "sprint-0001-line.png",
+          "sha256": "fb84c270deda1ee585079c62c4fb1dea6fa924cc7a8543d8c4aef88782a58964",
+          "bytes": 46772,
+          "sprint": 1
+        }
+      ],
+      "press": {
+        "pressed": true,
+        "ok": true
+      }
+    },
+    {
+      "route": "/changelog",
+      "depth": 1,
+      "linked_from": "/",
+      "html_sha256": "9017036e5674d351e532687e3b08aa361b856271550f3e21d1d81b489d9c3d91",
+      "changed": true,
+      "archive": "/archive/sprint-0001/changelog",
+      "height": 900,
+      "reversals": 0,
+      "action": false,
+      "ink": 0.014,
+      "elements": [],
+      "files": [
+        {
+          "kind": "png",
+          "route": "/changelog",
+          "name": "sprint-0001-changelog.png",
+          "sha256": "1ef8992639ba43352e21b5816b396ee4ce02bcd038e754c1eefb1c13cd093c81",
+          "bytes": 54269,
+          "sprint": 1
+        },
+        {
+          "kind": "view",
+          "route": "/changelog",
+          "name": "sprint-0001-changelog-view.jpg",
+          "sha256": "df5cfe0a7d705fe20da846483eb7e2e9f0e921b898fa03eabec582f7fcb9a375",
+          "bytes": 23788,
+          "sprint": 1
+        },
+        {
+          "kind": "pdf",
+          "route": "/changelog",
+          "name": "sprint-0001-changelog.pdf",
+          "sha256": "dea5c19b30205fda19f34e09514e5f52f16b194cf631ff6950323fd723213fa3",
+          "bytes": 62154,
+          "sprint": 1
+        }
+      ]
+    },
+    {
+      "route": "/eras",
+      "depth": null,
+      "linked_from": null,
+      "html_sha256": "0974472507e6ee8bbab233dbae5c3c1bb66169992bcfd96d14a7d29517d62298",
+      "changed": true,
+      "archive": "/archive/sprint-0001/eras",
+      "height": 900,
+      "reversals": 0,
+      "action": false,
+      "ink": 0.031,
+      "elements": [],
+      "files": [
+        {
+          "kind": "png",
+          "route": "/eras",
+          "name": "sprint-0001-eras.png",
+          "sha256": "1c1eb593d0e0e6f3d09edca5daeb2c024bc5636e403ab648dcf76383a459ec51",
+          "bytes": 80686,
+          "sprint": 1
+        },
+        {
+          "kind": "view",
+          "route": "/eras",
+          "name": "sprint-0001-eras-view.jpg",
+          "sha256": "1ab5f61d78efd116f6260214f6489b150e97f47dea84efd8a7266935d353a749",
+          "bytes": 40879,
+          "sprint": 1
+        },
+        {
+          "kind": "pdf",
+          "route": "/eras",
+          "name": "sprint-0001-eras.pdf",
+          "sha256": "7b9a317f353b252faa73fadade76702b8f145d48c056503813500b109b905fa2",
+          "bytes": 85400,
+          "sprint": 1
+        }
+      ]
+    },
+    {
+      "route": "/evolution",
+      "depth": null,
+      "linked_from": null,
+      "html_sha256": "3fb93f1f74449b83bdf2617ab55287d67be899f01a0b737bd8d0c46e429e4867",
+      "changed": true,
+      "archive": "/archive/sprint-0001/evolution",
+      "height": 900,
+      "reversals": 0,
+      "action": false,
+      "ink": 0.016,
+      "elements": [],
+      "files": [
+        {
+          "kind": "png",
+          "route": "/evolution",
+          "name": "sprint-0001-evolution.png",
+          "sha256": "46d0a76c12fc60eefa7ffd0db94d157d863a96b4e32636fb839bae3befbd2930",
+          "bytes": 58572,
+          "sprint": 1
+        },
+        {
+          "kind": "view",
+          "route": "/evolution",
+          "name": "sprint-0001-evolution-view.jpg",
+          "sha256": "a369f356531ecc71909d7166cb1285b5f0f7099586019f7aad7fed6f9df16ee6",
+          "bytes": 26341,
+          "sprint": 1
+        },
+        {
+          "kind": "pdf",
+          "route": "/evolution",
+          "name": "sprint-0001-evolution.pdf",
+          "sha256": "ab297d6c1643c29f4940ae36f222016f8c41699d17454512648c8eca06ea02f3",
+          "bytes": 77090,
+          "sprint": 1
+        }
+      ]
+    },
+    {
+      "route": "/guide",
+      "depth": 1,
+      "linked_from": "/",
+      "html_sha256": "e87ca4bae627fba4d6dce1eec941d3ab85f3764d50e8dbbc890841498116fbde",
+      "changed": true,
+      "archive": "/archive/sprint-0001/guide",
+      "height": 928,
+      "reversals": 0,
+      "action": false,
+      "ink": 0.024,
+      "elements": [
+        {
+          "id": "guide.body",
+          "label": null,
+          "first_screen": true,
+          "ink": 0.098,
+          "reach": 0.137
+        },
+        {
+          "id": "guide.headline",
+          "label": null,
+          "first_screen": true,
+          "ink": 0.076,
+          "reach": 0.01
+        },
+        {
+          "id": "guide.what",
+          "label": null,
+          "first_screen": true,
+          "ink": 0.178,
+          "reach": 0.021
+        },
+        {
+          "id": "guide.action",
+          "label": null,
+          "first_screen": true,
+          "ink": 0.256,
+          "reach": 0.021
+        },
+        {
+          "id": "guide.count",
+          "label": null,
+          "first_screen": true,
+          "ink": 0.163,
+          "reach": 0.021
+        },
+        {
+          "id": "guide.back",
+          "label": null,
+          "first_screen": true,
+          "ink": 0.096,
+          "reach": 0.01
+        }
+      ],
+      "files": [
+        {
+          "kind": "png",
+          "route": "/guide",
+          "name": "sprint-0001-guide.png",
+          "sha256": "6d94a58f29c3124d083cff858f005ed32d812ffded55f6e8f1f01aad9d97aaa5",
+          "bytes": 85243,
+          "sprint": 1
+        },
+        {
+          "kind": "view",
+          "route": "/guide",
+          "name": "sprint-0001-guide-view.jpg",
+          "sha256": "2f23297009413625b8eeaadc53b623514d18330e0506dc5738534461b20569ae",
+          "bytes": 40579,
+          "sprint": 1
+        },
+        {
+          "kind": "pdf",
+          "route": "/guide",
+          "name": "sprint-0001-guide.pdf",
+          "sha256": "3c88f4bf64dd49f0bebaf5346e7fec16baac58ddfadfb18b07f8dfbecfbf8d5a",
+          "bytes": 66525,
+          "sprint": 1
+        }
+      ]
+    },
+    {
+      "route": "/org",
+      "depth": 1,
+      "linked_from": "/",
+      "html_sha256": "b7ad7a3db46cb846b2c90fc37995ba2a159004afefecd083aee66ad39d3ae6e7",
+      "changed": true,
+      "archive": "/archive/sprint-0001/org",
+      "height": 900,
+      "reversals": 0,
+      "action": false,
+      "ink": 0.073,
+      "elements": [],
+      "files": [
+        {
+          "kind": "png",
+          "route": "/org",
+          "name": "sprint-0001-org.png",
+          "sha256": "f631cd3a285f17c314056694323390a14fda882031339cdfc73e2aa82354081d",
+          "bytes": 74828,
+          "sprint": 1
+        },
+        {
+          "kind": "view",
+          "route": "/org",
+          "name": "sprint-0001-org-view.jpg",
+          "sha256": "6185fcf1076b53f82da29e84f9bbfa06d17004d241053bedf51884add0ce4fc4",
+          "bytes": 28151,
+          "sprint": 1
+        },
+        {
+          "kind": "pdf",
+          "route": "/org",
+          "name": "sprint-0001-org.pdf",
+          "sha256": "ab8c04045957d4c86686ced136cae4eff4cd1dfc17b3cb0d662fcde4f7c511d2",
+          "bytes": 78191,
+          "sprint": 1
+        }
+      ]
+    },
+    {
+      "route": "/press",
+      "depth": 1,
+      "linked_from": "/",
+      "html_sha256": "a804aec4b45ffa8eb8bfc8fd9625df6e406ec6a3c18d747f02dea268a794e449",
+      "changed": true,
+      "archive": "/archive/sprint-0001/press",
+      "height": 2242,
+      "reversals": 0,
+      "action": false,
+      "ink": 0.163,
+      "elements": [],
+      "files": [
+        {
+          "kind": "png",
+          "route": "/press",
+          "name": "sprint-0001-press.png",
+          "sha256": "1ee154370459b00f51739d0ab1c9b83f24ec4526b9e91acc44c2ce5f95767ba7",
+          "bytes": 489250,
+          "sprint": 1
+        },
+        {
+          "kind": "view",
+          "route": "/press",
+          "name": "sprint-0001-press-view.jpg",
+          "sha256": "9e2039a05782af6337879323dfafd8032e55dc045aaba557618b997962f48f77",
+          "bytes": 127330,
+          "sprint": 1
+        },
+        {
+          "kind": "pdf",
+          "route": "/press",
+          "name": "sprint-0001-press.pdf",
+          "sha256": "e60bcc4d44844293fb03ccd99018d6e3b51f14e9964bae06b8070cb7a432a9a0",
+          "bytes": 121199,
+          "sprint": 1
+        }
+      ]
+    },
+    {
+      "route": "/research",
+      "depth": 1,
+      "linked_from": "/",
+      "html_sha256": "8a25252897419053f5f7b06aa835f53f1d34485947bdf10302a481c698eac5d6",
+      "changed": true,
+      "archive": "/archive/sprint-0001/research",
+      "height": 900,
+      "reversals": 0,
+      "action": false,
+      "ink": 0.034,
+      "elements": [],
+      "files": [
+        {
+          "kind": "png",
+          "route": "/research",
+          "name": "sprint-0001-research.png",
+          "sha256": "c9e71768893faf14766ea23da60e0d9e55e977bf39a0473fc0c9288e069aac76",
+          "bytes": 93303,
+          "sprint": 1
+        },
+        {
+          "kind": "view",
+          "route": "/research",
+          "name": "sprint-0001-research-view.jpg",
+          "sha256": "8bc7a185b5ad36799575f5c8b20803ba95a2f73ed14734b111ac0aa07445a673",
+          "bytes": 52815,
+          "sprint": 1
+        },
+        {
+          "kind": "pdf",
+          "route": "/research",
+          "name": "sprint-0001-research.pdf",
+          "sha256": "6ba2b31fda28864eb8148ae0c888c3d6c67c11c570fea154bcdf69d800245522",
+          "bytes": 82630,
+          "sprint": 1
+        }
+      ]
+    },
+    {
+      "route": "/roadmap",
+      "depth": 1,
+      "linked_from": "/",
+      "html_sha256": "7fc59d4b754b691141c1482ff4a749342c0e1674bbc966d9c9fcba5008f4b910",
+      "changed": true,
+      "archive": "/archive/sprint-0001/roadmap",
+      "height": 900,
+      "reversals": 0,
+      "action": false,
+      "ink": 0.019,
+      "elements": [],
+      "files": [
+        {
+          "kind": "png",
+          "route": "/roadmap",
+          "name": "sprint-0001-roadmap.png",
+          "sha256": "1f3ce8e40863bde48e60a48221a8c6e2ff9d8853eba6429a4f92e3091fc47db8",
+          "bytes": 64705,
+          "sprint": 1
+        },
+        {
+          "kind": "view",
+          "route": "/roadmap",
+          "name": "sprint-0001-roadmap-view.jpg",
+          "sha256": "a55047182fbb3a4c98e9c1bb6ab7c44e266bfc9958072c035ec04e6fbb2c287b",
+          "bytes": 27705,
+          "sprint": 1
+        },
+        {
+          "kind": "pdf",
+          "route": "/roadmap",
+          "name": "sprint-0001-roadmap.pdf",
+          "sha256": "ea9e96c270e6bb52ac9a7d5d4620dc872c1f3fb5bdda17fc31cac81d73679fa1",
+          "bytes": 90244,
+          "sprint": 1
+        }
+      ]
+    },
+    {
+      "route": "/specs",
+      "depth": null,
+      "linked_from": null,
+      "html_sha256": "70f26bddca513eb7df418e72c7e667d598eb74fd4f93cd71fbb85ef850c4af2f",
+      "changed": true,
+      "archive": "/archive/sprint-0001/specs",
+      "height": 900,
+      "reversals": 0,
+      "action": false,
+      "ink": 0.017,
+      "elements": [],
+      "files": [
+        {
+          "kind": "png",
+          "route": "/specs",
+          "name": "sprint-0001-specs.png",
+          "sha256": "afad0f34dc2f29aff4831b8f8b81f296b96d63e9a8c40251310971b7ec7beccb",
+          "bytes": 54639,
+          "sprint": 1
+        },
+        {
+          "kind": "view",
+          "route": "/specs",
+          "name": "sprint-0001-specs-view.jpg",
+          "sha256": "a82ba49cf01e08ebe2d6176b9f01dab50f2d80da98fd756d5981f3d4a6d583df",
+          "bytes": 24219,
+          "sprint": 1
+        },
+        {
+          "kind": "pdf",
+          "route": "/specs",
+          "name": "sprint-0001-specs.pdf",
+          "sha256": "055e2b2541fe51d0853a234961106b7345e01cde40ad5a1fb80adfd86435e8d2",
+          "bytes": 69785,
+          "sprint": 1
+        }
+      ]
+    },
+    {
+      "route": "/specs/1",
+      "depth": 2,
+      "linked_from": "/roadmap",
+      "html_sha256": "46389dc37650b0e3737738e8ee4d6fd076498accdab32d435bd62fd4a3ac5730",
+      "changed": true,
+      "archive": "/archive/sprint-0001/specs/1",
+      "height": 2031,
+      "reversals": 0,
+      "action": false,
+      "ink": 0.072,
+      "elements": [],
+      "files": [
+        {
+          "kind": "png",
+          "route": "/specs/1",
+          "name": "sprint-0001-specs_1.png",
+          "sha256": "9b9bf1ebe246e3f98b1ce7cef6e86ab8910db1face326843cb30155eca3ed32a",
+          "bytes": 469873,
+          "sprint": 1
+        },
+        {
+          "kind": "view",
+          "route": "/specs/1",
+          "name": "sprint-0001-specs_1-view.jpg",
+          "sha256": "8245d2e8386579d9bbe0516f0772a34c22062f8b314555cbe068d6558c210184",
+          "bytes": 129576,
+          "sprint": 1
+        },
+        {
+          "kind": "pdf",
+          "route": "/specs/1",
+          "name": "sprint-0001-specs_1.pdf",
+          "sha256": "1caf3137718e5d14628312dcfc3bf45b8fd4a320198d919ac3f2aa0e4038cae5",
+          "bytes": 233161,
+          "sprint": 1
+        }
+      ]
+    },
+    {
+      "route": "/status",
+      "depth": 1,
+      "linked_from": "/",
+      "html_sha256": "6790b9653767fa217c2b9031df1d075438646a3b74ebc68260256998572249a3",
+      "changed": true,
+      "archive": "/archive/sprint-0001/status",
+      "height": 900,
+      "reversals": 0,
+      "action": false,
+      "ink": 0.333,
+      "elements": [],
+      "files": [
+        {
+          "kind": "png",
+          "route": "/status",
+          "name": "sprint-0001-status.png",
+          "sha256": "4dcf3d878d40ab79ba3906de9b37164267e8e7e98f7dd440aaa7a69963f443bd",
+          "bytes": 90523,
+          "sprint": 1
+        },
+        {
+          "kind": "view",
+          "route": "/status",
+          "name": "sprint-0001-status-view.jpg",
+          "sha256": "8dff91eac29d7f191b9b63ada6f3663feab388b6a0ad92d50d700cbdf3cb1a69",
+          "bytes": 48196,
+          "sprint": 1
+        },
+        {
+          "kind": "pdf",
+          "route": "/status",
+          "name": "sprint-0001-status.pdf",
+          "sha256": "bf08110db18ebd81a3154331f87ddf639680588a367951060c14e75999bb6af9",
+          "bytes": 79738,
+          "sprint": 1
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "kind": "png",
+      "route": "/",
+      "name": "sprint-0001-home.png",
+      "sha256": "0db607fbc59c678c2147be59eaf9475d68ed884ec6bd63f8d750ff8eb7a95f79",
+      "bytes": 145703,
+      "sprint": 1
+    },
+    {
+      "kind": "view",
+      "route": "/",
+      "name": "sprint-0001-home-view.jpg",
+      "sha256": "c2e1d64d04b1cc48826c20cffbadfcca8a82d0f2bde90863a955999c8d1e07a5",
+      "bytes": 47803,
+      "sprint": 1
+    },
+    {
+      "kind": "pdf",
+      "route": "/",
+      "name": "sprint-0001-home.pdf",
+      "sha256": "2994447e14b56834ada9db540dfcdf78fe45b1807ce94a3d6f17696d06d71400",
+      "bytes": 113144,
+      "sprint": 1
+    },
+    {
+      "kind": "line",
+      "route": "/",
+      "name": "sprint-0001-line.png",
+      "sha256": "fb84c270deda1ee585079c62c4fb1dea6fa924cc7a8543d8c4aef88782a58964",
+      "bytes": 46772,
+      "sprint": 1
+    },
+    {
+      "kind": "png",
+      "route": "/changelog",
+      "name": "sprint-0001-changelog.png",
+      "sha256": "1ef8992639ba43352e21b5816b396ee4ce02bcd038e754c1eefb1c13cd093c81",
+      "bytes": 54269,
+      "sprint": 1
+    },
+    {
+      "kind": "view",
+      "route": "/changelog",
+      "name": "sprint-0001-changelog-view.jpg",
+      "sha256": "df5cfe0a7d705fe20da846483eb7e2e9f0e921b898fa03eabec582f7fcb9a375",
+      "bytes": 23788,
+      "sprint": 1
+    },
+    {
+      "kind": "pdf",
+      "route": "/changelog",
+      "name": "sprint-0001-changelog.pdf",
+      "sha256": "dea5c19b30205fda19f34e09514e5f52f16b194cf631ff6950323fd723213fa3",
+      "bytes": 62154,
+      "sprint": 1
+    },
+    {
+      "kind": "png",
+      "route": "/eras",
+      "name": "sprint-0001-eras.png",
+      "sha256": "1c1eb593d0e0e6f3d09edca5daeb2c024bc5636e403ab648dcf76383a459ec51",
+      "bytes": 80686,
+      "sprint": 1
+    },
+    {
+      "kind": "view",
+      "route": "/eras",
+      "name": "sprint-0001-eras-view.jpg",
+      "sha256": "1ab5f61d78efd116f6260214f6489b150e97f47dea84efd8a7266935d353a749",
+      "bytes": 40879,
+      "sprint": 1
+    },
+    {
+      "kind": "pdf",
+      "route": "/eras",
+      "name": "sprint-0001-eras.pdf",
+      "sha256": "7b9a317f353b252faa73fadade76702b8f145d48c056503813500b109b905fa2",
+      "bytes": 85400,
+      "sprint": 1
+    },
+    {
+      "kind": "png",
+      "route": "/evolution",
+      "name": "sprint-0001-evolution.png",
+      "sha256": "46d0a76c12fc60eefa7ffd0db94d157d863a96b4e32636fb839bae3befbd2930",
+      "bytes": 58572,
+      "sprint": 1
+    },
+    {
+      "kind": "view",
+      "route": "/evolution",
+      "name": "sprint-0001-evolution-view.jpg",
+      "sha256": "a369f356531ecc71909d7166cb1285b5f0f7099586019f7aad7fed6f9df16ee6",
+      "bytes": 26341,
+      "sprint": 1
+    },
+    {
+      "kind": "pdf",
+      "route": "/evolution",
+      "name": "sprint-0001-evolution.pdf",
+      "sha256": "ab297d6c1643c29f4940ae36f222016f8c41699d17454512648c8eca06ea02f3",
+      "bytes": 77090,
+      "sprint": 1
+    },
+    {
+      "kind": "png",
+      "route": "/guide",
+      "name": "sprint-0001-guide.png",
+      "sha256": "6d94a58f29c3124d083cff858f005ed32d812ffded55f6e8f1f01aad9d97aaa5",
+      "bytes": 85243,
+      "sprint": 1
+    },
+    {
+      "kind": "view",
+      "route": "/guide",
+      "name": "sprint-0001-guide-view.jpg",
+      "sha256": "2f23297009413625b8eeaadc53b623514d18330e0506dc5738534461b20569ae",
+      "bytes": 40579,
+      "sprint": 1
+    },
+    {
+      "kind": "pdf",
+      "route": "/guide",
+      "name": "sprint-0001-guide.pdf",
+      "sha256": "3c88f4bf64dd49f0bebaf5346e7fec16baac58ddfadfb18b07f8dfbecfbf8d5a",
+      "bytes": 66525,
+      "sprint": 1
+    },
+    {
+      "kind": "png",
+      "route": "/org",
+      "name": "sprint-0001-org.png",
+      "sha256": "f631cd3a285f17c314056694323390a14fda882031339cdfc73e2aa82354081d",
+      "bytes": 74828,
+      "sprint": 1
+    },
+    {
+      "kind": "view",
+      "route": "/org",
+      "name": "sprint-0001-org-view.jpg",
+      "sha256": "6185fcf1076b53f82da29e84f9bbfa06d17004d241053bedf51884add0ce4fc4",
+      "bytes": 28151,
+      "sprint": 1
+    },
+    {
+      "kind": "pdf",
+      "route": "/org",
+      "name": "sprint-0001-org.pdf",
+      "sha256": "ab8c04045957d4c86686ced136cae4eff4cd1dfc17b3cb0d662fcde4f7c511d2",
+      "bytes": 78191,
+      "sprint": 1
+    },
+    {
+      "kind": "png",
+      "route": "/press",
+      "name": "sprint-0001-press.png",
+      "sha256": "1ee154370459b00f51739d0ab1c9b83f24ec4526b9e91acc44c2ce5f95767ba7",
+      "bytes": 489250,
+      "sprint": 1
+    },
+    {
+      "kind": "view",
+      "route": "/press",
+      "name": "sprint-0001-press-view.jpg",
+      "sha256": "9e2039a05782af6337879323dfafd8032e55dc045aaba557618b997962f48f77",
+      "bytes": 127330,
+      "sprint": 1
+    },
+    {
+      "kind": "pdf",
+      "route": "/press",
+      "name": "sprint-0001-press.pdf",
+      "sha256": "e60bcc4d44844293fb03ccd99018d6e3b51f14e9964bae06b8070cb7a432a9a0",
+      "bytes": 121199,
+      "sprint": 1
+    },
+    {
+      "kind": "png",
+      "route": "/research",
+      "name": "sprint-0001-research.png",
+      "sha256": "c9e71768893faf14766ea23da60e0d9e55e977bf39a0473fc0c9288e069aac76",
+      "bytes": 93303,
+      "sprint": 1
+    },
+    {
+      "kind": "view",
+      "route": "/research",
+      "name": "sprint-0001-research-view.jpg",
+      "sha256": "8bc7a185b5ad36799575f5c8b20803ba95a2f73ed14734b111ac0aa07445a673",
+      "bytes": 52815,
+      "sprint": 1
+    },
+    {
+      "kind": "pdf",
+      "route": "/research",
+      "name": "sprint-0001-research.pdf",
+      "sha256": "6ba2b31fda28864eb8148ae0c888c3d6c67c11c570fea154bcdf69d800245522",
+      "bytes": 82630,
+      "sprint": 1
+    },
+    {
+      "kind": "png",
+      "route": "/roadmap",
+      "name": "sprint-0001-roadmap.png",
+      "sha256": "1f3ce8e40863bde48e60a48221a8c6e2ff9d8853eba6429a4f92e3091fc47db8",
+      "bytes": 64705,
+      "sprint": 1
+    },
+    {
+      "kind": "view",
+      "route": "/roadmap",
+      "name": "sprint-0001-roadmap-view.jpg",
+      "sha256": "a55047182fbb3a4c98e9c1bb6ab7c44e266bfc9958072c035ec04e6fbb2c287b",
+      "bytes": 27705,
+      "sprint": 1
+    },
+    {
+      "kind": "pdf",
+      "route": "/roadmap",
+      "name": "sprint-0001-roadmap.pdf",
+      "sha256": "ea9e96c270e6bb52ac9a7d5d4620dc872c1f3fb5bdda17fc31cac81d73679fa1",
+      "bytes": 90244,
+      "sprint": 1
+    },
+    {
+      "kind": "png",
+      "route": "/specs",
+      "name": "sprint-0001-specs.png",
+      "sha256": "afad0f34dc2f29aff4831b8f8b81f296b96d63e9a8c40251310971b7ec7beccb",
+      "bytes": 54639,
+      "sprint": 1
+    },
+    {
+      "kind": "view",
+      "route": "/specs",
+      "name": "sprint-0001-specs-view.jpg",
+      "sha256": "a82ba49cf01e08ebe2d6176b9f01dab50f2d80da98fd756d5981f3d4a6d583df",
+      "bytes": 24219,
+      "sprint": 1
+    },
+    {
+      "kind": "pdf",
+      "route": "/specs",
+      "name": "sprint-0001-specs.pdf",
+      "sha256": "055e2b2541fe51d0853a234961106b7345e01cde40ad5a1fb80adfd86435e8d2",
+      "bytes": 69785,
+      "sprint": 1
+    },
+    {
+      "kind": "png",
+      "route": "/specs/1",
+      "name": "sprint-0001-specs_1.png",
+      "sha256": "9b9bf1ebe246e3f98b1ce7cef6e86ab8910db1face326843cb30155eca3ed32a",
+      "bytes": 469873,
+      "sprint": 1
+    },
+    {
+      "kind": "view",
+      "route": "/specs/1",
+      "name": "sprint-0001-specs_1-view.jpg",
+      "sha256": "8245d2e8386579d9bbe0516f0772a34c22062f8b314555cbe068d6558c210184",
+      "bytes": 129576,
+      "sprint": 1
+    },
+    {
+      "kind": "pdf",
+      "route": "/specs/1",
+      "name": "sprint-0001-specs_1.pdf",
+      "sha256": "1caf3137718e5d14628312dcfc3bf45b8fd4a320198d919ac3f2aa0e4038cae5",
+      "bytes": 233161,
+      "sprint": 1
+    },
+    {
+      "kind": "png",
+      "route": "/status",
+      "name": "sprint-0001-status.png",
+      "sha256": "4dcf3d878d40ab79ba3906de9b37164267e8e7e98f7dd440aaa7a69963f443bd",
+      "bytes": 90523,
+      "sprint": 1
+    },
+    {
+      "kind": "view",
+      "route": "/status",
+      "name": "sprint-0001-status-view.jpg",
+      "sha256": "8dff91eac29d7f191b9b63ada6f3663feab388b6a0ad92d50d700cbdf3cb1a69",
+      "bytes": 48196,
+      "sprint": 1
+    },
+    {
+      "kind": "pdf",
+      "route": "/status",
+      "name": "sprint-0001-status.pdf",
+      "sha256": "bf08110db18ebd81a3154331f87ddf639680588a367951060c14e75999bb6af9",
+      "bytes": 79738,
+      "sprint": 1
+    }
+  ]
+}
