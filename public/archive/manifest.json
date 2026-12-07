@@ -1,4 +1,22 @@
 {
   "version": 1,
-  "sprints": []
+  "sprints": [
+    {
+      "sprint": 1,
+      "era": 1,
+      "routes": {
+        "/": "/archive/sprint-0001",
+        "/changelog": "/archive/sprint-0001/changelog",
+        "/eras": "/archive/sprint-0001/eras",
+        "/evolution": "/archive/sprint-0001/evolution",
+        "/org": "/archive/sprint-0001/org",
+        "/press": "/archive/sprint-0001/press",
+        "/research": "/archive/sprint-0001/research",
+        "/roadmap": "/archive/sprint-0001/roadmap",
+        "/specs": "/archive/sprint-0001/specs",
+        "/specs/1": "/archive/sprint-0001/specs/1",
+        "/status": "/archive/sprint-0001/status"
+      }
+    }
+  ]
 }
