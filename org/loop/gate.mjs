@@ -12,7 +12,7 @@
 
 import { connect } from "../lib/db.mjs";
 import { calendar, nextStep, stripSubject } from "./calendar.mjs";
-import { branchFor, gh, setOutput, summary } from "./lib.mjs";
+import { gh, setOutput, summary } from "./lib.mjs";
 
 const db = connect();
 try {
@@ -23,13 +23,14 @@ try {
       from sprints`);
   const current = row.shipped + 1;
 
+  // The sprint's own pull request, by the number its build recorded. Never by
+  // branch name: pull requests from the first run still carry the same names.
   let pr = null;
   if (row.built >= current) {
-    const prs = gh(
-      ["pr", "list", "--head", branchFor(current), "--state", "all", "--json", "number,state", "--limit", "1"],
-      { json: true },
-    );
-    pr = prs?.[0] ?? null;
+    const [built] = await db.query(`select pr_number from sprints where number = $1`, [current]);
+    if (built?.pr_number) {
+      pr = gh(["pr", "view", String(built.pr_number), "--json", "number,state"], { json: true });
+    }
   }
 
   let check = null;
