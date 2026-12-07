@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getSprintCount } from "@/lib/product-metrics";
 import { tally } from "@/lib/store";
 import { PressButton } from "@/app/components/press-button";
-import { Deprecated, Layer, Line, Reveal, Reversal, Scaffold, Scene, eraForSprint } from "@/design";
+import { Layer, Line, Reveal, Reversal, Scaffold, Scene, eraForSprint } from "@/design";
 
 export const dynamic = "force-dynamic";
 
@@ -60,9 +60,23 @@ export default async function Home() {
               </Reversal>
             </div>
             <div data-element="home.scaffold.record">
-              <Deprecated era={era} sprint={1} />
-              {/* The pill sits 24px clear of the Deprecated band above it. */}
-              <div data-element="home.scaffold.building" style={{ marginTop: "24px" }}>
+              {/* The superseded band: a solid tint of the patch's fill, its
+                  text in the ink on its own element, and the patch's width. */}
+              <div
+                data-element="home.scaffold.band"
+                className="deprecated"
+                style={{
+                  background: "var(--era-fill)",
+                  color: "var(--era-ink)",
+                  borderTopColor: "var(--ink-12)",
+                }}
+              >
+                <span data-element="home.scaffold.band.text" style={{ color: "var(--era-ink)" }}>
+                  Deprecated in Sprint 1
+                </span>
+              </div>
+              {/* One grid unit of space separates the band from the pill below it. */}
+              <div data-element="home.scaffold.building" style={{ marginTop: "var(--space)" }}>
                 <Scaffold label="Building" />
               </div>
             </div>

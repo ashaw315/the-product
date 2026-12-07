@@ -67,3 +67,23 @@ describe("the homepage at Sprint 0", () => {
     expect(html).toContain('data-element="home.line"');
   });
 });
+
+describe("the superseded band on the homepage", () => {
+  beforeEach(() => {
+    getSprintCount.mockReset();
+  });
+
+  it("is a solid tint of the patch's fill, with its text in the ink on its own element", async () => {
+    getSprintCount.mockResolvedValue(1);
+    const html = await render();
+    expect(html).toMatch(/data-element="home\.scaffold\.band"[^>]*background:var\(--era-fill\)/);
+    expect(html).toMatch(/data-element="home\.scaffold\.band\.text"[^>]*color:var\(--era-ink\)/);
+    expect(html).not.toMatch(/color-mix|opacity/);
+  });
+
+  it("leaves one grid unit of space between the band and the Building pill", async () => {
+    getSprintCount.mockResolvedValue(1);
+    const html = await render();
+    expect(html).toMatch(/data-element="home\.scaffold\.building"[^>]*margin-top:var\(--space\)/);
+  });
+});
