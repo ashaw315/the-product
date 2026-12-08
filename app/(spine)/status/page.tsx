@@ -11,7 +11,7 @@ export default async function Status() {
 
   return (
     <main className="pad" style={{ padding: 0 }}>
-      <div className="block block-green rise">
+      <div className="block block-blue rise">
         <p className="label" style={{ color: "inherit" }}>
           system status
         </p>

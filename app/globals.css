@@ -273,8 +273,9 @@ a {
   letter-spacing: 0.06em;
   margin-right: 0.35rem;
 }
+/* The quote sits on the copy's own column, full width, square to the grid. */
 .press-quote {
-  margin: clamp(2rem, 5vw, 3.5rem) 0 0 clamp(0rem, 6vw, 5rem);
+  margin: clamp(2.5rem, 6vw, 4.5rem) 0 0;
 }
 .press-quote blockquote {
   margin: 0;

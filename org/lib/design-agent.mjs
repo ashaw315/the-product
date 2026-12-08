@@ -112,11 +112,11 @@ ${json(ctx.tickets)}`;
   return [{ type: "text", text }, ...pictures(ctx.views ?? [])];
 }
 
-// ctx: { sprint, era, attempt, views: changed pages and the homepage }
+// ctx: { sprint, era, attempt, views: the pages the sprint built and the homepage }
 export function judgeRequest(ctx) {
   const text = `Sprint ${ctx.sprint} is ready to merge, in era ${ctx.era.n} (${ctx.era.name}). Judge its render on composition before it ships.
 
-The pictures are the first screens of every page this sprint changed, and the homepage. Say whether each is balanced: a clear hierarchy, room to breathe, every layer placed as a deliberate move, never a pile, and every card square to the grid and aligned to its column, with nothing tilted and no card overlapping another. If any is not, say for each such page what to change, in placement, scale or color only, so the work stays and the page comes back into balance. A change of text color names the element that holds the text, since a class on that element can override a color set on its parent. At most 60 words per page.${
+The pictures are the first screens of the pages this sprint built, and the homepage. Judge the sprint's work on them: the site's shared frame and the pages the sprint did not build are the company's foundation and are not part of this check. Say whether each is balanced: a clear hierarchy, room to breathe, every layer placed as a deliberate move, never a pile, and every card square to the grid and aligned to its column, with nothing tilted and no card overlapping another. If any is not, say for each such page what to change, in placement, scale or color only, so the work stays and the page comes back into balance. A change of text color names the element that holds the text, since a class on that element can override a color set on its parent. At most 60 words per page.${
     ctx.attempt > 1 ? ` This is check ${ctx.attempt}; the engineer has rebalanced the pages since the last one.` : ""
   }`;
   return [{ type: "text", text }, ...pictures(ctx.views ?? [])];

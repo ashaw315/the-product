@@ -511,6 +511,14 @@ jobs:
             package-lock.json
             org/package-lock.json
 
+      # The files the sprint's branch changed, for the composition check: it
+      # judges the pages the sprint built, and the homepage.
+      - name: List what the sprint built
+        run: |
+          mkdir -p "$RUNNER_TEMP/record"
+          git diff --name-only --no-renames origin/main...HEAD > "$RUNNER_TEMP/record/built-files.txt"
+          cat "$RUNNER_TEMP/record/built-files.txt"
+
       # The recorder is main's own copy, run against the build.
       - name: Set up main's recorder
         run: |
@@ -568,7 +576,7 @@ jobs:
           retention-days: 30
 
   # The design director judges the record's first screens: every page the
-  # sprint changed, and the homepage. Runs main's code only, on the record's
+  # sprint built, and the homepage. Runs main's code only, on the record's
   # pictures, apart from the job that ran the build's code.
   compose:
     name: Composition

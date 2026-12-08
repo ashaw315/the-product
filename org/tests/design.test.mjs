@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { rehearse } from "../lib/rehearsal.mjs";
 import { eraProblems, eraStarts, eraOfSprint } from "../lib/era-rules.mjs";
 import { ERA_SCHEMA, JUDGE_SCHEMA, MOVES_SCHEMA, judgeProblems, movesProblems, eraRequest, judgeRequest, movesRequest, DESIGN_DIRECTOR } from "../lib/design-agent.mjs";
-import { eraFile, pickViews, designEra, repairItems, keepFixes, missingImports, sprintWork } from "../loop/design.mjs";
+import { eraFile, pickViews, builtRoutes, designEra, repairItems, keepFixes, missingImports, sprintWork } from "../loop/design.mjs";
 
 import { brief, rebalanceBrief } from "../loop/build-prompt.mjs";
 import { calendar, nextStep, MAX_CHECKS } from "../loop/calendar.mjs";
@@ -100,6 +100,19 @@ test("the views are the homepage first, then the newest pages", () => {
   };
   assert.deepEqual(pickViews(ledger).map((v) => v.route), ["/", "/new", "/old"]);
   assert.deepEqual(pickViews(ledger, { routes: ["/", "/new"] }).map((v) => v.name), ["sprint-0005-home-view.jpg", "sprint-0007-new-view.jpg"]);
+});
+
+test("the check judges the pages the sprint built, and the homepage", () => {
+  const routes = ["/", "/changelog", "/eras", "/guide", "/press", "/specs", "/specs/1", "/status"];
+  // Sprint 1: the update on the homepage and a new /guide. The layout's version
+  // line changed every page's HTML, but only these two are the sprint's.
+  assert.deepEqual(builtRoutes(["app/page.tsx", "app/guide/page.tsx", "tests/guide.test.tsx", "ledger/sprint-0001.json"], routes), ["/", "/guide"]);
+  // The homepage is judged even when the sprint changed nothing there.
+  assert.deepEqual(builtRoutes([], routes), ["/"]);
+  // Protected pages are the foundation's; a folder starting "_" belongs to its page.
+  assert.deepEqual(builtRoutes(["app/(spine)/press/page.tsx", "app/globals.css", "app/guide/_parts/Card.tsx"], routes), ["/", "/guide"]);
+  // A route group is left out of the route, and "[...]" matches one segment.
+  assert.deepEqual(builtRoutes(["app/(product)/specs/[n]/page.tsx"], routes), ["/", "/specs/1"]);
 });
 
 test("the era file holds each era as designed, without its rationale", () => {
