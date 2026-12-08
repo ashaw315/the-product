@@ -1,5 +1,7 @@
 import { getSprintCount } from "@/lib/product-metrics";
 import { Deprecated, Layer, Line, Reveal, Reversal, Scaffold, Scene, eraForSprint } from "@/design";
+import { PressSection } from "./components/PressSection";
+import { readTally } from "./components/read-store";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +15,8 @@ async function currentSprint(): Promise<number> {
 
 // The homepage. The hero holds the line, and the product is still being built.
 export default async function Home() {
-  const era = eraForSprint(await currentSprint());
+  const [sprint, press] = await Promise.all([currentSprint(), readTally("press-count")]);
+  const era = eraForSprint(sprint);
 
   return (
     <main className="pad">
@@ -57,6 +60,11 @@ export default async function Home() {
               </div>
             </div>
           </div>
+        </Reveal>
+      </Scene>
+      <Scene>
+        <Reveal>
+          <PressSection total={press.total} />
         </Reveal>
       </Scene>
     </main>
