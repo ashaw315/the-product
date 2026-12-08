@@ -764,6 +764,27 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node loop/ship-record.mjs "${{ needs.gate.outputs.sprint }}" --commit "$(git rev-parse HEAD)"
 
+      # The product's tests, run at the merged commit, go on the record for the
+      # status page: each test once, under the sprint that added it. The tests
+      # need no database, so DATABASE_URL here is a placeholder. Recording
+      # never fails the ship.
+      - name: Run the product's tests
+        if: needs.gate.outputs.action == 'ship'
+        continue-on-error: true
+        working-directory: .
+        env:
+          DATABASE_URL: postgres://ci:ci@localhost:5432/ci
+        run: |
+          npm ci
+          npx vitest run --reporter=json --outputFile="$RUNNER_TEMP/tests.json" || true
+
+      - name: Record the tests
+        if: needs.gate.outputs.action == 'ship'
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: node loop/record-tests.mjs "${{ needs.gate.outputs.sprint }}" --results "$RUNNER_TEMP/tests.json"
+
       - name: Install the browser
         if: needs.gate.outputs.action == 'ship'
         run: npx playwright install --with-deps chromium

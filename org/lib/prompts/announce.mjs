@@ -24,7 +24,7 @@ The product launches this sprint, and Brand announces it. You write the press re
 
 The release cites no figures: no numbers, counts, dates or percentages, written as digits. The product reports its own numbers live. It carries no web address, email or phone number; the press page carries the product's address.
 
-Voice: the company's, in the third person, as a press release is written. Confident, plain and exact. Every sentence is true of the product as it is described above, and as it is planned this sprint. Name no one but the lead, and no other company or product.`;
+Voice: the company's, in the third person, as a press release is written. Confident, plain and exact. Every sentence is true of the product as it is described above. The release is published before this sprint is built, and planned work can move to a later sprint, so name this sprint's work only as work the company is building now, never as something the product already has or gains today. Name no one but the lead, and no other company or product.`;
 }
 
 export function announceMessage(ctx) {
