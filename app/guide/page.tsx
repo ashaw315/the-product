@@ -4,10 +4,11 @@ import { readTally } from "../components/read-store";
 
 export const dynamic = "force-dynamic";
 
-// A step of the reading path: a solid chip in the ink color, one word.
+// A step of the reading path: a solid cobalt button with the ground color on
+// it, one word.
 const chip = {
   display: "inline-block",
-  background: "var(--era-ink)",
+  background: "var(--era-accent)",
   color: "var(--era-ground)",
   padding: "0.4rem 0.9rem",
   borderRadius: 0,
@@ -15,8 +16,8 @@ const chip = {
 } as const;
 
 // The guide to the press. It is reached only from the press section on the
-// homepage and returns there. The three sentences are set small and light so
-// the explanation reads at a glance, in the current era's ink on its ground.
+// homepage and returns there. The three sentences are set at the page's body
+// scale in the current era's ink on its ground, with room above the buttons.
 export default async function Guide() {
   const press = await readTally("press-count");
 
@@ -26,7 +27,6 @@ export default async function Guide() {
         <Reveal>
           <div
             data-element="guide.body"
-            className="label"
             style={{ maxWidth: "36rem", color: "var(--era-ink)" }}
           >
             <p style={{ margin: 0 }}>
@@ -43,7 +43,7 @@ export default async function Guide() {
               the next. The first returns to the press section on the homepage. */}
           <ol
             data-element="guide.path"
-            style={{ listStyle: "none", padding: 0, margin: "var(--space) 0 0", display: "flex", flexWrap: "wrap", gap: "0.75rem" }}
+            style={{ listStyle: "none", padding: 0, margin: "calc(var(--space) * 2) 0 0", display: "flex", flexWrap: "wrap", gap: "0.75rem" }}
           >
             <li data-element="guide.path.1" style={{ margin: 0 }}>
               <Link href="/#press" style={chip}>
