@@ -25,9 +25,13 @@ export default async function Home() {
     <main className="pad">
       <Scene className="hero">
         <Layer depth={0.2}>
-          <div data-element="home.line">
-            <Line era={era} />
-          </div>
+          {/* The headline is the line itself. The heading carries the words in
+              the current ink; the line keeps its own size and copy. */}
+          <h1 data-element="home.headline" className="declarative" style={{ margin: 0, color: "var(--era-ink)" }}>
+            <div data-element="home.line">
+              <Line era={era} />
+            </div>
+          </h1>
         </Layer>
       </Scene>
       <Scene>
