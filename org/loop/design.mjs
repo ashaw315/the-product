@@ -41,6 +41,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { connect } from "../lib/db.mjs";
 import { liveModel, rehearsalModel } from "../lib/model.mjs";
+import { dollars, recordSpend } from "../lib/spend.mjs";
 import {
   DESIGN_DIRECTOR,
   ERA_SCHEMA,
@@ -584,13 +585,16 @@ async function main() {
   const [command, target] = process.argv.slice(2);
   const rehearsal = process.argv.includes("--rehearsal");
   const db = connect();
+  // The model the step used, so what its calls cost is recorded even when the
+  // step fails partway.
+  let used = null;
   try {
     if (command === "save") return await save(db, target);
     const sprint = Number(target);
     // Sprint 0's composition can be checked (CI does), nothing else of it.
     const lowest = command === "compose" ? 0 : 1;
     if (!Number.isInteger(sprint) || sprint < lowest) throw new Error("Usage: node design.mjs <plan|save|era-file|compose|fallback|carry|repair> <sprint>");
-    const model = () => (rehearsal ? rehearsalModel() : liveModel());
+    const model = async () => (used = rehearsal ? rehearsalModel() : await liveModel());
     if (command === "plan") {
       const out = await plan(db, sprint, await model());
       writeFileSync(arg("out", "design.json"), JSON.stringify(out, null, 2));
@@ -604,6 +608,16 @@ async function main() {
     console.error(error.message);
     process.exitCode = 1;
   } finally {
+    const usd = used?.usage.usd ?? 0;
+    if (usd > 0) {
+      const stage = command === "compose" ? "compose" : "design";
+      try {
+        await recordSpend(db, { sprint: Number(target), stage, usd });
+        console.log(`Spent ${dollars(usd)} on the ${stage === "compose" ? "composition check" : "design"}.`);
+      } catch (error) {
+        console.log(`::warning::What the ${stage} step spent (${dollars(usd)}) was not recorded: ${error.message}`);
+      }
+    }
     await db.end();
   }
 }

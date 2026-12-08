@@ -92,6 +92,8 @@ due every week through Sprint 53.
 - **Board:** every run brings the team's board, a GitHub project, up to date
   with the record: each ticket a card in Planned, Built, Shipped or Dropped
   (with the `BOARD_TOKEN` secret).
+- **Spend:** every call that costs money is written to a ledger, and builds
+  stop once the run has spent $115.
 - **Status:** every run writes a one-line status. A failed run, a closed pull
   request or a sprint still unshipped a day after it was due sends an email the
   same day (`RESEND_API_KEY` and `ALERT_EMAIL`).

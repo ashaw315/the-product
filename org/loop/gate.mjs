@@ -3,9 +3,13 @@
 // what, if anything, to do today.
 //
 // Outputs: action (plan | build | wait | rebalance | fallback | strip | ship |
-// blocked | idle | done),
+// blocked | idle | done | stopped),
 // sprint, due, missing (comma-separated sprint numbers that should have
 // shipped by now), and pr (the pull request number, when there is one).
+//
+// Once the run has spent its stop (lib/spend.mjs), a plan or a build becomes
+// "stopped" and a rebalance becomes the fallback; a sprint already built
+// still merges and ships.
 //
 // Needs DATABASE_URL and, for the pull request's state, GH_TOKEN and
 // GITHUB_REPOSITORY.
@@ -13,6 +17,7 @@
 import { connect } from "../lib/db.mjs";
 import { calendar, nextStep, stripSubject } from "./calendar.mjs";
 import { gh, setOutput, summary } from "./lib.mjs";
+import { applySpendStop, dollars, spentSoFar, SPEND_STOP } from "../lib/spend.mjs";
 
 const db = connect();
 try {
@@ -51,7 +56,9 @@ try {
     );
   }
 
-  const step = nextStep(new Date(process.env.LOOP_NOW || Date.now()), { ...row, pr, check }, calendar());
+  const spent = await spentSoFar(db);
+  const due = nextStep(new Date(process.env.LOOP_NOW || Date.now()), { ...row, pr, check }, calendar());
+  const step = applySpendStop(due, spent);
   setOutput("action", step.action);
   setOutput("sprint", step.sprint);
   setOutput("due", step.due);
@@ -61,7 +68,8 @@ try {
     `Calendar: Sprint ${step.due} is due. Planned ${row.planned}, built ${row.built}, shipped ${row.shipped}. ` +
       (check ? `Composition: check ${check.attempt}, ${check.balanced ? "balanced" : "not balanced"}. ` : "") +
       (pr?.ci ? `Checks: ${pr.ci}. ` : "") +
-      `Today: ${step.action}${["idle", "done"].includes(step.action) ? "" : ` Sprint ${step.sprint}`}.` +
+      `Spent ${dollars(spent)} of the ${dollars(SPEND_STOP)} stop${step.action === due.action ? "" : `, so ${due.action} becomes ${step.action}`}. ` +
+      `Today: ${step.action}${["idle", "done", "stopped"].includes(step.action) ? "" : ` Sprint ${step.sprint}`}.` +
       (step.missing.length ? ` Late: Sprint ${step.missing.join(", ")}.` : ""),
   );
 } catch (error) {
