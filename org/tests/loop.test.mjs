@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { calendar, dueSprint, nextStep, sprintStart, stripSubject, LAST_SPRINT } from "../loop/calendar.mjs";
-import { brief, budgetFor, isEraStart, BUDGET, ERA_SPRINT_BUDGET } from "../loop/build-prompt.mjs";
+import { brief, budgetFor, isEraStart, BUDGET, BUILD_OUT_BUDGET, ERA_SPRINT_BUDGET } from "../loop/build-prompt.mjs";
 import { prBody, prTitle } from "../loop/pr-body.mjs";
 import { ticketsInCommits } from "../loop/finish-build.mjs";
 import { needsAlert, statusLine } from "../loop/status.mjs";
@@ -87,6 +87,8 @@ test("after the last sprint ships, the loop is done", () => {
 
 test("an era's first sprint has the lower spend ceiling", () => {
   assert.deepEqual([1, 2, 4, 5, 9, 49, 53].map(isEraStart), [false, false, false, true, true, true, false]);
+  assert.equal(budgetFor(2), BUILD_OUT_BUDGET);
+  assert.equal(budgetFor(3), BUDGET);
   assert.equal(budgetFor(4), BUDGET);
   assert.equal(budgetFor(5), ERA_SPRINT_BUDGET);
   assert.ok(ERA_SPRINT_BUDGET < BUDGET);

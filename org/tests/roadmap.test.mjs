@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { withStatus, requiredNewFeatures, roadmapForPlan, checkFeatures, formatId, isSpineRoute, knownRoutes, RECORD_ROUTES } from "../lib/roadmap.mjs";
+import { withStatus, requiredNewFeatures, BUILD_OUT_FEATURES, STEADY_FEATURES, roadmapForPlan, checkFeatures, formatId, isSpineRoute, knownRoutes, RECORD_ROUTES } from "../lib/roadmap.mjs";
 import { PRODUCT } from "../lib/prompts/company.mjs";
 import { candidatesFor, confirmPick } from "../lib/targets.mjs";
 
@@ -21,10 +21,13 @@ test("roadmap status comes from events, never from edits", () => {
   assert.equal(items[1].carried, 1);
 });
 
-test("each sprint plans one more new feature than the sprint before", () => {
+test("Sprint 2 builds the product out, then each sprint plans a steady number", () => {
   assert.equal(requiredNewFeatures([], 1), 1);
-  assert.equal(requiredNewFeatures([item("R-0001", 1)], 2), 2);
-  assert.equal(requiredNewFeatures([item("R-0001", 1), item("R-0002", 2), item("R-0003", 2)], 3), 3);
+  // Sprint 2 is the build-out; every sprint after it plans a steady number.
+  assert.equal(requiredNewFeatures([item("R-0001", 1), item("R-0002", 1)], 2), BUILD_OUT_FEATURES);
+  assert.equal(BUILD_OUT_FEATURES, 20);
+  assert.equal(requiredNewFeatures([item("R-0001", 1), item("R-0002", 2), item("R-0003", 2)], 3), STEADY_FEATURES);
+  assert.equal(requiredNewFeatures([], 40), STEADY_FEATURES);
   assert.equal(formatId(7), "R-0007");
 });
 
