@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import { planSprint } from "../lib/planner.mjs";
 import { rehearsalModel } from "../lib/model.mjs";
-import { withStatus } from "../lib/roadmap.mjs";
+import { BUILD_OUT_FEATURES, withStatus } from "../lib/roadmap.mjs";
 import { planSchema } from "../lib/schemas.mjs";
 import { releaseStore, tagFor, slugFor } from "../lib/release.mjs";
 
@@ -49,7 +49,7 @@ test("unbuilt roadmap items carry forward ahead of the update and new work", asy
   assert.equal(plan.tickets[0].roadmap_id, "R-0001");
   assert.equal(plan.tickets[0].priority, "P0");
   assert.match(plan.tickets[0].description, /^Carried forward from Sprint 1\./);
-  assert.equal(plan.newItems.length, 2, "one more than the sprint before");
+  assert.equal(plan.newItems.length, BUILD_OUT_FEATURES, "Sprint 2 is the build-out");
   assert.deepEqual(plan.carried, ["R-0001"]);
   assert.equal(plan.update, null, "no eligible element: the only one was updated last sprint");
 });

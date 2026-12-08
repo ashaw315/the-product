@@ -16,9 +16,12 @@
 //       the homepage, and the check is written to the database. Outputs
 //       balanced, attempt and notes.
 //   node design.mjs fallback <sprint> [--strip]
-//       After the last unbalanced check: sets the branch back to main's pages
-//       and keeps the update and the design director's rebalance fixes to the
-//       pages that stay, in new commits. Outputs the carried tickets.
+//       After the last unbalanced check: sets back only the features on the
+//       pages the check still flagged (and any feature sharing a file with
+//       them) and keeps the rest. When that keeps nothing, or doesn't hold,
+//       sets the branch back to main's pages and keeps the update and the
+//       design director's rebalance fixes to the pages that stay, in new
+//       commits. Outputs the carried tickets.
 //       With --strip, after the fallback's own checks failed: sets the update
 //       back too, so the sprint merges with only its record.
 //   node design.mjs carry <sprint> --tickets PM-5-2,PM-5-3
@@ -314,19 +317,27 @@ async function fallback(db, sprint, { strip = false } = {}) {
     .filter(Boolean)
     .map((l) => l.split(/\s+/))
     .filter(([, f]) => !RECORD_PATHS.test(f));
-  for (const [status, file] of changed) {
-    if (status.startsWith("A")) git(["rm", "-q", "--", file]);
-    else git(["checkout", "origin/main", "--", file]);
-  }
   const subjects = sprintWork(git(["log", "--reverse", "--format=%H %s", "origin/main..HEAD"]).split("\n").filter(Boolean), sprint);
   const built = ticketsInCommits(subjects.map((l) => l.slice(41)), sprint);
   if (strip) {
+    for (const [status, file] of changed) {
+      if (status.startsWith("A")) git(["rm", "-q", "--", file]);
+      else git(["checkout", "origin/main", "--", file]);
+    }
     // The features carried when the fallback first ran; only the update goes now.
     git(["commit", "--allow-empty", "-m", stripSubject(sprint), "-m", "The sprint's checks did not pass with the update laid on main's pages. The update is set back too; the sprint ships its record."]);
     setOutput("carried", "");
     setOutput("kept", "");
     console.log(`Sprint ${sprint} sets its update back too and ships its record.`);
     return;
+  }
+  // First try to keep what was balanced: set back only the features on the
+  // pages the last check still found out of balance. A big sprint then loses
+  // only the work that failed, not everything it built.
+  if (await partialFallback(db, sprint, { tickets, update, subjects })) return;
+  for (const [status, file] of changed) {
+    if (status.startsWith("A")) git(["rm", "-q", "--", file]);
+    else git(["checkout", "origin/main", "--", file]);
   }
   git(["commit", "--allow-empty", "-m", `Sprint ${sprint}: set the pages back to main`, "-m", "The design director found the sprint out of balance after three checks. The update and the rebalance fixes are kept; the features carry to the next sprint."]);
 
@@ -353,6 +364,79 @@ async function fallback(db, sprint, { strip = false } = {}) {
   setOutput("kept", kept ? update.id : "");
   setOutput("fixes", fixes);
   console.log(`Sprint ${sprint} falls back: ${kept ? `${update.id} kept` : "no update kept"}, ${fixes} rebalance fixes kept, ${carried.length} features carried.`);
+}
+
+// The features to set back: those on the routes the last check flagged, and
+// any other feature that changed a file one of them changed, so no file is
+// left half built. byTicket: [{ id, kind, route, files }].
+export function featuresToDrop(byTicket, flagged) {
+  const features = byTicket.filter((t) => t.kind === "feature");
+  const drop = new Set(features.filter((t) => flagged.includes(t.route)).map((t) => t.id));
+  let grew = true;
+  while (grew) {
+    grew = false;
+    const files = new Set(features.filter((t) => drop.has(t.id)).flatMap((t) => t.files));
+    for (const t of features) {
+      if (!drop.has(t.id) && t.files.some((f) => files.has(f))) {
+        drop.add(t.id);
+        grew = true;
+      }
+    }
+  }
+  return features.filter((t) => drop.has(t.id)).map((t) => t.id);
+}
+
+// Sets back only the features on the pages still out of balance, keeps the
+// rest of the sprint, and lays the update back on top if it shared a file with
+// them. Returns false, changing nothing, when that would keep no feature, set
+// back none, or leave an import pointing at nothing; the whole sprint then
+// falls back as before.
+async function partialFallback(db, sprint, { tickets, update, subjects }) {
+  const [check] = await db.query(
+    `select notes from compositions where sprint_number = $1 and not fallback order by attempt desc limit 1`,
+    [sprint],
+  );
+  const flagged = (check?.notes?.rebalance ?? []).map((r) => r.route);
+  if (!flagged.length) return false;
+  const commitsOf = (id) => subjects.filter((l) => new RegExp(`^${id}(?!\\d)`).test(l.slice(41))).map((l) => l.slice(0, 40));
+  const filesOf = (shas) => [
+    ...new Set(shas.flatMap((sha) => git(["diff-tree", "--no-commit-id", "--name-only", "--no-renames", "-r", sha]).split("\n").filter((f) => f && !RECORD_PATHS.test(f)))),
+  ];
+  const byTicket = tickets.map((t) => ({ id: t.id, kind: t.kind, route: t.route, files: filesOf(commitsOf(t.id)) }));
+  const built = byTicket.filter((t) => t.kind === "feature" && t.files.length);
+  const drop = featuresToDrop(built, flagged);
+  if (!drop.length || drop.length === built.length) return false;
+
+  const start = git(["rev-parse", "HEAD"]);
+  const files = [...new Set(built.filter((t) => drop.includes(t.id)).flatMap((t) => t.files))];
+  for (const file of files) {
+    if (has("origin/main", file)) git(["checkout", "origin/main", "--", file]);
+    else git(["rm", "-q", "--ignore-unmatch", "--", file]);
+  }
+  const kept = built.filter((t) => !drop.includes(t.id)).map((t) => t.id);
+  git(["commit", "--allow-empty", "-m", `Sprint ${sprint}: set the pages back to main`, "-m", `The design director still found ${flagged.join(", ")} out of balance after three checks. The features there carry to the next sprint (${drop.join(", ")}); the rest of the sprint is kept (${kept.join(", ")}).`]);
+  let keptUpdate = false;
+  try {
+    const shared = update && byTicket.find((t) => t.id === update.id).files.some((f) => files.includes(f));
+    if (shared) {
+      for (const sha of commitsOf(update.id)) git(["cherry-pick", "-x", "-X", "theirs", "--allow-empty", sha]);
+    }
+    keptUpdate = Boolean(update);
+    const missing = missingImports(git(["diff", "--name-only", "--no-renames", "origin/main"]).split("\n").filter(Boolean));
+    if (missing.length) throw new Error(`Imports point at nothing: ${missing.join(", ")}`);
+  } catch (error) {
+    try {
+      git(["cherry-pick", "--abort"]);
+    } catch {}
+    git(["reset", "-q", "--hard", start]);
+    console.log(`Setting back only the unbalanced pages did not hold (${error.message}); the whole sprint falls back.`);
+    return false;
+  }
+  setOutput("carried", drop.join(","));
+  setOutput("kept", keptUpdate ? update.id : "");
+  setOutput("fixes", 0);
+  console.log(`Sprint ${sprint} falls back on ${flagged.join(", ")} only: ${drop.length} features carried, ${kept.length} kept${keptUpdate ? `, ${update.id} kept` : ""}.`);
+  return true;
 }
 
 // The record's problems, by route: "<route>: <what failed>" or "<path>: HTTP n".
