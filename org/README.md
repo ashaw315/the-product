@@ -29,8 +29,9 @@ is written and the next run plans the sprint again.
 
 ## The rules
 
-- **The roadmap grows by one.** Each sprint plans one more new feature than the
-  sprint before. Each feature names its page and what it builds on: a roadmap
+- **The roadmap grows.** Sprint 2 is the build-out: 20 new features, the bulk
+  of the product. Every sprint after it plans 8 new features, on top of what it
+  carries. Each feature names its page and what it builds on: a roadmap
   item, a page that exists, or a feature planned earlier in the same sprint.
 - **Nothing is taken away.** Roadmap items, their events, elements, readings,
   updates, restatements and requirements are append-only in the database.

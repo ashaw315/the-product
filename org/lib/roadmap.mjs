@@ -49,9 +49,19 @@ export function withStatus(items, events) {
   });
 }
 
+// New features a sprint's plan must hold. The product launched almost empty,
+// so Sprint 2 is the build-out: the bulk of the product in one sprint, to give
+// every later sprint something to build on and push against. After it, each
+// sprint plans a steady number, on top of what it carries. (Sprint 1 planned
+// one more than Sprint 0's none.)
+export const BUILD_OUT_SPRINT = 2;
+export const BUILD_OUT_FEATURES = 20;
+export const STEADY_FEATURES = 8;
+
 export function requiredNewFeatures(items, sprintNumber) {
-  const previous = items.filter((i) => i.sprint_planned === sprintNumber - 1).length;
-  return previous + 1;
+  if (sprintNumber === BUILD_OUT_SPRINT) return BUILD_OUT_FEATURES;
+  if (sprintNumber > BUILD_OUT_SPRINT) return STEADY_FEATURES;
+  return items.filter((i) => i.sprint_planned === sprintNumber - 1).length + 1;
 }
 
 // The roadmap as the plan reads it. Unbuilt items and items from the last
