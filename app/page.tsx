@@ -1,5 +1,5 @@
 import { getSprintCount } from "@/lib/product-metrics";
-import { Deprecated, Layer, Line, Reveal, Reversal, Scaffold, Scene, eraForSprint } from "@/design";
+import { Deprecated, Layer, Line, Reveal, Reversal, Scene, eraForSprint } from "@/design";
 import { PressSection } from "./components/PressSection";
 import { readTally } from "./components/read-store";
 
@@ -56,7 +56,25 @@ export default async function Home() {
               <Deprecated era={era} sprint={1} />
               {/* The pill sits 24px clear of the Deprecated band above it. */}
               <div data-element="home.scaffold.building" style={{ marginTop: "24px" }}>
-                <Scaffold label="Building" />
+                {/* Growth's update sits over the original stamp, square to the
+                    grid at the width of its column. The original stays beneath
+                    it, marked as deprecated, with no accent color. */}
+                <Reversal sprint={2} department="Growth">
+                  <p
+                    data-element="home.scaffold.building.update"
+                    style={{ margin: 0, color: "var(--era-ink)", whiteSpace: "normal" }}
+                  >
+                    Built, and still being built: the product&apos;s shipped work, and what is still in progress.
+                  </p>
+                </Reversal>
+                <Deprecated era={era} sprint={2} />
+                <span
+                  data-element="home.scaffold.building.original"
+                  className="scaffold"
+                  style={{ background: "var(--era-second)", color: "var(--era-ink)" }}
+                >
+                  Building
+                </span>
               </div>
             </div>
           </div>
