@@ -1,0 +1,31 @@
+import { Reveal, Scene } from "@/design";
+import { READING_ORDER } from "../components/reading-order";
+
+// The reading order: the pages a new visitor should read, in order, each with
+// one plain sentence. The list is set in one column, with room between entries.
+export default function ReadingOrder() {
+  return (
+    <main className="pad" data-element="reading-order.page">
+      <Scene>
+        <Reveal>
+          <h1 className="heading" style={{ margin: 0, color: "var(--era-ink)" }}>
+            Reading order
+          </h1>
+          <ol
+            data-element="reading-order.list"
+            style={{ margin: "var(--space) 0 0", padding: 0, listStyle: "none", maxWidth: "40rem" }}
+          >
+            {READING_ORDER.map((p, i) => (
+              <li key={p.href} data-element={`reading-order.${i + 1}`} style={{ margin: "0 0 calc(var(--space) * 1.25)" }}>
+                <p className="label" style={{ margin: 0, color: "var(--era-ink)" }}>
+                  {p.label}
+                </p>
+                <p style={{ margin: "0.25rem 0 0", color: "var(--era-ink)" }}>{p.sentence}</p>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
+      </Scene>
+    </main>
+  );
+}
