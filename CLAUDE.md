@@ -101,7 +101,8 @@ want isn't exposed, derive it in your own component from what exists — do not 
 - Parts: build every page from the parts in `@/design`: `PageHeader` (eyebrow,
   title, lede), `Section`, `Figures` and `Figure` for live figures, `Cards` and
   `Card`, `Rows` and `Row` for lists, `Badge` for a status, `Empty` for an empty
-  list, `More` for an onward link, and `longDate` for dates. Buttons are a
+  list, `More` for an onward link, and `longDate` for dates (`shortDate` where a
+  column is narrow). Buttons are a
   `<button className="button">` (`button-quiet` for a second action) and a
   choice of answers is a `<fieldset className="choices">` of radio labels. Each
   part passes a `data-element` id through to what it renders. Compose the
