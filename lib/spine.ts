@@ -1,12 +1,15 @@
 import { sql } from "./db";
 
-// /changelog — every release note, newest first.
+// /changelog — every shipped sprint, newest first. A sprint's release notes are
+// written by the next sprint's plan and stored on that next row, so they are
+// read from number + 1 and stay empty until that plan lands.
 export async function getReleaseNotes() {
   return sql`
-    select number, release_notes, created_at
-    from sprints
-    where number > 0 and release_notes is not null
-    order by number desc
+    select s.number, s.prd->>'title' as title, s.shipped_at, n.release_notes
+    from sprints s
+    left join sprints n on n.number = s.number + 1
+    where s.number > 0 and s.shipped_at is not null
+    order by s.number desc
   `;
 }
 
@@ -112,6 +115,24 @@ export async function getAnnouncements() {
     from announcements
     order by sprint_number desc
   `;
+}
+
+// /press — roadmap items that were announced for a sprint but carried to the
+// next one, so a release can note what moved. Empty if the tables are missing.
+export async function getCarriedItems(): Promise<
+  { sprint_number: number; title: string; department: string }[]
+> {
+  try {
+    return (await sql`
+      select distinct on (e.sprint_number, i.id) e.sprint_number, i.title, i.department
+      from roadmap_events e
+      join roadmap_items i on i.id = e.item_id
+      where e.event = 'carried'
+      order by e.sprint_number, i.id
+    `) as { sprint_number: number; title: string; department: string }[];
+  } catch {
+    return [];
+  }
 }
 
 // Whether the company has published a release yet (the footer links to /press
