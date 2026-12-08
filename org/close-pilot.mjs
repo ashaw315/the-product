@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 // Closes the pilot, once: the sprints shipped before the count began again at
-// Sprint 1. The pilot is kept whole, and what it built becomes Sprint 0, the
-// foundation the new count starts from.
+// Sprint 1. The pilot's whole record is copied into the pilot schema, then the
+// live tables are cleared and Sprint 0 and the foundation seeded again, so
+// Sprint 1 plans from the site as it stands and nothing the pilot planned.
 //
 //   node close-pilot.mjs database
 //       Says what would move. Changes nothing.
 //   node close-pilot.mjs database --confirm close-pilot
-//       Runs db/close-pilot.sql in one transaction. Needs DATABASE_URL with
-//       the owner's role. Save a copy of the database first (a Neon branch).
+//       Runs db/close-pilot.sql, then the reset (org/lib/setup.mjs), in one
+//       transaction: if any step fails, nothing changes. Needs DATABASE_URL
+//       with the owner's role. Save a copy of the database first (a Neon
+//       branch).
 //
 //   node close-pilot.mjs github --sprints 2
 //       Says what would move on GitHub. Changes nothing.
@@ -27,6 +30,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { connect } from "./lib/db.mjs";
+import { resetStatements } from "./lib/setup.mjs";
 import { tagFor } from "./lib/release.mjs";
 import { graphql } from "./loop/board.mjs";
 
@@ -84,17 +88,24 @@ async function database({ confirm }) {
       return;
     }
     const sql = readFileSync(fileURLToPath(new URL("../db/close-pilot.sql", import.meta.url)), "utf8");
-    await db.transaction((tx) => tx.query(sql));
+    await db.transaction(async (tx) => {
+      await tx.query(sql);
+      console.log("Copied the pilot's record into the pilot schema.");
+      for (const { label, sql: step } of resetStatements()) {
+        await tx.query(step);
+        console.log(`Applied ${label}.`);
+      }
+    });
     const [after] = await db.query(`
       select (select sprints from pilot.about) as pilot,
              (select count(*)::int from sprints) as sprints,
              (select count(*)::int from elements) as elements,
              (select count(*)::int from roadmap_items) as roadmap,
-             (select count(*)::int from staff) as staff`);
+             (select coalesce(sum(usd), 0)::numeric(10,2) from loop.spend) as spent`);
     console.log(
       `Closed the pilot: its ${after.pilot} sprints are kept in the pilot schema. ` +
-        `Sprint 0 now holds ${after.elements} elements, ${after.roadmap} roadmap items and ${after.staff} staff; ` +
-        `the next sprint planned is Sprint 1.`,
+        `Sprint 0 holds the foundation's ${after.elements} elements and ${after.roadmap} roadmap items; ` +
+        `the run has spent $${after.spent}. The next sprint planned is Sprint 1.`,
     );
   } finally {
     await db.end();

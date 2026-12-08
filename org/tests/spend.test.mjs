@@ -11,6 +11,10 @@ import {
   recordSpend,
   spentSoFar,
   SPEND_STOP,
+  aheadOfPace,
+  paceFor,
+  PACE_MODEL,
+  RUN_TARGET,
 } from "../lib/spend.mjs";
 import { runsFrom } from "../loop/build-cost.mjs";
 import { needsAlert } from "../loop/status.mjs";
@@ -104,4 +108,15 @@ test("the first day at the stop sends the alert, and the days after it do not", 
   assert.equal(needsAlert({ ...day, firstStop: true }), true);
   assert.equal(needsAlert({ ...day, firstStop: false }), false);
   assert.equal(needsAlert(day), false);
+});
+
+test("planning falls back to the cheaper model only while the run is ahead of its pace", () => {
+  assert.equal(PACE_MODEL, "claude-haiku-5-5");
+  assert.equal(paceFor(53), RUN_TARGET + 5);
+  assert.ok(RUN_TARGET + 5 < SPEND_STOP, "the pace reaches its end under the stop");
+  // Sprint 1's build-out costs more than a steady week, and stays under pace.
+  assert.equal(aheadOfPace(2, 1.85 + 0.15 + 5), false);
+  assert.equal(aheadOfPace(10, 30), true);
+  assert.equal(aheadOfPace(30, 55), false);
+  assert.equal(aheadOfPace(52, 104), true);
 });

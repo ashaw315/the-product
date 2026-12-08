@@ -56,8 +56,8 @@ requirements and the design moves.
 
 ## The rules
 
-- **The roadmap grows.** Sprint 2 is the build-out: 20 new features, the bulk
-  of the product. Every sprint after it plans 8 new features, on top of what it
+- **The roadmap grows.** Sprint 1 is the build-out: 20 new features, the bulk
+  of the product. Every sprint after it plans 15 new features, on top of what it
   carries. Each feature names its page and what it builds on: a roadmap
   item, a page that exists, or a feature planned earlier in the same sprint.
 - **Nothing is taken away.** Roadmap items, their events, elements, readings,
@@ -95,8 +95,11 @@ node prologue.mjs --data run-1.json --no-upload --out out   # the prologue, kept
 `plan.mjs` needs `DATABASE_URL` and `ANTHROPIC_API_KEY`. With `--rehearsal`,
 the planning calls are answered from the sprint's own context, so the whole
 pipeline runs without the API. `rehearse.mjs` runs only against a local
-database. The planning model is `claude-haiku-5-5`; set `PLAN_MODEL` to use
-another.
+database. The sprint workflow plans on `claude-sonnet-5-5` (`PLAN_MODEL`; without it,
+`claude-haiku-5-5`). When the run's spend is ahead of its pace (a straight line
+to $100 over 53 sprints, plus $5), a sprint is planned on `claude-haiku-5-5`
+instead (`lib/spend.mjs`), and the next sprint under pace goes back to
+`PLAN_MODEL`. Every sprint is built on `claude-haiku-5-5`.
 
 ## The record
 
@@ -257,14 +260,13 @@ node close-pilot.mjs github --sprints 2 --confirm close-pilot
 
 or the `close-pilot` workflow, which runs both. Save the database's data first.
 
-The database step (`db/close-pilot.sql`, one transaction) copies every table to
-the `pilot` schema, append-only, so the pilot's weeks stay whole, and records the
-move in `pilot.about`. What the pilot built becomes Sprint 0: its roadmap,
-elements, staff, role models, latest readings, test results, captures and the
-last of its documents. Its sprints, tickets, reviews, design checks, status
-lines and posts leave the live tables; the launch release stays as Sprint 0's.
-The pilot's spend carries into the ledger as Sprint 0's, so the spend stop
-still counts it.
+The database step runs `db/close-pilot.sql` and then the reset (`lib/setup.mjs`)
+in one transaction. It copies every table to the `pilot` schema, append-only,
+so the pilot's weeks stay whole, and records the move in `pilot.about`. The
+spend ledger keeps every row, filed under Sprint 0, so the spend stop still
+counts the pilot. Then the live tables are cleared and Sprint 0 and the
+foundation are seeded again: Sprint 1 plans from the site's elements as they
+stand (`db/seed-foundation.sql`) and from nothing the pilot planned.
 
 The GitHub step moves each pilot week's release, with all its files, from
 `sprint-NNNN` to `pilot-NN` ("Pilot, week N"), renames its branch to
@@ -272,8 +274,8 @@ The GitHub step moves each pilot week's release, with all its files, from
 starts a new one. The repository's own copies are `ledger/pilot-NN.json` and
 `public/archive/pilot-NN`, listed under `pilot` in the archive's manifest.
 
-After the pilot, Brand's release for Sprint 1 announces the launch after the
-pilot, and Sprint 1 plans the steady number of features.
+Sprint 1 is the build-out: it builds 20 features on the larger budget, and
+every sprint after it builds 15.
 
 `node rehearse.mjs --pilot 2 --sprints 5` rehearses two pilot weeks, the close
 and five sprints after it.
@@ -283,7 +285,7 @@ and five sprints after it.
 `db/schema.sql` creates the base tables and `db/seed-sprint-0.sql` writes
 Sprint 0. The migrations in `db/migrations/` add the planning tables and the
 loop's columns and status table, in order, and `db/seed-foundation.sql` adds the
-homepage's elements. Each can be run more than once (`lib/setup.mjs`).
+site's elements. Each can be run more than once (`lib/setup.mjs`).
 
 `003_record.sql` adds the ledger, the captures' checksums, the feature store
 (`store.collections` and `store.entries`: append-only, structured values only,

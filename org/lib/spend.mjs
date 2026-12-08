@@ -15,6 +15,18 @@ export const SPEND_STOP = 115;
 // The migration writes the same amount as the ledger's first row.
 export const BEFORE_LEDGER = 1;
 
+// The run's pace. Planning runs on the planning model (PLAN_MODEL) while the
+// run is on pace to spend about RUN_TARGET by its last sprint; a sprint that
+// starts ahead of that pace, by more than PACE_SLACK, is planned on
+// PACE_MODEL instead, so the run still reaches its last sprint under the stop.
+export const RUN_TARGET = 100;
+export const PACE_SLACK = 5;
+export const PACE_MODEL = "claude-haiku-5-5";
+
+// What the run may have spent by the start of a sprint and stay on pace.
+export const paceFor = (sprint, lastSprint = 53) => (RUN_TARGET * sprint) / lastSprint + PACE_SLACK;
+export const aheadOfPace = (sprint, spent, lastSprint = 53) => spent > paceFor(sprint, lastSprint);
+
 // The smallest ceiling worth starting a build with.
 export const MIN_BUILD = 0.05;
 
@@ -23,6 +35,7 @@ export const MIN_BUILD = 0.05;
 export const PRICES = {
   "claude-haiku-5-5": { input: 0.1, output: 0.5, long: { after: 100_000, input: 0.5, output: 2.5 } },
   "claude-haiku-4-5": { input: 1, output: 5 },
+  "claude-sonnet-5-5": { input: 2, output: 10 },
 };
 // A model missing from the table is counted at a high rate, so the stop errs
 // early rather than late.

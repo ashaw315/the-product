@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { planSprint } from "../lib/planner.mjs";
 import { rehearsalModel } from "../lib/model.mjs";
 import { rehearse } from "../lib/rehearsal.mjs";
-import { BUILD_OUT_FEATURES, withStatus } from "../lib/roadmap.mjs";
+import { BUILD_OUT_FEATURES, STEADY_FEATURES, withStatus } from "../lib/roadmap.mjs";
 import { planSchema } from "../lib/schemas.mjs";
 import { releaseStore, tagFor, slugFor } from "../lib/release.mjs";
 
@@ -16,14 +16,14 @@ const foundation = [
 
 const fresh = () => ({ sprints: [sprint0], last: sprint0, vision: sprint0.vision, restatements: [], items: [], elements: foundation, updates: [] });
 
-test("Sprint 1 is planned by Essence with an update, one new feature and two reviews", async () => {
+test("Sprint 1 is planned by Essence: the build-out, with an update and two reviews", async () => {
   const plan = await planSprint({ state: fresh(), model: rehearsalModel() });
   assert.equal(plan.sprintNumber, 1);
   assert.equal(plan.department, "Essence");
   assert.equal(plan.prd.vision_statement, "Built for what comes next.");
-  assert.deepEqual(plan.tickets.map((t) => t.kind), ["update", "feature"]);
+  assert.deepEqual(plan.tickets.map((t) => t.kind), ["update", ...Array(BUILD_OUT_FEATURES).fill("feature")]);
   assert.equal(plan.update.element_id, "home.metrics", "the line is never a target");
-  assert.equal(plan.newItems.length, 1);
+  assert.equal(plan.newItems.length, BUILD_OUT_FEATURES, "Sprint 1 is the build-out");
   assert.equal(plan.newItems[0].id, "R-0001");
   assert.equal(plan.requirements.length, plan.tickets.length * 2);
   assert.deepEqual(new Set(plan.requirements.map((r) => r.department)), new Set(["Growth", "Brand"]));
@@ -50,7 +50,7 @@ test("unbuilt roadmap items carry forward ahead of the update and new work", asy
   assert.equal(plan.tickets[0].roadmap_id, "R-0001");
   assert.equal(plan.tickets[0].priority, "P0");
   assert.match(plan.tickets[0].description, /^Carried forward from Sprint 1\./);
-  assert.equal(plan.newItems.length, BUILD_OUT_FEATURES, "Sprint 2 is the build-out");
+  assert.equal(plan.newItems.length, STEADY_FEATURES, "every sprint after the build-out plans the steady number");
   assert.deepEqual(plan.carried, ["R-0001"]);
   assert.equal(plan.update, null, "no eligible element: the only one was updated last sprint");
 });

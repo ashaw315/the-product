@@ -1,13 +1,16 @@
 // The model behind the planning calls.
 //
 // liveModel() calls the Claude API (Claude Haiku 5.5 unless PLAN_MODEL says
-// otherwise). When that model is unavailable or overloaded, the call is made
-// once more with the fallback model (FALLBACK_MODEL). rehearsalModel() answers the same calls from the sprint's own
+// otherwise). When that model is unavailable, overloaded or declines a call,
+// the call is made once more with the fallback model (FALLBACK_MODEL).
+// paceModel() is liveModel() for a sprint: on the planning model while the run
+// is on pace, on PACE_MODEL when it is ahead (lib/spend.mjs). rehearsalModel() answers the same calls from the sprint's own
 // context, deterministically and without the API, so the whole job can be run
 // end to end against a test database at no cost.
 
 import { rehearse } from "./rehearsal.mjs";
-import { callCost } from "./spend.mjs";
+import { aheadOfPace, callCost, dollars, PACE_MODEL, paceFor, spentSoFar } from "./spend.mjs";
+import { LAST_SPRINT } from "../loop/calendar.mjs";
 
 export const DEFAULT_MODEL = "claude-haiku-5-5";
 export const DEFAULT_FALLBACK_MODEL = "claude-haiku-4-5";
@@ -80,12 +83,18 @@ export async function liveModel({
       return { response, blocks };
     };
 
+    const canFallBack = fallback && fallback !== model;
     let result;
     try {
       result = await turn(model);
     } catch (error) {
-      if (!fallback || fallback === model || !shouldFallBack(error)) throw error;
+      if (!canFallBack || !shouldFallBack(error)) throw error;
       console.log(`The ${task} call fell back to ${fallback} (${error.status}).`);
+      usage.fallbacks += 1;
+      result = await turn(fallback);
+    }
+    if (result.response.stop_reason === "refusal" && canFallBack) {
+      console.log(`The ${task} call was declined by ${model}; it fell back to ${fallback}.`);
       usage.fallbacks += 1;
       result = await turn(fallback);
     }
@@ -109,6 +118,20 @@ export async function liveModel({
   }
 
   return { name: model, call, usage };
+}
+
+// The planning model for a sprint, by the run's pace.
+export async function paceModel(db, sprint, { log = console.log } = {}) {
+  const planning = process.env.PLAN_MODEL || DEFAULT_MODEL;
+  const spent = await spentSoFar(db);
+  if (planning !== PACE_MODEL && aheadOfPace(sprint, spent, LAST_SPRINT)) {
+    log(
+      `The run has spent ${dollars(spent)}, ahead of its pace of ${dollars(paceFor(sprint, LAST_SPRINT))} ` +
+        `for Sprint ${sprint}, so this sprint is planned on ${PACE_MODEL}.`,
+    );
+    return liveModel({ model: PACE_MODEL });
+  }
+  return liveModel({ model: planning });
 }
 
 export function rehearsalModel() {

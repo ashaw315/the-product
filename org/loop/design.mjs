@@ -40,7 +40,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { connect } from "../lib/db.mjs";
-import { liveModel, rehearsalModel } from "../lib/model.mjs";
+import { paceModel, rehearsalModel } from "../lib/model.mjs";
 import { dollars, recordSpend } from "../lib/spend.mjs";
 import {
   DESIGN_DIRECTOR,
@@ -602,7 +602,7 @@ async function main() {
     // Sprint 0's composition can be checked (CI does), nothing else of it.
     const lowest = command === "compose" ? 0 : 1;
     if (!Number.isInteger(sprint) || sprint < lowest) throw new Error("Usage: node design.mjs <plan|save|era-file|compose|fallback|carry|repair> <sprint>");
-    const model = async () => (used = rehearsal ? rehearsalModel() : await liveModel());
+    const model = async () => (used = rehearsal ? rehearsalModel() : await paceModel(db, sprint));
     if (command === "plan") {
       const out = await plan(db, sprint, await model());
       writeFileSync(arg("out", "design.json"), JSON.stringify(out, null, 2));
