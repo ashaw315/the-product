@@ -77,8 +77,9 @@ export function recordAllowed({ status, file }, sprint) {
 
 // The era file. Kept here, not imported, because CI runs this file on its own.
 export const ERA_FILE = "design/eras-designed.json";
-const eraStarts = (sprint) => sprint >= 5 && (sprint - 1) % 4 === 0 && sprint <= 49;
-const eraOfSprint = (sprint) => Math.min(13, Math.max(1, Math.ceil(sprint / 4)));
+// Twelve eras of three sprints; eras 2 to 12 start at Sprints 4, 7 … 34.
+const eraStarts = (sprint) => sprint >= 4 && (sprint - 1) % 3 === 0 && sprint <= 34;
+const eraOfSprint = (sprint) => Math.min(12, Math.max(1, Math.ceil(sprint / 3)));
 
 // On an era's first sprint, the era file gains exactly that era's row, after
 // every row main has, which stay as they were.

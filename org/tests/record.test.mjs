@@ -108,7 +108,8 @@ test("writes the ledger's totals and the slider's manifest", () => {
   assert.deepEqual(manifest.sprints.map((s) => s.sprint), [4, 5]);
   assert.equal(manifest.sprints[1].routes["/specs/1"], "/archive/sprint-0004/specs/1");
   assert.equal(eraForSprint(0), 1);
-  assert.equal(eraForSprint(52), 13);
+  assert.equal(eraForSprint(33), 11);
+  assert.equal(eraForSprint(36), 12);
 });
 
 test("finds the last ledger before a sprint", () => {

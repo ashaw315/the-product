@@ -1,5 +1,5 @@
-// The identity of the product across its 52 sprints, as thirteen eras of four
-// sprints each. eras.json holds era 1 and the drafts for eras 2 to 13; each
+// The identity of the product across its 36 sprints, as twelve eras of three
+// sprints each. eras.json holds era 1 and the drafts for eras 2 to 12; each
 // later era is designed when it arrives and written to eras-designed.json,
 // which replaces its draft. Both are read-only for every build. DESIGN.md
 // explains each column and the rules the table keeps.
@@ -36,7 +36,7 @@ const DESIGNED = new Map(
   (designed.eras as Designed[]).filter((d) => d.source === "designed" && d.era).map((d) => [d.n, d.era as Era]),
 );
 
-/** The thirteen eras: each designed row where its era has one, else the draft. */
+/** The twelve eras: each designed row where its era has one, else the draft. */
 export const ERAS = (table.eras as Era[]).map((e) => DESIGNED.get(e.n) ?? e);
 
 /** Whether an era was designed on arrival, or uses its draft. */
@@ -48,21 +48,21 @@ export const LINE_BREAK: string[] = table.line_break;
 
 export const RULES: string[] = table.rules;
 
-/** Sprint 0 and Sprint 1 to 4 are era 1; Sprint 49 to 52 and the closing Sprint 53 are era 13. */
+/** Sprint 0 and Sprint 1 to 3 are era 1; Sprint 34 to 36, the last, are era 12. */
 export function eraForSprint(sprint: number): Era {
-  const n = Math.min(13, Math.max(1, Math.ceil(sprint / 4)));
+  const n = Math.min(12, Math.max(1, Math.ceil(sprint / 3)));
   return ERAS[n - 1];
 }
 
 /**
  * The public version of a sprint: the era is the major version and the
- * sprint's place in its era the minor, so Sprint 0 is 1.0, Sprint 6 is 2.2
- * and the closing Sprint 53 is 13.5. The footer shows it with the era's name.
+ * sprint's place in its era the minor, so Sprint 0 is 1.0, Sprint 6 is 2.3
+ * and the last, Sprint 36, is 12.3. The footer shows it with the era's name.
  */
 export function versionForSprint(sprint: number): string {
   const s = Math.max(0, Math.floor(sprint));
   const era = eraForSprint(s);
-  const minor = s === 0 ? 0 : s - (era.n - 1) * 4;
+  const minor = s === 0 ? 0 : s - (era.n - 1) * 3;
   return `${era.n}.${minor}`;
 }
 

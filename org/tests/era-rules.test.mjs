@@ -39,8 +39,8 @@ test("a designed row must leave the next draft still fitting", () => {
   assert.ok(eraProblems(e, drafts).length > 0);
 });
 
-test("era 13 may change only the weight and a brighter cobalt", () => {
-  const e = copy(drafts[12]);
+test("era 12 may change only the weight and a brighter cobalt", () => {
+  const e = copy(drafts[11]);
   e.case = "upper";
   assert.ok(eraProblems(e, drafts).some((p) => /only the weight/.test(p)));
 });
@@ -53,6 +53,6 @@ test("designed rows replace drafts; draft rows do not", () => {
   assert.equal(eras[2].name, drafts[2].name);
 });
 
-test("an era starts at sprints 5, 9 and on to 49", () => {
-  assert.deepEqual(Array.from({ length: 53 }, (_, i) => i + 1).filter(eraStarts), [5, 9, 13, 17, 21, 25, 29, 33, 37, 41, 45, 49]);
+test("an era starts at sprints 4, 7 and on to 34", () => {
+  assert.deepEqual(Array.from({ length: 36 }, (_, i) => i + 1).filter(eraStarts), [4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34]);
 });

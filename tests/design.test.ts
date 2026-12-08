@@ -39,11 +39,11 @@ function isDark(hex: string) {
 }
 
 describe("the era table", () => {
-  it("has thirteen eras of four sprints each", () => {
-    expect(ERAS).toHaveLength(13);
+  it("has twelve eras of three sprints each", () => {
+    expect(ERAS).toHaveLength(12);
     ERAS.forEach((e, i) => {
       expect(e.n).toBe(i + 1);
-      expect(e.sprints).toEqual([i * 4 + 1, i * 4 + 4]);
+      expect(e.sprints).toEqual([i * 3 + 1, i * 3 + 3]);
     });
   });
 
@@ -61,18 +61,18 @@ describe("the era table", () => {
     for (let i = 1; i < ERAS.length; i++) {
       const e = ERAS[i];
       const n = changed(ERAS[i - 1], e).length;
-      const max = e.rebrand || e.n === 13 ? COLUMNS.length : 4;
+      const max = e.rebrand || e.n === 12 ? COLUMNS.length : 4;
       expect(n, `era ${e.n}`).toBeGreaterThanOrEqual(2);
       expect(n, `era ${e.n}`).toBeLessThanOrEqual(max);
     }
   });
 
-  it("makes eras 7 and 12 the only rebrands", () => {
-    expect(ERAS.filter((e) => e.rebrand).map((e) => e.n)).toEqual([7, 12]);
+  it("makes era 7 the only rebrand", () => {
+    expect(ERAS.filter((e) => e.rebrand).map((e) => e.n)).toEqual([7]);
   });
 
-  it("reissues era 1 in era 13, changing at most two columns", () => {
-    expect(changed(ERAS[0], ERAS[12]).length).toBeLessThanOrEqual(2);
+  it("reissues era 1 in era 12, changing at most two columns", () => {
+    expect(changed(ERAS[0], ERAS[11]).length).toBeLessThanOrEqual(2);
   });
 
   it("keeps eras 5 and 11 as the only dark grounds", () => {
@@ -110,10 +110,11 @@ describe("eraForSprint", () => {
   it("maps sprints to eras", () => {
     expect(eraForSprint(0).n).toBe(1);
     expect(eraForSprint(1).n).toBe(1);
-    expect(eraForSprint(4).n).toBe(1);
-    expect(eraForSprint(5).n).toBe(2);
-    expect(eraForSprint(52).n).toBe(13);
-    expect(eraForSprint(53).n).toBe(13);
+    expect(eraForSprint(3).n).toBe(1);
+    expect(eraForSprint(4).n).toBe(2);
+    expect(eraForSprint(33).n).toBe(11);
+    expect(eraForSprint(34).n).toBe(12);
+    expect(eraForSprint(36).n).toBe(12);
   });
 
   it("gives every era a complete set of variables", () => {
@@ -130,11 +131,11 @@ describe("versionForSprint", () => {
   it("counts the era as the major version and the sprint within it as the minor", () => {
     expect(versionForSprint(0)).toBe("1.0");
     expect(versionForSprint(1)).toBe("1.1");
-    expect(versionForSprint(4)).toBe("1.4");
-    expect(versionForSprint(5)).toBe("2.1");
-    expect(versionForSprint(6)).toBe("2.2");
-    expect(versionForSprint(52)).toBe("13.4");
-    expect(versionForSprint(53)).toBe("13.5");
+    expect(versionForSprint(3)).toBe("1.3");
+    expect(versionForSprint(4)).toBe("2.1");
+    expect(versionForSprint(6)).toBe("2.3");
+    expect(versionForSprint(34)).toBe("12.1");
+    expect(versionForSprint(36)).toBe("12.3");
   });
 });
 

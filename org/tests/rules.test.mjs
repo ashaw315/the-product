@@ -45,12 +45,12 @@ test("the lead is reproducible and carries the department's title", () => {
   assert.match(a.name, /^[A-Z]\. \S+/);
 });
 
-test("Essence restates in at most 53 minus N words, never repeating", () => {
-  assert.equal(essenceLimit(1), 52);
-  assert.equal(essenceLimit(52), 1);
+test("Essence restates in at most 36 minus N words, never repeating", () => {
+  assert.equal(essenceLimit(1), 35);
+  assert.equal(essenceLimit(35), 1);
   assert.equal(essenceLimit(60), 1);
-  assert.ok(checkRestatement("Essence", 50, [], { statement: "Built for next." }).ok);
-  assert.equal(checkRestatement("Essence", 51, [], { statement: "Built for next." }).ok, false);
+  assert.ok(checkRestatement("Essence", 33, [], { statement: "Built for next." }).ok);
+  assert.equal(checkRestatement("Essence", 34, [], { statement: "Built for next." }).ok, false);
   const earlier = [{ statement: "Built for what comes next." }];
   assert.equal(checkRestatement("Essence", 4, earlier, { statement: "built for what comes next" }).ok, false);
 });

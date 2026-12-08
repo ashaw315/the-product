@@ -39,11 +39,11 @@ is written and the next run plans the sprint again.
   still visible beneath.
 - **The update.** The department holding the pen chooses one element to update
   from a list code prepares: on any page, not locked, not its own, at most four
-  updates in its life and none in the last thirteen sprints. If the first screen
+  updates in its life and none in the last nine sprints. If the first screen
   has gone four sprints without an update, only first-screen elements qualify.
   Essence lists the elements carrying the most ink first, Growth those reaching
   the least, Brand the oldest.
-- **The restatements.** Essence says the vision in at most 53 minus N words and
+- **The restatements.** Essence says the vision in at most 36 minus N words and
   never the same way twice. Growth keeps everything it has said before and adds
   to it, starting from the vision. Brand uses exactly ten words, a new name for
   the product, and a yes or no on whether it is still the product of the first

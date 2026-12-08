@@ -22,9 +22,9 @@ test("Sprint 1 starts on Monday 7 December 2026, and each sprint lasts a week", 
   assert.equal(dueSprint(at("2028-06-01T00:00:00Z"), cal), LAST_SPRINT);
 });
 
-test("the run ends in the same late-December week a year on", () => {
-  assert.equal(sprintStart(52, cal).toISOString(), "2027-11-29T09:00:00.000Z");
-  assert.equal(sprintStart(LAST_SPRINT, cal).toISOString(), "2027-12-06T09:00:00.000Z");
+test("the run ends with Sprint 36, the week of 9 August 2027", () => {
+  assert.equal(LAST_SPRINT, 36);
+  assert.equal(sprintStart(LAST_SPRINT, cal).toISOString(), "2027-08-09T09:00:00.000Z");
 });
 
 test("the calendar can be moved for a rehearsal", () => {
@@ -82,11 +82,11 @@ test("a late sprint is still the next one built: sprints are never skipped", () 
 });
 
 test("after the last sprint ships, the loop is done", () => {
-  assert.equal(nextStep(at("2028-06-01T00:00:00Z"), state(53, 53, 53), cal).action, "done");
+  assert.equal(nextStep(at("2028-06-01T00:00:00Z"), state(36, 36, 36), cal).action, "done");
 });
 
 test("an era's first sprint has the lower spend ceiling", () => {
-  assert.deepEqual([1, 2, 4, 5, 9, 49, 53].map(isEraStart), [false, false, false, true, true, true, false]);
+  assert.deepEqual([1, 2, 3, 4, 7, 34, 36, 37].map(isEraStart), [false, false, false, true, true, true, false, false]);
   assert.equal(budgetFor(2), BUILD_OUT_BUDGET);
   assert.equal(budgetFor(3), BUDGET);
   assert.equal(budgetFor(4), BUDGET);

@@ -201,7 +201,7 @@ async function save(db, file) {
 // in the database; the file holds the row and where it came from.
 export function eraFile(rows) {
   return {
-    about: "Each era from 2 to 13 as the design director designed it on arrival, replacing its draft in eras.json. Written by the loop; never edited by hand.",
+    about: "Each era from 2 to 12 as the design director designed it on arrival, replacing its draft in eras.json. Written by the loop; never edited by hand.",
     version: 1,
     eras: rows.map((r) => {
       const era = r.era ? Object.fromEntries(Object.entries(r.era).filter(([k]) => k !== "rationale")) : undefined;

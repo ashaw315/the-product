@@ -60,7 +60,7 @@ The product is a serious company's product, and every page looks it. Every card,
 
 The product's line, "Built for what comes next.", is set as written on two lines in the hero. You never change its words, its color, its size or its place.
 
-The identity moves through thirteen eras of four sprints. Each era is a row of nine columns: ${COLUMNS.join(", ")}. Every era's face is a cut of Archivo or its serif companion Newsreader (from era 7). Cobalt runs through every era, as the accent or the ground. Each era changes two to four columns from the one before; the rebrands (eras 7 and 12) and era 13 may change more. Eras 5 and 11 are the only dark grounds, and consecutive eras never share a ground. Era 13 reissues era 1, changing only the weight and a slightly brighter cobalt. Every ink passes 7:1 and every accent 3:1 on its ground.`;
+The identity moves through twelve eras of three sprints. Each era is a row of nine columns: ${COLUMNS.join(", ")}. Every era's face is a cut of Archivo or its serif companion Newsreader (from era 7). Cobalt runs through every era, as the accent or the ground. Each era changes two to four columns from the one before; the rebrand (era 7) and era 12 may change more. Eras 5 and 11 are the only dark grounds, and consecutive eras never share a ground. Era 12 reissues era 1, changing only the weight and a slightly brighter cobalt. Every ink passes 7:1 and every accent 3:1 on its ground.`;
 
 const json = (x) => JSON.stringify(x, null, 2);
 
@@ -80,7 +80,7 @@ export function eraRequest(ctx) {
 
 Look at the site as it stands this week (the pictures below: the first screen of each page) and at the eras so far. Design era ${ctx.n} as the next chapter of one company growing: it follows from what the site has become, and it must leave the eras still to come free to follow from it.
 
-Write the era's row in the table's own format, and a short rationale. The name is one to three words; the line is the era's own tagline, at most nine words, ending with a full stop. "face" reads "Archivo <width>%" or "Newsreader". sprints is [${ctx.n * 4 - 3}, ${ctx.n * 4}]. rebrand is ${[7, 12].includes(ctx.n)}.${ctx.n === 13 ? " Era 13 reissues era 1: copy era 1's row and change only the weight and the accent (a slightly brighter cobalt)." : ""}
+Write the era's row in the table's own format, and a short rationale. The name is one to three words; the line is the era's own tagline, at most nine words, ending with a full stop. "face" reads "Archivo <width>%" or "Newsreader". sprints is [${ctx.n * 3 - 2}, ${ctx.n * 3}]. rebrand is ${ctx.n === 7}.${ctx.n === 12 ? " Era 12 reissues era 1: copy era 1's row and change only the weight and the accent (a slightly brighter cobalt)." : ""}
 
 The eras so far:
 ${json(ctx.eras.slice(0, ctx.n - 1))}

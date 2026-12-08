@@ -58,7 +58,7 @@ export function MotionRoot({
   essence?: number;
   children: ReactNode;
 }) {
-  const era = ERAS[Math.min(13, Math.max(1, eraNumber)) - 1];
+  const era = ERAS[Math.min(ERAS.length, Math.max(1, eraNumber)) - 1];
   const [flags, setFlags] = useState({ still: true, capture: false });
 
   useEffect(() => {
@@ -241,7 +241,7 @@ export function SplitText({ text, as: Tag = "h2", className, style }: Omit<BoxPr
 export function ScrollColor({ to, className, style, children }: BoxProps & { to: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const m = useMotion();
-  const next = ERAS[Math.min(13, Math.max(1, to)) - 1];
+  const next = ERAS[Math.min(ERAS.length, Math.max(1, to)) - 1];
   useMotionEffect(ref, (el) => {
     const wipe = el.querySelector(".scroll-color-wipe");
     if (!wipe) return;

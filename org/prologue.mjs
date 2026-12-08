@@ -4,7 +4,7 @@
 //
 //   run 1     its saved data, the captures it kept, and its last pages as the
 //             live site still shows them (run this before the live reset)
-//   eras      a specimen of each of the thirteen eras as designed before
+//   eras      a specimen of each of the eras as designed before
 //             Sprint 1, from design/eras.json
 //   PRs       every pull request merged into main from #12 on: its title, its
 //             description and a PDF of its GitHub page (the changed-files
@@ -75,7 +75,7 @@ table { border-collapse: collapse; font-size: 12px; font-family: ui-monospace, m
 th, td { text-align: left; padding: 4px 8px 4px 0; border-top: 1px solid ${p.second}; vertical-align: top }
 th { width: 90px; font-weight: 600 }
 </style></head><body>
-<header><span>Era ${era.n} of 13</span><span>${esc(era.name)}</span><span>Sprints ${esc(era.sprints.join(" to "))}</span></header>
+<header><span>Era ${era.n} of ${house.eras.length}</span><span>${esc(era.name)}</span><span>Sprints ${esc(era.sprints.join(" to "))}</span></header>
 <main><p class="line">${house.line_break.map((l) => `<span>${esc(l)}</span>`).join("")}</p><h2>${esc(caseOf(era.line, era.case))}</h2></main>
 <footer><div class="sws">${swatches}</div><table>${rows}</table></footer>
 </body></html>`;

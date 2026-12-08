@@ -18,10 +18,10 @@
   ],
   "rules": [
     "Every era's display face is a cut of the house sans (Archivo, by width and weight) or its serif companion (Newsreader, from era 7).",
-    "The cobalt lineage runs through every era, as the accent or, in era 12, the ground.",
-    "Each era changes two to four of the nine columns from the one before; the two rebrand eras (7 and 12) may change more.",
+    "The cobalt lineage runs through every era, as the accent or the ground.",
+    "Each era changes two to four of the nine columns from the one before; the rebrand era (7) and the closing era (12) may change more.",
     "Eras 5 and 11 are the only dark grounds.",
-    "Era 13 reissues era 1, changing only weight and a slightly brighter cobalt.",
+    "Era 12 reissues era 1, changing only weight and a slightly brighter cobalt.",
     "Every ink passes 7:1 and every accent 3:1 on its ground. Open-license fonts only.",
     "The line is set as written, Built for what comes next., in every era. The case column applies to headings, never to the line."
   ],
@@ -55,7 +55,7 @@
       "rebrand": false,
       "sprints": [
         1,
-        4
+        3
       ]
     },
     {
@@ -86,8 +86,8 @@
       },
       "rebrand": false,
       "sprints": [
-        5,
-        8
+        4,
+        6
       ]
     },
     {
@@ -118,8 +118,8 @@
       },
       "rebrand": false,
       "sprints": [
-        9,
-        12
+        7,
+        9
       ]
     },
     {
@@ -150,8 +150,8 @@
       },
       "rebrand": false,
       "sprints": [
-        13,
-        16
+        10,
+        12
       ]
     },
     {
@@ -182,8 +182,8 @@
       },
       "rebrand": false,
       "sprints": [
-        17,
-        20
+        13,
+        15
       ]
     },
     {
@@ -214,8 +214,8 @@
       },
       "rebrand": false,
       "sprints": [
-        21,
-        24
+        16,
+        18
       ]
     },
     {
@@ -246,8 +246,8 @@
       },
       "rebrand": true,
       "sprints": [
-        25,
-        28
+        19,
+        21
       ]
     },
     {
@@ -278,8 +278,8 @@
       },
       "rebrand": false,
       "sprints": [
-        29,
-        32
+        22,
+        24
       ]
     },
     {
@@ -310,8 +310,8 @@
       },
       "rebrand": false,
       "sprints": [
-        33,
-        36
+        25,
+        27
       ]
     },
     {
@@ -342,8 +342,8 @@
       },
       "rebrand": false,
       "sprints": [
-        37,
-        40
+        28,
+        30
       ]
     },
     {
@@ -374,44 +374,12 @@
       },
       "rebrand": false,
       "sprints": [
-        41,
-        44
+        31,
+        33
       ]
     },
     {
       "n": 12,
-      "name": "Horizon",
-      "line": "Everything we have built, at full scale.",
-      "family": "Archivo",
-      "width": 125,
-      "face": "Archivo 125%",
-      "weight": 900,
-      "case": "upper",
-      "align": "justify",
-      "palette": {
-        "ground": "#1f3fd6",
-        "ink": "#ffffff",
-        "accent": "#ffe14d",
-        "second": "#142ea8"
-      },
-      "radius": "0",
-      "rule": "heavy 6px",
-      "density": "dense",
-      "ornament": "full-bleed bands",
-      "size": 48,
-      "tracking": "0",
-      "motion": {
-        "ease": "cubic-bezier(.65,0,.35,1)",
-        "beat_ms": 800
-      },
-      "rebrand": true,
-      "sprints": [
-        45,
-        48
-      ]
-    },
-    {
-      "n": 13,
       "name": "Core",
       "line": "Back to what made us.",
       "family": "Archivo",
@@ -438,8 +406,8 @@
       },
       "rebrand": false,
       "sprints": [
-        49,
-        52
+        34,
+        36
       ]
     }
   ]

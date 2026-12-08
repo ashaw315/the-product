@@ -1,6 +1,6 @@
 // Each sprint, every department restates the vision in its own way.
 //
-// Essence says it in at most 53 minus N words, never the same way twice.
+// Essence says it in at most 36 minus N words, never the same way twice.
 // Growth keeps everything it has said before and adds to it, starting from
 // the vision itself.
 // Brand uses exactly ten words: a new name for the product, and a yes or no
@@ -10,7 +10,7 @@ export const words = (text) => text.trim().split(/\s+/).filter(Boolean);
 const normalize = (text) => words(text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "")).join(" ");
 
 export function essenceLimit(sprintNumber) {
-  return Math.max(1, 53 - sprintNumber);
+  return Math.max(1, 36 - sprintNumber);
 }
 
 // The answer Brand gives this sprint. The first Brand restatement says yes,

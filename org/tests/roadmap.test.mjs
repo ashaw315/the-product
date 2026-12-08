@@ -83,8 +83,9 @@ test("only eligible elements are offered for the update", () => {
   ];
   const { candidates } = candidatesFor(5, "Essence", elements, [{ sprint_number: 1, element_id: "rested" }, { sprint_number: 3, element_id: "x" }]);
   assert.deepEqual(candidates.map((c) => c.id), ["open"]);
-  const later = candidatesFor(14, "Essence", elements, []);
-  assert.ok(later.candidates.some((c) => c.id === "rested"), "eligible again after 13 sprints");
+  assert.ok(!candidatesFor(9, "Essence", elements, []).candidates.some((c) => c.id === "rested"), "still resting at eight sprints");
+  const later = candidatesFor(10, "Essence", elements, []);
+  assert.ok(later.candidates.some((c) => c.id === "rested"), "eligible again after nine sprints");
 });
 
 test("each department orders candidates by its own reading", () => {

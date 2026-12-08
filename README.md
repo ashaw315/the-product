@@ -66,7 +66,7 @@ It reports only the file and line of a match.
 `.github/workflows/sprint.yml` runs every morning. It reads the calendar and the
 record, then plans the sprint that is due, builds it, or ships it once its pull
 request has merged. Sprint 1 is due on Monday 7 December 2026 and a new sprint is
-due every week through Sprint 53.
+due every week through Sprint 36, the last, the week of 9 August 2027.
 
 - **Plan:** the planning job in `org/` writes the sprint's plan and tickets,
   and the design director sets the sprint's moves (and, on an era's first

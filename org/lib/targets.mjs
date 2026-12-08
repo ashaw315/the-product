@@ -3,7 +3,7 @@
 // Code offers the eligible elements, ordered by the pen department's own
 // reading of the record, and checks the department's pick:
 //   - eligible: made by another department (or the Sprint 0 foundation), on the
-//     page since before this sprint, not updated in the last 13 sprints, and
+//     page since before this sprint, not updated in the last 9 sprints, and
 //     updated fewer than four times; never a locked element.
 //   - Essence reads ink (most first), Growth reads reach (least first) and
 //     Brand reads era (oldest first).
@@ -12,7 +12,7 @@
 //   - an invalid pick falls back to the oldest eligible element.
 
 export const MAX_UPDATES = 4;
-export const REST_SPRINTS = 13;
+export const REST_SPRINTS = 9;
 export const FIRST_SCREEN_GAP = 4;
 
 // elements: { id, route, label, department, made_sprint, first_screen, locked,

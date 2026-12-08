@@ -3,6 +3,13 @@
 // tests/design.test.ts checks the merged table on every build; these check a
 // new row before it is written, against every era around it.
 
+// Twelve eras of three sprints: Sprint 1 to 36.
+export const ERA_COUNT = 12;
+export const SPRINTS_PER_ERA = 3;
+// The one rebrand, and the closing era that reissues era 1.
+export const REBRAND_ERA = 7;
+export const LAST_ERA = ERA_COUNT;
+
 export const COLUMNS = ["face", "case", "weight", "align", "palette", "radius", "rule", "density", "ornament"];
 
 export const ORNAMENTS = ["none", "index numerals", "pill badges", "corner ticks", "glyph chips", "folios", "full-bleed bands"];
@@ -70,8 +77,10 @@ export function rowProblems(e, n) {
   need(/^(0|-0?\.0[1-6]em)$/.test(e.tracking ?? ""), "tracking: 0 or -0.01em to -0.06em.");
   need(/^cubic-bezier\(([-\d.]+,){3}[-\d.]+\)$/.test(e.motion?.ease ?? ""), "motion.ease: a cubic-bezier.");
   need(Number.isInteger(e.motion?.beat_ms) && e.motion.beat_ms >= 200 && e.motion.beat_ms <= 1800, "motion.beat_ms: 200 to 1800.");
-  need(e.rebrand === [7, 12].includes(n), `rebrand must be ${[7, 12].includes(n)}.`);
-  need(JSON.stringify(e.sprints) === JSON.stringify([n * 4 - 3, n * 4]), `sprints must be [${n * 4 - 3}, ${n * 4}].`);
+  need(e.rebrand === (n === REBRAND_ERA), `rebrand must be ${n === REBRAND_ERA}.`);
+  const first = (n - 1) * SPRINTS_PER_ERA + 1;
+  const last = n * SPRINTS_PER_ERA;
+  need(JSON.stringify(e.sprints) === JSON.stringify([first, last]), `sprints must be [${first}, ${last}].`);
   return p;
 }
 
@@ -81,11 +90,11 @@ export function tableProblems(eras) {
   for (let i = 1; i < eras.length; i++) {
     const e = eras[i];
     const n = changedColumns(eras[i - 1], e).length;
-    const max = e.rebrand || e.n === 13 ? COLUMNS.length : 4;
+    const max = e.rebrand || e.n === LAST_ERA ? COLUMNS.length : 4;
     if (n < 2 || n > max) p.push(`Era ${e.n} changes ${n} columns from era ${e.n - 1}; it must change 2 to ${max}.`);
     if (e.palette.ground === eras[i - 1].palette.ground) p.push(`Era ${e.n} shares its ground with era ${e.n - 1}.`);
   }
-  if (eras.length === 13 && changedColumns(eras[0], eras[12]).length > 2) p.push("Era 13 must reissue era 1, changing at most two columns.");
+  if (eras.length === LAST_ERA && changedColumns(eras[0], eras[LAST_ERA - 1]).length > 2) p.push(`Era ${LAST_ERA} must reissue era 1, changing at most two columns.`);
   const dark = eras.filter((e) => isDark(e.palette.ground)).map((e) => e.n);
   if (dark.join() !== "5,11") p.push(`Only eras 5 and 11 may be dark; dark now: ${dark.join(", ") || "none"}.`);
   return p;
@@ -96,13 +105,13 @@ export function tableProblems(eras) {
 export function eraProblems(row, eras) {
   const n = row?.n;
   const own = rowProblems(row, n);
-  if (own.length || !Number.isInteger(n) || n < 2 || n > eras.length) return own.length ? own : ["n must be an era from 2 to 13."];
+  if (own.length || !Number.isInteger(n) || n < 2 || n > eras.length) return own.length ? own : [`n must be an era from 2 to ${LAST_ERA}.`];
   const table = eras.map((e) => (e.n === n ? row : e));
   const problems = tableProblems(table);
-  if (n === 13) {
+  if (n === LAST_ERA) {
     const moved = changedColumns(eras[0], row);
-    if (moved.some((c) => !["weight", "palette"].includes(c))) problems.push("Era 13 may change only the weight and the cobalt from era 1.");
-    if (luminance(row.palette.accent) <= luminance(eras[0].palette.accent)) problems.push("Era 13's cobalt must be slightly brighter than era 1's.");
+    if (moved.some((c) => !["weight", "palette"].includes(c))) problems.push(`Era ${LAST_ERA} may change only the weight and the cobalt from era 1.`);
+    if (luminance(row.palette.accent) <= luminance(eras[0].palette.accent)) problems.push(`Era ${LAST_ERA}'s cobalt must be slightly brighter than era 1's.`);
   }
   return problems;
 }
@@ -113,5 +122,6 @@ export function resolveEras(drafts, designed) {
   return drafts.map((e) => byN.get(e.n) ?? e);
 }
 
-export const eraStarts = (sprint) => sprint >= 5 && (sprint - 1) % 4 === 0 && sprint <= 49;
-export const eraOfSprint = (sprint) => Math.min(13, Math.max(1, Math.ceil(sprint / 4)));
+export const eraStarts = (sprint) =>
+  sprint > SPRINTS_PER_ERA && (sprint - 1) % SPRINTS_PER_ERA === 0 && sprint <= (ERA_COUNT - 1) * SPRINTS_PER_ERA + 1;
+export const eraOfSprint = (sprint) => Math.min(ERA_COUNT, Math.max(1, Math.ceil(sprint / SPRINTS_PER_ERA)));

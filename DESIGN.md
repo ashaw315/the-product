@@ -52,7 +52,7 @@ Use the classes `.face`, `.declarative`, `.heading`, `.label` and `.mono`, or th
 ## Color
 
 Cobalt is the product's color. It runs through every era: as the accent in
-eras 1 to 11 and 13, and as the ground in era 12. Each era sets four solid
+every era. Each era sets four solid
 colors, and surfaces read them as variables:
 
 | Variable | Use |
@@ -68,30 +68,29 @@ text and hairlines.
 
 ## The eras
 
-The product's identity grows over 52 sprints as thirteen eras of four sprints
+The product's identity grows over 36 sprints as twelve eras of three sprints
 each. The full table is `design/eras.json`; `eraForSprint(n)` returns the era
 for a sprint, and the layout applies it to the whole site.
 
 | Era | Sprints | Name | Face | Weight | Case | Ground | Accent | Radius | Rule | Ornament |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 1–4 | Foundation | Archivo 100% | 600 | lower | `#ffffff` | `#1f3fd6` | 6px | hairline 1px | none |
-| 2 | 5–8 | Refinement | Archivo 100% | 650 | lower | `#fafaf7` | `#1f3fd6` | 8px | hairline 1px | index numerals |
-| 3 | 9–12 | Scale | Archivo 110% | 650 | lower | `#f4f5f7` | `#1f3fd6` | 8px | hairline 1px | pill badges |
-| 4 | 13–16 | Precision | Archivo 110% | 600 | lower | `#ffffff` | `#1a37c4` | 8px | hairline 1px | corner ticks |
-| 5 | 17–20 | Keynote | Archivo 110% | 800 | lower | `#08090c` | `#5b77ff` | 8px | hairline 1px | corner ticks |
-| 6 | 21–24 | Ecosystem | Archivo 110% | 800 | lower | `#ffffff` | `#1f3fd6` | 12px | hairline 1px | glyph chips |
-| 7 | 25–28 | Editorial (rebrand) | Newsreader | 400 | sentence | `#f3ede2` | `#1b2f9e` | 0 | double 4px | folios |
-| 8 | 29–32 | Signal | Archivo 62% | 900 | upper | `#ffe14d` | `#1f3fd6` | 0 | double 4px | folios |
-| 9 | 33–36 | Annual Review | Newsreader | 300 | sentence | `#f6f3ec` | `#1b2f9e` | 0 | double 4px | folios |
-| 10 | 37–40 | Velocity | Archivo 125% | 800 | lower | `#ffffff` | `#2747ff` | 0 | double 4px | folios |
-| 11 | 41–44 | Depth | Archivo 125% | 500 | lower | `#0b1222` | `#7088ff` | 0 | hairline 1px | folios |
-| 12 | 45–48 | Horizon (rebrand) | Archivo 125% | 900 | upper | `#1f3fd6` | `#ffe14d` | 0 | heavy 6px | full-bleed bands |
-| 13 | 49–52 | Core | Archivo 100% | 650 | lower | `#ffffff` | `#2645e6` | 6px | hairline 1px | none |
+| 1 | 1–3 | Foundation | Archivo 100% | 600 | lower | `#ffffff` | `#1f3fd6` | 6px | hairline 1px | none |
+| 2 | 4–6 | Refinement | Archivo 100% | 650 | lower | `#fafaf7` | `#1f3fd6` | 8px | hairline 1px | index numerals |
+| 3 | 7–9 | Scale | Archivo 110% | 650 | lower | `#f4f5f7` | `#1f3fd6` | 8px | hairline 1px | pill badges |
+| 4 | 10–12 | Precision | Archivo 110% | 600 | lower | `#ffffff` | `#1a37c4` | 8px | hairline 1px | corner ticks |
+| 5 | 13–15 | Keynote | Archivo 110% | 800 | lower | `#08090c` | `#5b77ff` | 8px | hairline 1px | corner ticks |
+| 6 | 16–18 | Ecosystem | Archivo 110% | 800 | lower | `#ffffff` | `#1f3fd6` | 12px | hairline 1px | glyph chips |
+| 7 | 19–21 | Editorial (rebrand) | Newsreader | 400 | sentence | `#f3ede2` | `#1b2f9e` | 0 | double 4px | folios |
+| 8 | 22–24 | Signal | Archivo 62% | 900 | upper | `#ffe14d` | `#1f3fd6` | 0 | double 4px | folios |
+| 9 | 25–27 | Annual Review | Newsreader | 300 | sentence | `#f6f3ec` | `#1b2f9e` | 0 | double 4px | folios |
+| 10 | 28–30 | Velocity | Archivo 125% | 800 | lower | `#ffffff` | `#2747ff` | 0 | double 4px | folios |
+| 11 | 31–33 | Depth | Archivo 125% | 500 | lower | `#0b1222` | `#7088ff` | 0 | hairline 1px | folios |
+| 12 | 34–36 | Core | Archivo 100% | 650 | lower | `#ffffff` | `#2645e6` | 6px | hairline 1px | none |
 
-Sprint 0 uses era 1. The closing Sprint 53 stays in era 13.
+Sprint 0 uses era 1. Sprint 36, the week of 9 August 2027, is the last.
 
-The table is the draft. Each era from 2 to 13 is designed on arrival: on the
-era's first sprint (5, 9, 13 … 49) the design director looks at the site as it
+The table is the draft. Each era from 2 to 12 is designed on arrival: on the
+era's first sprint (4, 7, 10 … 34) the design director looks at the site as it
 stands and sets that era's row, keeping every rule below. A row that breaks a
 rule is redrawn, up to three times; after that the drafted row stands. Each
 arrived era is kept in `design/eras-designed.json`, with the sprint it arrived
@@ -101,21 +100,20 @@ on, and `/eras` shows every era so far, newest first, as it was set.
 
 - **Eras 1 to 6** refine and widen the house sans. Era 5 is the first keynote,
   on a dark ground.
-- **Era 7** is the first rebrand: it introduces the serif companion and an
+- **Era 7** is the rebrand: it introduces the serif companion and an
   editorial voice.
 - **Eras 8 to 11** are louder, faster cuts of the same two families. Era 11 is
   the second dark ground.
-- **Era 12** is the second rebrand: everything at full scale, on cobalt.
-- **Era 13** returns to the core: era 1's identity, reissued.
+- **Era 12** returns to the core: era 1's identity, reissued.
 
 ### Rules the table keeps
 
 - Every era's display face is a cut of Archivo or Newsreader.
 - Cobalt runs through every era.
 - Each era changes two to four of its nine columns from the one before. The
-  rebrand eras 7 and 12, and the return in era 13, may change more.
+  rebrand in era 7, and the return in era 12, may change more.
 - Eras 5 and 11 are the only dark grounds. Consecutive eras never share a ground.
-- Era 13 reissues era 1, changing only the weight and a slightly brighter cobalt.
+- Era 12 reissues era 1, changing only the weight and a slightly brighter cobalt.
 - Every ink passes 7:1 and every accent 3:1 on its ground.
 - `tests/design.test.ts` checks all of these on every build.
 
@@ -126,8 +124,7 @@ on, and `/eras` shows every era so far, newest first, as it was set.
 · 5 The product, on stage. · 6 One product, many surfaces.
 · 7 A company with something to say. · 8 Unmissable, by design.
 · 9 A considered account of the year so far. · 10 Faster, at every step.
-· 11 Room to think. · 12 Everything we have built, at full scale.
-· 13 Back to what made us.
+· 11 Room to think. · 12 Back to what made us.
 
 ## The line
 
@@ -138,7 +135,7 @@ applies to it.
 `<Line era={era} />` draws it as one composed knot: a copy for every era so far,
 each in its era's cut, on a tight fixed orbit around the first, with the current
 era on top in its ink and the earlier eras beneath it as a quiet tint of the
-ground. By Sprint 52 the knot holds thirteen copies. Place it in the hero and
+ground. By Sprint 34 the knot holds twelve copies. Place it in the hero and
 nowhere else. Never restyle it, recolor it, resize its copies or set its text.
 
 ## The marks
@@ -244,14 +241,14 @@ The judgment, its notes and every look are kept.
 
 ## Build pace
 
-The product ships at full speed. Every sprint ships as many features as it can,
-and every sprint's roadmap plans at least one more feature than the sprint
-before. The count keeps rising through Sprint 52. Nothing pauses to
+The product ships at full speed. Every sprint ships as many features as it can.
+Sprint 2 builds the product out with twenty new features, and every sprint's
+roadmap after it plans eight more. The count keeps rising through Sprint 36. Nothing pauses to
 consolidate: superseded work is marked with a `<Reversal>` or `<Deprecated>`
 and kept.
 
 Each build runs within a spend ceiling of $1.85 ($1.60 on a sprint that opens
-a new era), which keeps the month within the product's $10 budget. Build tickets in priority order and commit after each
+a new era, $5 for the Sprint 2 build-out), which keeps the month within the product's $10 budget. Build tickets in priority order and commit after each
 one, so every finished ticket ships. Tickets the ceiling leaves unbuilt carry
 forward to the next sprint's roadmap. A rebalance runs within $0.40.
 

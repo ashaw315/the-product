@@ -12,8 +12,8 @@ export const sha256 = (data) => createHash("sha256").update(data).digest("hex");
 // The most pages one sprint records, so a runaway site map can't stall a ship.
 export const MAX_ROUTES = 300;
 
-// The era a sprint is in: four sprints an era, thirteen eras.
-export const eraForSprint = (n) => Math.min(13, Math.max(1, Math.ceil(n / 4)));
+// The era a sprint is in: three sprints an era, twelve eras.
+export const eraForSprint = (n) => Math.min(12, Math.max(1, Math.ceil(n / 3)));
 
 // The archive viewer shows the record itself, so it is not part of it; nor are
 // API routes and Next's own files.

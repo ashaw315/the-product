@@ -29,19 +29,19 @@ test("an era that breaks the table's rules is caught, and the draft stands after
   assert.ok(eraProblems(broken, drafts).length > 0);
   let calls = 0;
   const model = { call: async () => (calls++, { era: broken, rationale: "" }) };
-  const out = await designEra({ n: 5, sprint: 17, eras: drafts, ledger: null, views: [], model });
+  const out = await designEra({ n: 5, sprint: 13, eras: drafts, ledger: null, views: [], model });
   assert.equal(out.source, "draft");
   assert.equal(out.tries, 3);
   assert.equal(calls, 3);
-  const good = await designEra({ n: 5, sprint: 17, eras: drafts, ledger: null, views: [], model: { call: async ({ ctx }) => rehearse("era", ctx) } });
+  const good = await designEra({ n: 5, sprint: 13, eras: drafts, ledger: null, views: [], model: { call: async ({ ctx }) => rehearse("era", ctx) } });
   assert.equal(good.source, "designed");
   assert.equal(good.tries, 1);
 });
 
-test("eras are designed on an era's first sprint, from 5 to 49", () => {
-  const starts = Array.from({ length: 53 }, (_, i) => i + 1).filter(eraStarts);
-  assert.deepEqual(starts, [5, 9, 13, 17, 21, 25, 29, 33, 37, 41, 45, 49]);
-  assert.deepEqual(starts.map(eraOfSprint), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+test("eras are designed on an era's first sprint, from 4 to 34", () => {
+  const starts = Array.from({ length: 36 }, (_, i) => i + 1).filter(eraStarts);
+  assert.deepEqual(starts, [4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34]);
+  assert.deepEqual(starts.map(eraOfSprint), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
 });
 
 test("the design director's moves are checked against the sprint's tickets", () => {
@@ -73,7 +73,7 @@ test("the requests are sincere and carry the line as written", () => {
   for (const schema of [ERA_SCHEMA, MOVES_SCHEMA, JUDGE_SCHEMA]) assert.equal(schema.additionalProperties, false);
   assert.match(DESIGN_DIRECTOR, /Built for what comes next\./);
   assert.match(DESIGN_DIRECTOR, /solid, opaque patch/);
-  const words = [eraRequest({ n: 5, sprint: 17, eras: drafts, draft: drafts[4], next: drafts[5], views: [] })[0].text, judgeRequest({ sprint: 6, era: drafts[1], attempt: 2, views: [] })[0].text, DESIGN_DIRECTOR].join(" ");
+  const words = [eraRequest({ n: 5, sprint: 13, eras: drafts, draft: drafts[4], next: drafts[5], views: [] })[0].text, judgeRequest({ sprint: 6, era: drafts[1], attempt: 2, views: [] })[0].text, DESIGN_DIRECTOR].join(" ");
   assert.doesNotMatch(words, /parod|absurd|satir|joke|ironic/i);
 });
 

@@ -7,7 +7,7 @@ import { ERAS, FAMILY_VAR, LINE_BREAK, lineage, markColor, previousEra, type Era
  * The line, as one composed knot: a copy for every era so far, each in its
  * era's cut of the house faces, on a tight fixed orbit around the first. The
  * current era's copy sits on top in its ink; earlier eras sit beneath it as a
- * quiet tint of the ground, a depth you notice second. Era 13 sets the last
+ * quiet tint of the ground, a depth you notice second. Era 12 sets the last
  * copy in Foundation's cut. Place it; never restyle it, recolor it, or set its
  * text.
  */
@@ -23,7 +23,7 @@ export function Line({ era, className }: { era: Era; className?: string }) {
       style={{ height: `calc(${(maxSize * 1.86 + 18) / 660} * 100cqi)` }}
     >
       {copies.map((k, i) => {
-        const a = (2 * Math.PI * i) / 13;
+        const a = (2 * Math.PI * i) / ERAS.length;
         const current = i === copies.length - 1;
         const style: CSSProperties = {
           fontFamily: FAMILY_VAR[k.family],

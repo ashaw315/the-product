@@ -21,7 +21,7 @@ import { arg, setOutput } from "./lib.mjs";
 // little lower, so the era's design fits under the key's $10 monthly cap.
 export const BUDGET = 1.85;
 export const ERA_SPRINT_BUDGET = 1.6;
-export const isEraStart = (n) => n > 1 && n <= 52 && (n - 1) % 4 === 0;
+export const isEraStart = (n) => n > 1 && n <= 34 && (n - 1) % 3 === 0;
 // The build-out sprint (Sprint 2) builds the bulk of the product at once, so
 // its ceiling is higher. It is a ceiling, not a spend: Sprint 1's build of
 // three tickets spent about $0.05.
