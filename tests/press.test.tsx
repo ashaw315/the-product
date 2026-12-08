@@ -7,7 +7,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 // database.
 
 const getAnnouncements = vi.fn<() => Promise<unknown[]>>();
-vi.mock("@/lib/spine", () => ({ getAnnouncements: () => getAnnouncements() }));
+const getCarriedItems = vi.fn<() => Promise<unknown[]>>(() => Promise.resolve([]));
+vi.mock("@/lib/spine", () => ({
+  getAnnouncements: () => getAnnouncements(),
+  getCarriedItems: () => getCarriedItems(),
+}));
 
 vi.mock("../design/motion", () => {
   function Pass({ children }: { children?: ReactNode }) {
@@ -35,7 +39,11 @@ const release = {
 const render = async () => renderToStaticMarkup(await Press());
 
 describe("the press page", () => {
-  beforeEach(() => getAnnouncements.mockReset());
+  beforeEach(() => {
+    getAnnouncements.mockReset();
+    getCarriedItems.mockReset();
+    getCarriedItems.mockResolvedValue([]);
+  });
 
   it("is empty before the first release", async () => {
     getAnnouncements.mockResolvedValue([]);
@@ -52,5 +60,23 @@ describe("the press page", () => {
     expect(html).toContain("E. Muller, Senior Director");
     expect(html).toContain(release.about);
     expect(html).toContain(LINE);
+  });
+
+  it("notes items that moved to the next sprint, and keeps the paragraph as published", async () => {
+    getAnnouncements.mockResolvedValue([release]);
+    getCarriedItems.mockResolvedValue([
+      { sprint_number: 1, title: "Press section on home", department: "Essence" },
+      { sprint_number: 1, title: "Guide page for the press", department: "Essence" },
+    ]);
+    const html = await render();
+    expect(html).toContain('data-element="press.moved.1"');
+    expect(html).toContain("Update · Sprint 1 · Essence");
+    expect(html).toContain("Moved to Sprint 2: Press section on home and Guide page for the press.");
+    for (const p of release.body) expect(html).toContain(p);
+  });
+
+  it("sets no note when nothing moved", async () => {
+    getAnnouncements.mockResolvedValue([release]);
+    expect(await render()).not.toContain("press.moved");
   });
 });

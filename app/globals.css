@@ -420,6 +420,25 @@ a {
   margin-bottom: 0.5rem;
 }
 
+/* A reversal set inside running copy or a small card: the same patch at a
+   tighter scale, so one line of text is not lost in its padding. */
+.reversal-snug .reversal {
+  padding: calc(var(--space) * 0.4) calc(var(--space) * 0.5);
+}
+
+/* The homepage's record of the change: the update, its deprecation band and
+   the Building pill as one compact column, sized to its longest line and set
+   on the line's left edge. The band closes the card beneath the update. */
+.home-scaffold {
+  display: grid;
+  width: fit-content;
+  max-width: 100%;
+}
+.home-scaffold .reversal {
+  display: block;
+  border-radius: 0;
+}
+
 .deprecated {
   display: flex;
   align-items: center;

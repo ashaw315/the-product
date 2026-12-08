@@ -20,7 +20,14 @@ const THEME = {
   },
 };
 
-export default function Mermaid({ chart }: { chart: string }) {
+// The planner sometimes stores line breaks as a backslash and an "n". Mermaid
+// reads that as one long line and fails, so turn them back into real breaks.
+export function normalizeChart(chart: string): string {
+  const text = chart.trim();
+  return text.includes("\n") ? text : text.replace(/\\n/g, "\n");
+}
+
+export default function Mermaid({ chart, caption }: { chart: string; caption?: string | null }) {
   const id = useId().replace(/:/g, "");
   const [svg, setSvg] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -30,13 +37,18 @@ export default function Mermaid({ chart }: { chart: string }) {
     // Dynamic import keeps mermaid (which needs the DOM) off the server.
     import("mermaid")
       .then(async ({ default: mermaid }) => {
-        mermaid.initialize(THEME);
-        const { svg } = await mermaid.render(`m-${id}`, chart);
+        mermaid.initialize({ ...THEME, suppressErrorRendering: true });
+        const text = normalizeChart(chart);
+        // Check the chart first, so an invalid one never reaches render().
+        if (!(await mermaid.parse(text, { suppressErrors: true }))) throw new Error("invalid chart");
+        const { svg } = await mermaid.render(`m-${id}`, text);
         if (!cancelled) setSvg(svg);
       })
       .catch(() => {
-        // The PM occasionally emits invalid Mermaid. Fail quietly — never break
-        // the page. Show nothing rather than a broken diagram.
+        // The PM occasionally emits invalid Mermaid. Fail quietly and never break
+        // the page: show nothing, and clear any error box Mermaid left behind.
+        document.getElementById(`m-${id}`)?.remove();
+        document.getElementById(`dm-${id}`)?.remove();
         if (!cancelled) setFailed(true);
       });
     return () => {
@@ -47,10 +59,17 @@ export default function Mermaid({ chart }: { chart: string }) {
   if (failed || !chart || !svg) return null;
 
   return (
-    <div
-      className="rise"
-      style={{ overflowX: "auto", padding: "1rem 0" }}
-      dangerouslySetInnerHTML={{ __html: svg }}
-    />
+    <>
+      <div
+        className="rise"
+        style={{ overflowX: "auto", padding: "1rem 0" }}
+        dangerouslySetInnerHTML={{ __html: svg }}
+      />
+      {caption ? (
+        <p className="label" style={{ marginTop: "0.25rem" }}>
+          {caption}
+        </p>
+      ) : null}
+    </>
   );
 }

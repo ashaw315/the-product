@@ -24,7 +24,9 @@ export default async function Home() {
           </div>
         </Layer>
         <Reveal>
-          <div data-element="home.scaffold">
+          {/* One compact card on the line's left edge: the update, the band that
+              closes it, then the pill. Sized to its longest line, not the page. */}
+          <div data-element="home.scaffold" className="home-scaffold reversal-snug">
             {/* The Essence update sits over the Sprint 0 stamp. The stamp is one
                 line of plain text: no border, background or icon. The original
                 stays beneath it as the record of the change. */}

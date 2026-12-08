@@ -23,12 +23,16 @@ export default async function Status() {
       </div>
 
       <div className="pad rule-top">
-        <p className="label rise">
-          {tests.length} tests · {passing}% passing
-        </p>
+        {/* The count shows only once results are recorded, so the page never
+            claims a pass rate over zero tests. */}
+        {tests.length > 0 ? (
+          <p className="label rise">
+            {tests.length} tests · {passing}% passing
+          </p>
+        ) : null}
         {tests.length === 0 ? (
-          <p className="prose" style={{ marginTop: "1.5rem", color: "var(--ink-30)" }}>
-            no tests recorded yet. results appear after the first sprint.
+          <p className="prose rise" style={{ color: "var(--ink-30)" }}>
+            no test results published yet.
           </p>
         ) : (
           <div className="scroll-list rise" style={{ marginTop: "1.5rem" }}>

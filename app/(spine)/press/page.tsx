@@ -1,5 +1,6 @@
-import { getAnnouncements } from "@/lib/spine";
+import { getAnnouncements, getCarriedItems } from "@/lib/spine";
 import { LINE } from "@/design/eras";
+import { Reversal, type Department } from "@/design/marks";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,35 @@ async function releases(): Promise<Announcement[]> {
   }
 }
 
+type Carried = { sprint_number: number; title: string; department: string };
+
+async function carried(): Promise<Carried[]> {
+  try {
+    return await getCarriedItems();
+  } catch {
+    return [];
+  }
+}
+
+const DEPARTMENTS: Department[] = ["Essence", "Growth", "Brand"];
+
+// A release is written before the sprint is built. When an item it announced
+// moves to the next sprint, an update is set over the paragraph, and the
+// paragraph itself stays as it was published.
+function Moved({ sprint, items }: { sprint: number; items: Carried[] }) {
+  if (items.length === 0) return null;
+  const titles = items.map((c) => c.title);
+  const list = titles.length === 1 ? titles[0] : `${titles.slice(0, -1).join(", ")} and ${titles.at(-1)}`;
+  const department = DEPARTMENTS.find((d) => d === items[0].department) ?? "Essence";
+  return (
+    <div data-element={`press.moved.${sprint}`} className="reversal-snug">
+      <Reversal sprint={sprint} department={department}>
+        Moved to Sprint {sprint + 1}: {list}.
+      </Reversal>
+    </div>
+  );
+}
+
 const dateOf = (day: string) =>
   new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", {
     month: "long",
@@ -32,7 +62,7 @@ const dateOf = (day: string) =>
     timeZone: "UTC",
   });
 
-function Release({ a }: { a: Announcement }) {
+function Release({ a, moved }: { a: Announcement; moved: Carried[] }) {
   const [lede, ...rest] = a.body;
   return (
     <article className="press-release rise">
@@ -56,6 +86,7 @@ function Release({ a }: { a: Announcement }) {
               {p}
             </p>
           ))}
+          <Moved sprint={a.sprint_number} items={moved} />
         </div>
 
         <figure className="block block-blue press-quote">
@@ -88,7 +119,7 @@ function Release({ a }: { a: Announcement }) {
 }
 
 export default async function Press() {
-  const all = await releases();
+  const [all, moves] = await Promise.all([releases(), carried()]);
 
   return (
     <main className="pad press">
@@ -100,7 +131,9 @@ export default async function Press() {
           </p>
         </>
       ) : (
-        all.map((a) => <Release a={a} key={a.sprint_number} />)
+        all.map((a) => (
+          <Release a={a} key={a.sprint_number} moved={moves.filter((c) => c.sprint_number === a.sprint_number)} />
+        ))
       )}
     </main>
   );

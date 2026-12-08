@@ -88,12 +88,8 @@ export default async function Spec({
 
       {prd.diagram ? (
         <section className="rise" style={{ marginTop: "3rem" }}>
-          <Mermaid chart={prd.diagram} />
-          {prd.diagram_caption ? (
-            <p className="label" style={{ marginTop: "0.25rem" }}>
-              {prd.diagram_caption}
-            </p>
-          ) : null}
+          {/* The caption shows only once the diagram has drawn. */}
+          <Mermaid chart={prd.diagram} caption={prd.diagram_caption} />
         </section>
       ) : null}
 
