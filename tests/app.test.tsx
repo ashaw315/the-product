@@ -68,6 +68,7 @@ describe("the app", () => {
     expect(html).toContain('data-element="app.week"');
     for (const stage of ["Research", "Plan", "Build", "Ship"]) expect(html).toContain(stage);
     expect(html).toContain("Planned 2 tasks, led by Essence.");
+    expect(html).toMatch(/<time[^>]*title="December 14, 2026"[^>]*>Dec 14<\/time>/);
     expect(html).toContain("Building the week&#x27;s tasks");
     expect(html).toContain("Now");
     expect(html).toContain("First task");

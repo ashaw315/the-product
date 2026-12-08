@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Badge, Empty, longDate } from "@/design";
+import { Badge, Empty, longDate, shortDate } from "@/design";
 import type { RoadmapItem, Run } from "@/lib/spine";
 import { plainText, ticketNumber } from "./plain";
 import { shippedIn, shippedSummary } from "./shipped";
@@ -150,7 +150,13 @@ export function RunView({
     <ol className="app-list run" {...rest}>
       {stages.map((st, i) => (
         <li key={st.name} className="app-row">
-          <span className="app-key mono">{st.done && st.at ? longDate(st.at) : `Step ${i + 1}`}</span>
+          <span className="app-key mono">{st.done && st.at ? (
+            <time dateTime={new Date(st.at).toISOString()} title={longDate(st.at)}>
+              {shortDate(st.at)}
+            </time>
+          ) : (
+            `Step ${i + 1}`
+          )}</span>
           <span className="app-row-main">
             <span className="app-row-title">{st.name}</span>
             <span className="app-row-sub">{st.done ? st.did : st.doing}</span>

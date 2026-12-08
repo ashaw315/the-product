@@ -182,6 +182,15 @@ export function More({ href, children }: { href: string; children: ReactNode }) 
 }
 
 /** A date as the product writes it: "December 8, 2026", in New York time. */
+/** A short date for tight columns: "Dec 8". */
+export function shortDate(at: string | Date): string {
+  return new Date(at).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "America/New_York",
+  });
+}
+
 export function longDate(at: string | Date): string {
   return new Date(at).toLocaleDateString("en-US", {
     month: "long",
