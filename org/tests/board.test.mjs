@@ -101,3 +101,10 @@ test("a first sync makes the project, puts the stages in Status and adds every c
   assert.equal(calls.filter((c) => c.endsWith("addProjectV2DraftIssue")).length, 3);
   assert.ok(out.plan.set.every((s) => s.fieldId));
 });
+
+test("the board is updated even when the day's status step fails", async () => {
+  const { readFileSync } = await import("node:fs");
+  const workflow = readFileSync(new URL("../../.github/workflows/sprint.yml", import.meta.url), "utf8");
+  const step = workflow.split("- name: Update the board")[1].split("\n      - ")[0];
+  assert.match(step, /^\s+if: always\(\)$/m);
+});
