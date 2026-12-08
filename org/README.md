@@ -145,7 +145,7 @@ draft until a run is started with "publish" ticked.
 `loop/` holds the steps of the daily workflow (`.github/workflows/sprint.yml`):
 
 1. **The gate** (`loop/gate.mjs`) reads the calendar (`loop/calendar.mjs`) and
-   the record, and decides today's step: plan, build, wait, ship, blocked, idle
+   the record, and decides today's step: plan, build, wait, ship, blocked, idle, stopped
    or done. Sprints are never skipped: a late sprint is still the next one built.
 2. **The plan** is written to a file, scanned for listed words, then saved with
    `plan.mjs --from`.
@@ -186,6 +186,25 @@ says what it is asked and checks each answer):
 The planning calls and the build fall back to `claude-haiku-4-5` when the main
 model is unavailable (`FALLBACK_MODEL`).
 
+## Spend
+
+The run stops building once it has spent $115 (`SPEND_STOP` in
+`lib/spend.mjs`). Every call that costs money is written to `loop.spend`:
+
+- **Planning and design:** `plan.mjs` and `loop/design.mjs` price each call
+  from its token counts (`PRICES`) and add one row per step.
+- **Builds:** the build job adds up what each agent run cost, from the
+  action's execution file, or its full ceiling when the file has no cost
+  (`loop/build-cost.mjs`). A separate job, on a fresh checkout of main,
+  writes it (`loop/spend.mjs record`), so a failed build is still counted.
+- **Before the ledger:** Sprint 1 and the launch are seeded as $1.00.
+
+The gate reads the total each day. At the stop, a plan or a build becomes
+`stopped`, and a rebalance becomes the fallback, so a sprint already built can
+still merge and ship. The brief cuts the last build's ceiling to what is left.
+The owner is emailed on the first stopped day. `node loop/spend.mjs total`
+prints the total. A reset keeps the ledger.
+
 ## Resetting to Sprint 0
 
 ```sh
@@ -218,7 +237,12 @@ look before a merge). All three are append-only.
 
 `005_announcements.sql` adds `announcements`: each press release as Brand
 wrote it, with its date and the lead it quotes. Append-only; a reset clears it
-with the sprints. `migrate.mjs` applies every migration to a database, and the
+with the sprints.
+
+`007_spend.sql` adds `loop.spend`, every dollar the run has spent, by sprint
+and stage. Append-only, and kept through a reset.
+
+`migrate.mjs` applies every migration to a database, and the
 loop runs it before each plan, so a migration added after the last reset is in
 place before anything needs it.
 
@@ -244,4 +268,5 @@ place before anything needs it.
 | `lib/context.mjs`, `lib/persist.mjs` | Reading and writing the record |
 | `lib/release.mjs` | Storing files on the sprint's release |
 | `lib/board.mjs`, `loop/board.mjs` | The team's board, and its picture at each ship |
+| `lib/spend.mjs`, `loop/spend.mjs`, `loop/build-cost.mjs` | The spend ledger and the $115 stop |
 | `lib/record.mjs`, `lib/record-db.mjs` | Freezing pages, the ledger, and writing it to the database |

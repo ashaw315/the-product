@@ -7,6 +7,7 @@
 // end to end against a test database at no cost.
 
 import { rehearse } from "./rehearsal.mjs";
+import { callCost } from "./spend.mjs";
 
 export const DEFAULT_MODEL = "claude-haiku-5-5";
 export const DEFAULT_FALLBACK_MODEL = "claude-haiku-4-5";
@@ -24,7 +25,8 @@ export async function liveModel({
 } = {}) {
   const { default: Anthropic } = await import("@anthropic-ai/sdk");
   const client = new Anthropic();
-  const usage = { input_tokens: 0, output_tokens: 0, calls: 0, fallbacks: 0 };
+  // usd: what the calls cost, at each model's own rate (lib/spend.mjs).
+  const usage = { input_tokens: 0, output_tokens: 0, calls: 0, fallbacks: 0, usd: 0 };
 
   async function call({ task, system, content, schema, maxTokens = 16000 }) {
     const request = (m) =>
@@ -38,17 +40,20 @@ export async function liveModel({
           : { effort: "low" },
       });
     let response;
+    let used = model;
     try {
       response = await request(model);
     } catch (error) {
       if (!fallback || fallback === model || !shouldFallBack(error)) throw error;
       console.log(`The ${task} call fell back to ${fallback} (${error.status}).`);
       usage.fallbacks += 1;
+      used = fallback;
       response = await request(fallback);
     }
     usage.calls += 1;
     usage.input_tokens += response.usage?.input_tokens ?? 0;
     usage.output_tokens += response.usage?.output_tokens ?? 0;
+    usage.usd += callCost(used, response.usage);
 
     if (response.stop_reason === "refusal") throw new Error(`The ${task} call was declined by the model.`);
     if (response.stop_reason === "max_tokens") throw new Error(`The ${task} call ran out of room before finishing.`);
@@ -69,7 +74,7 @@ export async function liveModel({
 }
 
 export function rehearsalModel() {
-  const usage = { input_tokens: 0, output_tokens: 0, calls: 0 };
+  const usage = { input_tokens: 0, output_tokens: 0, calls: 0, usd: 0 };
   return {
     name: "rehearsal",
     usage,

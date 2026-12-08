@@ -20,6 +20,7 @@ import { liveModel, rehearsalModel } from "./lib/model.mjs";
 import { planSprint } from "./lib/planner.mjs";
 import { savePlan } from "./lib/persist.mjs";
 import { screensFrom } from "./lib/screens.mjs";
+import { dollars, recordSpend } from "./lib/spend.mjs";
 
 const { values: args } = parseArgs({
   options: {
@@ -42,10 +43,13 @@ async function saveFrom(db, path) {
   log(`Sprint ${next} is planned (from ${path}).`);
 }
 
-async function planNext(db) {
+// spent: filled in with the sprint and the model, so what the calls cost is
+// recorded even when the plan fails partway.
+async function planNext(db, spent) {
   const state = await readState(db);
   const n = state.last.number + 1;
   const model = args.rehearsal ? rehearsalModel() : await liveModel();
+  Object.assign(spent, { sprint: n, model });
   log(`Planning Sprint ${n} with ${model.name}${args["dry-run"] ? " (dry run)" : ""}.`);
 
   const open = state.items.filter((i) => !i.built).map((i) => i.id);
@@ -78,12 +82,22 @@ async function planNext(db) {
 }
 
 const db = connect();
+const spent = {};
 try {
   if (args.from) await saveFrom(db, args.from);
-  else await planNext(db);
+  else await planNext(db, spent);
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;
 } finally {
+  const usd = spent.model?.usage.usd ?? 0;
+  if (usd > 0) {
+    try {
+      await recordSpend(db, { sprint: spent.sprint, stage: "plan", usd });
+      log(`Spent ${dollars(usd)} on the plan.`);
+    } catch (error) {
+      console.log(`::warning::What the plan spent (${dollars(usd)}) was not recorded: ${error.message}`);
+    }
+  }
   await db.end();
 }

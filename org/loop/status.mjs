@@ -8,11 +8,13 @@
 // The line goes to the loop_status table (append-only) and the run's
 // summary. A failure or a late sprint also sends an email when RESEND_API_KEY
 // and ALERT_EMAIL are set, and always exits non-zero so GitHub's own failure
-// notice goes out too.
+// notice goes out too. So does the first day the run stops at its spend stop
+// (lib/spend.mjs); the days after it pass quietly.
 
 import { pathToFileURL } from "node:url";
 import { connect } from "../lib/db.mjs";
 import { arg, summary } from "./lib.mjs";
+import { dollars, SPEND_STOP } from "../lib/spend.mjs";
 
 export function statusLine({ date, sprint, action, outcome, note, missing }) {
   const parts = [date, sprint ? `Sprint ${sprint}` : "No sprint due", `${action}: ${outcome}`];
@@ -21,8 +23,9 @@ export function statusLine({ date, sprint, action, outcome, note, missing }) {
   return parts.join(" · ");
 }
 
-export const needsAlert = ({ outcome, missing, action }) =>
-  outcome === "failure" || action === "blocked" || missing.length > 0;
+// firstStop: today is the first day the loop stopped at its spend stop.
+export const needsAlert = ({ outcome, missing, action, firstStop = false }) =>
+  outcome === "failure" || action === "blocked" || missing.length > 0 || (action === "stopped" && firstStop);
 
 export async function email(subject, text) {
   const key = process.env.RESEND_API_KEY;
@@ -51,6 +54,10 @@ async function main() {
 
   const db = connect();
   try {
+    if (s.action === "stopped") {
+      const [earlier] = await db.query(`select 1 from loop_status where action = 'stopped' limit 1`);
+      s.firstStop = !earlier;
+    }
     await db.query(
       `insert into loop_status (sprint_number, action, outcome, line, run_url) values ($1, $2, $3, $4, $5)`,
       [s.sprint || null, s.action, s.outcome, line, arg("run-url", null)],
@@ -65,7 +72,9 @@ async function main() {
   if (needsAlert(s)) {
     const subject = s.missing.length
       ? `the product: Sprint ${s.missing.join(", ")} has not shipped`
-      : `the product: Sprint ${s.sprint} needs attention (${s.action})`;
+      : s.action === "stopped"
+        ? `the product: the run has reached its ${dollars(SPEND_STOP)} spend stop`
+        : `the product: Sprint ${s.sprint} needs attention (${s.action})`;
     await email(subject, `${line}\n\n${arg("run-url", "")}`);
     process.exitCode = 1;
   }

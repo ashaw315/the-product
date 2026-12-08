@@ -10,12 +10,15 @@
 // director's notes from the sprint's last composition check.
 //
 // Outputs: title (the PRD title, for the pull request), tickets (the count),
-// budget (the spend ceiling for this build, in dollars).
+// budget (the spend ceiling for this build, in dollars: the sprint's own,
+// cut to what is left before the run's stop in lib/spend.mjs). When too
+// little is left, it writes no brief and fails.
 
 import { writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { connect } from "../lib/db.mjs";
 import { arg, setOutput } from "./lib.mjs";
+import { buildBudget, dollars, spentSoFar, SPEND_STOP } from "../lib/spend.mjs";
 
 // The weekly build's spend ceiling. On an era's first sprint the ceiling is a
 // little lower, so the era's design fits under the key's $10 monthly cap.
@@ -149,7 +152,14 @@ async function main() {
   try {
     const [sprint] = await db.query(`select number, prd->>'title' as title from sprints where number = $1`, [n]);
     if (!sprint) throw new Error(`Sprint ${n} has not been planned.`);
-    if (process.argv.includes("--rebalance")) {
+    const rebalance = process.argv.includes("--rebalance");
+    const spent = await spentSoFar(db);
+    const budget = buildBudget(rebalance ? REBALANCE_BUDGET : budgetFor(n), spent);
+    if (budget === null) {
+      throw new Error(`The run has spent ${dollars(spent)} of its ${dollars(SPEND_STOP)} stop, so Sprint ${n} is not built.`);
+    }
+    const left = `${dollars(SPEND_STOP - spent)} left before the stop`;
+    if (rebalance) {
       const [check] = await db.query(
         `select attempt, balanced, routes, notes from compositions where sprint_number = $1 order by attempt desc limit 1`,
         [n],
@@ -157,8 +167,8 @@ async function main() {
       if (!check || check.balanced) throw new Error(`Sprint ${n} has no unbalanced check to answer.`);
       writeFileSync(arg("out", "prompt.md"), rebalanceBrief(n, check));
       setOutput("title", sprint.title || `Sprint ${n}`);
-      setOutput("budget", REBALANCE_BUDGET.toFixed(2));
-      console.log(`Prepared the rebalance of Sprint ${n} after check ${check.attempt}, ceiling $${REBALANCE_BUDGET.toFixed(2)}.`);
+      setOutput("budget", budget.toFixed(2));
+      console.log(`Prepared the rebalance of Sprint ${n} after check ${check.attempt}, ceiling ${dollars(budget)} (${left}).`);
       return;
     }
     const { tickets, requirements } = await loadTickets(db, n);
@@ -167,9 +177,9 @@ async function main() {
     writeFileSync(arg("out", "prompt.md"), brief(n, tickets, requirements, { moves: moves?.moves }));
     setOutput("title", sprint.title || `Sprint ${n}`);
     setOutput("tickets", tickets.length);
-    setOutput("budget", budgetFor(n).toFixed(2));
+    setOutput("budget", budget.toFixed(2));
     console.log(
-      `Prepared the build for Sprint ${n}: ${tickets.length} tickets${moves ? ", with the design director's moves" : ""}, ceiling $${budgetFor(n).toFixed(2)}.`,
+      `Prepared the build for Sprint ${n}: ${tickets.length} tickets${moves ? ", with the design director's moves" : ""}, ceiling ${dollars(budget)} (${left}).`,
     );
   } catch (error) {
     console.error(error.message);
