@@ -1,0 +1,64 @@
+name: board
+
+# Brings the team's board on GitHub up to date with the record, and keeps a
+# sprint's board in its release for the book. The daily loop does both on its
+# own (the board after every run, the picture at each ship); run this by hand
+# after adding the BOARD_TOKEN secret, or to keep a sprint that shipped before
+# the board existed:
+# gh workflow run board.yml -f sprint=1
+
+on:
+  workflow_dispatch:
+    inputs:
+      sprint:
+        description: "Also keep this sprint's board in its release (leave empty to only update the board)."
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: loop
+  cancel-in-progress: false
+
+jobs:
+  board:
+    name: Board
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: org
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.23.5
+          cache: npm
+          cache-dependency-path: org/package-lock.json
+
+      - run: npm ci
+
+      - name: Update the board
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}
+          BOARD_TITLE: ${{ vars.BOARD_TITLE }}
+        run: node loop/board.mjs sync
+
+      - name: Install the browser
+        if: inputs.sprint != ''
+        run: npx playwright install --with-deps chromium
+
+      - name: Keep the sprint's board
+        if: inputs.sprint != ''
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GITHUB_TOKEN: ${{ github.token }}
+          SPRINT: ${{ inputs.sprint }}
+        run: node loop/board.mjs snapshot "$SPRINT"

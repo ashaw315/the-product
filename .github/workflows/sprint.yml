@@ -20,6 +20,8 @@ name: sprint
 # Secrets: DATABASE_URL, ANTHROPIC_API_KEY, WORD_SCAN_LIST, and for the email
 # RESEND_API_KEY and ALERT_EMAIL. For the release notes, once the accounts
 # exist: INSTAGRAM_USER_ID, INSTAGRAM_TOKEN, THREADS_USER_ID, THREADS_TOKEN.
+# For the team's board: BOARD_TOKEN, a token that can write the owner's GitHub
+# projects (without it the board is skipped; BOARD_TITLE names the project).
 # Variables: POSTS_LIVE ("true" to post the release notes), AUTO_MERGE ("true" to let each
 # sprint's pull request merge on its own once its checks pass), and LOOP_EPOCH
 # and LOOP_PERIOD_HOURS for a rehearsal on a test database.
@@ -805,6 +807,18 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: node loop/pr-pdf.mjs "${{ needs.gate.outputs.sprint }}" "${{ needs.gate.outputs.pr }}"
 
+      # The sprint's board as it shipped, each ticket in its column, kept in
+      # the sprint's release for the book: a picture, a PDF and the cards.
+      # It reads the record, not the GitHub project, so it needs no board
+      # token. Keeping it never fails the ship.
+      - name: Keep the board
+        if: needs.gate.outputs.action == 'ship'
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node loop/board.mjs snapshot "${{ needs.gate.outputs.sprint }}"
+
       # A short release note with the newest page, for the product's own
       # Instagram and Threads accounts. Sprint 1's note is the launch post,
       # which waits until a run posts and then goes out ahead of that sprint's
@@ -880,3 +894,15 @@ jobs:
             --note "$note" \
             --missing "${{ needs.gate.outputs.missing }}" \
             --run-url "$RUN_URL"
+
+      # The team's board on GitHub, brought up to date with the record after
+      # every run: each ticket a card, in Planned, Built, Shipped or Dropped.
+      # Without the BOARD_TOKEN secret it does nothing, and it never fails the
+      # run.
+      - name: Update the board
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}
+          BOARD_TITLE: ${{ vars.BOARD_TITLE }}
+        run: node loop/board.mjs sync

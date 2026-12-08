@@ -107,6 +107,29 @@ Sprint 1's note is the launch post: Brand's headline, the line and the press
 page, with the homepage. It waits on each network until it has gone out there,
 so the first run that posts sends the launch ahead of its own sprint's note.
 
+## The board
+
+Every sprint's tickets are cards on the team's board, a GitHub project, in
+four columns: **Planned** (in the plan, not built yet), **Built** (on the
+sprint's branch), **Shipped** (merged and live) and **Dropped** (not in the
+sprint as it shipped, carried to the next roadmap). `lib/board.mjs` reads each
+card's column from the record: a feature follows its roadmap item's events in
+its own sprint, and an update follows the sprint, since the fallback always
+keeps it. The board reads the record and never writes to it.
+
+`loop/board.mjs sync` runs at the end of every loop run. It makes the project
+(titled by the `BOARD_TITLE` variable, "The product" by default) and its fields
+if they are missing, puts the four columns in the project's Status field, adds
+a card for each new ticket and sets only the values that changed. It needs the
+`BOARD_TOKEN` secret, a token that can write its owner's projects; without it
+the step does nothing, and a failed sync never fails the run.
+
+At ship, `loop/board.mjs snapshot` draws that sprint's board as it shipped and
+keeps it in the sprint's release for the book, beside the pull request's PDFs:
+`sprint-NNNN-board.png`, `.pdf` and `.json`, with their checksums. It reads the
+record, not the project, so it needs no board token. `.github/workflows/board.yml`
+runs either by hand, for a sprint that shipped before the board existed.
+
 ## The prologue
 
 `prologue.mjs` keeps the work before Sprint 1 in the `sprint-0000` release:
@@ -219,4 +242,5 @@ place before anything needs it.
 | `lib/schemas.mjs` | The structured output each call returns |
 | `lib/context.mjs`, `lib/persist.mjs` | Reading and writing the record |
 | `lib/release.mjs` | Storing files on the sprint's release |
+| `lib/board.mjs`, `loop/board.mjs` | The team's board, and its picture at each ship |
 | `lib/record.mjs`, `lib/record-db.mjs` | Freezing pages, the ledger, and writing it to the database |
