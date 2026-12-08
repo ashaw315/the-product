@@ -10,9 +10,9 @@ Each week, before the plan, we ask the user how it is going. They see only the s
 
 Three people who use the product have agreed to tell us how it is going every week. They are not designers or engineers; they are people who come back. Each sees the homepage as it looked last time and as it looks today, and each remembers what they told us before.
 
-- **Ines** is a product manager at a mid-sized software company. She opens the product most mornings on her phone, on the train, to see what changed since yesterday, and she notices when something takes longer to find.
+- **Ines** is a product manager at a mid-sized software company whose team is always behind. She opens the product most mornings on her phone, on the train, to see what it shipped since yesterday, and she notices when something takes longer to find.
 - **Theo** is a product designer at a small startup. He notices type, spacing and color before anything else, and he comes back to see how the product looks and moves.
-- **Marguerite** runs operations at a small nonprofit and is new to planning tools. She reads every word on a page, wants things explained plainly, and will tell us when a label means nothing to her.
+- **Marguerite** runs operations at a small nonprofit that has never had a software team. She reads every word on a page, wants things explained plainly, and will tell us when a label means nothing to her.
 
 A reviewing department reads the panel's words each week and writes the research note.
 

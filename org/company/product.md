@@ -1,29 +1,33 @@
 # What the product is
 
-The product is a planning tool for product teams. It keeps a team's roadmap, its cycles of work and its releases in one place, so everyone can see what is planned, what is in progress and what has shipped, and why.
+The product is an autonomous product team. Give it a direction and it does the work a product team does, on its own, every week: it listens to its users, researches what to build, plans the week, builds it, checks every page and ships a release with notes.
 
 It is in open beta. The app is free to open, and there is nothing to sign up for.
 
+## Its first project
+
+During the beta the product works on one project: the product itself. Like any company that uses what it sells, we test it on our own work first. Every plan, task and release a visitor sees in the app is the product's own real work, done by the product.
+
 ## What a person finds there
 
-- **The app.** A workspace with four views: Roadmap, Cycles, Issues and Releases. During the beta everyone opens the same workspace, the company's own: we plan and ship the product in the product, so every item in it is real work.
-- **The website.** The homepage, which says what the product is, shows the app and offers one way in. Alongside it are the product's own pages: pricing, the changelog, the roadmap, the company, research, status and press.
+- **The app.** A live view of the product at work, with four views: This week, Sprints, Tasks and Releases. This week shows the current run stage by stage: research, plan, build and ship. Sprints lists every week's run, Tasks every piece of work it planned, and Releases what it shipped.
+- **The website.** The homepage, which says what the product is, shows it working and offers one way in. Alongside it are the product's own pages: pricing, the changelog, the roadmap, the company, research, status and press.
 - **The record.** Every page as it looked at every release, frozen and kept, so a person can see how any part of the product came to be.
 
 ## Who it is for
 
-Product teams: the product managers, designers and engineers who decide what to build next and need everyone to see the same plan. In the beta there are no accounts, so every visitor is the user: they open the shared workspace, find their way around it and tell us how it goes.
+Founders, product managers and small companies who need software built and kept up but cannot staff a full team, and teams who want a second team that never stops. In the beta there are no accounts, so every visitor is the user: they open the app, watch the product work and tell us how it goes.
 
 ## What it does for them
 
-- It shows the whole plan at once: what is coming, what is being built this cycle and what has shipped.
-- It explains every decision: each item carries the reasoning behind it and the people who made it.
-- It keeps its history: nothing that shipped is lost, so a team can see how any plan changed.
+- It ships every week: a plan on Monday and a release by the end of the week, without being asked.
+- It shows its work: every decision carries its reasoning, every task its size and priority, every release its notes.
+- It keeps its history: nothing that shipped is lost, so anyone can see how the product came to be.
 - It is calm and exact to use: one idea per screen, nothing improvised.
 
 ## What the beta does not include
 
-The beta has no accounts, no team workspaces of your own and no payments, and the company has no plans to add them while the beta runs. It holds no personal data: visits and actions are counted without identity. It does not connect to outside services.
+The beta has no accounts, no projects of your own and no payments, and the company has no plans to add them while the beta runs. It holds no personal data: visits and actions are counted without identity. It does not connect to outside services.
 
 ## Where it is going
 

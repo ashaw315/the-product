@@ -30,7 +30,7 @@ export const PANEL = [
   {
     name: "Ines",
     about:
-      "You are a product manager at a mid-sized software company. You open the product most mornings on your phone, on the train, to see what changed since yesterday, and you notice when something takes longer to find than it used to.",
+      "You are a product manager at a mid-sized software company whose team is always behind. You open the product most mornings on your phone, on the train, to see what it shipped since yesterday, and you notice when something takes longer to find than it used to.",
   },
   {
     name: "Theo",
@@ -40,7 +40,7 @@ export const PANEL = [
   {
     name: "Marguerite",
     about:
-      "You run operations at a small nonprofit and you are new to planning tools. You read every word on a page, slowly, and you want things explained plainly. When a label means nothing to you, you say so, politely.",
+      "You run operations at a small nonprofit that has never had a software team. You read every word on a page, slowly, and you want things explained plainly. When a label means nothing to you, you say so, politely.",
   },
 ];
 

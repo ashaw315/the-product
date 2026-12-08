@@ -3,20 +3,18 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 // The homepage: a product page. The line in the hero, what the product is and
-// the one way in, then the app itself, live, and what it does. The database is
+// the one way in, then this week's run, live, and how it works. The database is
 // mocked through lib/spine and the metrics, and the motion toolbox is replaced
 // by plain wrappers, so nothing needs a browser.
 
 const spine = {
   getRoadmapItems: vi.fn(),
-  getSprintList: vi.fn(),
-  getReleaseNotes: vi.fn(),
+  getRuns: vi.fn(),
   getSpec: vi.fn(),
 };
 vi.mock("@/lib/spine", () => ({
   getRoadmapItems: () => spine.getRoadmapItems(),
-  getSprintList: () => spine.getSprintList(),
-  getReleaseNotes: () => spine.getReleaseNotes(),
+  getRuns: () => spine.getRuns(),
   getSpec: (n: number) => spine.getSpec(n),
 }));
 const getSprintCount = vi.fn<() => Promise<number>>();
@@ -40,14 +38,11 @@ beforeEach(() => {
   getSprintCount.mockResolvedValue(2);
   spine.getRoadmapItems.mockResolvedValue([
     { id: "R-0024", title: "Search the roadmap", description: null, department: "Essence", sprint_planned: 3, route: "/app", state: "planned", state_sprint: 3 },
-    { id: "R-0003", title: "Cycle view", description: null, department: "Growth", sprint_planned: 2, route: "/app", state: "shipped", state_sprint: 2 },
+    { id: "R-0003", title: "Release list", description: null, department: "Growth", sprint_planned: 2, route: "/app", state: "shipped", state_sprint: 2 },
   ]);
-  spine.getSprintList.mockResolvedValue([
-    { number: 3, title: "Find anything" },
-    { number: 2, title: "Cycles you can open" },
-  ]);
-  spine.getReleaseNotes.mockResolvedValue([
-    { number: 2, title: "Cycles you can open", department: "Growth", shipped_at: "2026-12-08T17:38:00Z", release_notes: null },
+  spine.getRuns.mockResolvedValue([
+    { number: 3, title: "Find anything", department: "Essence", lead: null, planned_at: "2026-12-14T09:00:00Z", built_at: null, shipped_at: null, researched: true, tasks: 1, release_notes: null },
+    { number: 2, title: "Sprints you can open", department: "Growth", lead: null, planned_at: "2026-12-08T16:28:00Z", built_at: "2026-12-08T16:47:00Z", shipped_at: "2026-12-08T17:38:00Z", researched: true, tasks: 3, release_notes: null },
   ]);
   spine.getSpec.mockResolvedValue({ number: 3, tickets: [{ id: "PM-3-1", title: "Search box on the roadmap", priority: "P0", estimate: "M", kind: null }] });
 });
@@ -57,18 +52,20 @@ describe("the homepage", () => {
     const html = await render();
     expect(html).toContain('data-element="home.line"');
     expect(html).toContain(`aria-label="${LINE_BREAK.join(" ")}"`);
-    expect(html).toContain("The planning tool for product teams.");
+    expect(html).toContain("An autonomous product team.");
     expect(html).toContain('href="/app"');
     expect(html).toContain("Open the app");
     expect(html).toContain("Free during beta.");
   });
 
-  it("shows the app itself, live, on the company's own plans", async () => {
+  it("shows this week's run, live, then its sprints and tasks", async () => {
     const html = await render();
     expect(html).toContain('data-element="home.preview"');
-    expect(html).toContain("Search the roadmap");
-    expect(html).toContain("Cycles you can open");
+    expect(html).toContain("The product · This week");
+    expect(html).toContain("Planned 1 task, led by Essence.");
+    expect(html).toContain("Sprints you can open");
     expect(html).toContain("Search box on the roadmap");
+    expect(html).not.toMatch(/class="board/);
   });
 
   it("shows no internal figures, votes or explainers", async () => {
@@ -79,11 +76,10 @@ describe("the homepage", () => {
 
   it("still renders when the database can't be read", async () => {
     spine.getRoadmapItems.mockRejectedValue(new Error("down"));
-    spine.getSprintList.mockRejectedValue(new Error("down"));
-    spine.getReleaseNotes.mockRejectedValue(new Error("down"));
+    spine.getRuns.mockRejectedValue(new Error("down"));
     getSprintCount.mockRejectedValue(new Error("down"));
     const html = await render();
-    expect(html).toContain("The roadmap is empty");
+    expect(html).toContain("No run yet");
     expect(html).toContain("No releases yet");
   });
 });

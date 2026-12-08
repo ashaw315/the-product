@@ -9,14 +9,14 @@ import { announceSystem } from "../lib/prompts/announce.mjs";
 
 const good = {
   headline: "The product launches today",
-  subhead: "A planning tool for product teams, in open beta.",
+  subhead: "An autonomous product team, in open beta.",
   body: [
-    "The company today launches the product, a planning tool for product teams.",
+    "The company today launches the product, an autonomous product team.",
     "The beta is free to open, and the product is built every week.",
     "What comes next is already on the roadmap.",
   ],
   quote: "“We built it for what comes next.”",
-  about: "The product is a planning tool for product teams, built every week by its own company.",
+  about: "The product is an autonomous product team, built every week by its own company.",
 };
 
 test("a release within the rules can be published", () => {

@@ -5,12 +5,13 @@ Next.js (App Router, TypeScript) application. Each run you are given one sprint'
 tickets and you implement them. These rules apply to every build.
 
 ## The product
-The product is a planning tool for product teams, in open beta: free to open,
-nothing to sign up for. The homepage at `/` says what it is and offers one way
-in, "Open the app". The app lives under `/app`: one workspace, the company's
-own, with views of its roadmap, cycles, issues and releases. New views and
-features of the planning tool are built under `/app`. `org/company/product.md`
-is the full definition.
+The product is an autonomous product team, in open beta: free to open,
+nothing to sign up for. Given a direction, it researches, plans, builds and
+ships software every week, on its own. The homepage at `/` says what it is and
+offers one way in, "Open the app". The app lives under `/app`: a live view of
+the product at work on its first project, its own product, with views of this
+week's run, its sprints, its tasks and its releases. New views and features of
+the app are built under `/app`. `org/company/product.md` is the full definition.
 
 ## Source of truth
 The tickets you are given are the source of truth. Implement them exactly, against

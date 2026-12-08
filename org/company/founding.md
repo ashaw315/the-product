@@ -1,8 +1,8 @@
 # Why we exist
 
-The product is a company of one product: a planning tool for product teams. We build it in public, every week, and we keep every version of it.
+The product is a company of one product: an autonomous product team that researches, plans, builds and ships software every week, on its own. We build it in public, every week, and we keep every version of it.
 
-Most teams lose their plans. Decisions are taken in rooms nobody sees, roadmaps are rewritten without a trace, and the reasoning behind last quarter's work is gone. We started the company because we think a team's plan should be as clear and as lasting as the product it ships. Anyone on a team should be able to see what is planned, what was decided, who decided it and why.
+Most good ideas never get built. A product needs a team to research it, plan it, build it and ship it week after week, and most people with an idea do not have one. We started the company because we think that work can be done by a team that never stops, and that shows every decision it makes: what it planned, what it built, what it shipped and why.
 
 ## How we started
 
@@ -20,4 +20,4 @@ The second founding began in late November 2026. We reset the count to Sprint 0,
 
 ## What we are building toward
 
-We are building the planning tool product teams return to every week: one that grows deeper without growing confusing, that keeps every plan's history plainly, and that a team can trust because nothing in it is hidden. We plan the product in the product, so every feature is tested on our own work first. Each era we choose a real organization we admire and learn one way of working from it, and we are ready to change direction when it shows us a better market.
+We are building the product team anyone can have: one that ships every week, grows more capable without growing confusing, keeps every decision's history plainly, and can be trusted because nothing it does is hidden. Its first project is its own product, so everything it can do is tested on our own work first. Each era we choose a real organization we admire and learn one way of working from it, and we are ready to change direction when it shows us a better market.

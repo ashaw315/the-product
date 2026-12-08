@@ -26,7 +26,7 @@ export default function Pricing() {
               </Link>
             }
           >
-            The roadmap, cycles, issues and releases, with every new view as it ships. No account needed.
+            The product at work, with this week&apos;s run, its sprints, tasks and releases, and every new view as it ships. No account needed.
           </Card>
         </Cards>
       </Section>

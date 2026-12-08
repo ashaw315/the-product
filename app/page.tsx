@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { getSprintCount } from "@/lib/product-metrics";
 import { Card, Cards, Layer, Line, More, Reveal, Scene, Section, eraForSprint } from "@/design";
-import { Board, CycleList, IssueList, ReleaseList, Workspace } from "./components/Workspace";
-import { readIssues, readWorkspace } from "./components/workspace-data";
+import { ReleaseList, RunView, SprintList, TaskList, ViewHead, Workspace } from "./components/Workspace";
+import { readTasks, readWorkspace } from "./components/workspace-data";
 
 export const dynamic = "force-dynamic";
 
@@ -14,15 +14,15 @@ async function currentSprint(): Promise<number> {
   }
 }
 
-// The homepage: what the product is, the app itself, and one way in. The hero
-// holds the line, what the product is and the button that opens the app; the
-// app follows in its window, live. Then what it does, a view at a time, the
-// latest releases, and the way in once more.
+// The homepage: what the product is, the product at work, and one way in. The
+// hero holds the line, what the product is and the button that opens the app;
+// this week's run follows in its window, live. Then how it works, a stage at
+// a time, its sprints and tasks, the latest releases, and the way in once more.
 export default async function Home() {
-  const [sprint, { items, cycles }] = await Promise.all([currentSprint(), readWorkspace()]);
+  const [sprint, { items, runs }] = await Promise.all([currentSprint(), readWorkspace()]);
   const era = eraForSprint(sprint);
-  const latest = cycles[0]?.number ?? null;
-  const issues = await readIssues(latest);
+  const run = runs[0] ?? null;
+  const tasks = await readTasks(run?.number ?? null);
 
   return (
     <main className="pad home">
@@ -38,7 +38,7 @@ export default async function Home() {
             </div>
           </h1>
           <p data-element="home.lede" className="lede home-lede">
-            The planning tool for product teams. Your roadmap, your cycles of work and your releases, in one place.
+            An autonomous product team. It researches, plans, builds and ships software every week, on its own.
           </p>
           <ol data-element="home.actions" className="actions">
             <li>
@@ -59,19 +59,20 @@ export default async function Home() {
       </Scene>
       <Scene>
         <Reveal>
-          {/* The app itself, live, in its window: the company's own workspace. */}
+          {/* The app itself, live, in its window: this week's run. */}
           <figure data-element="home.preview" className="window">
             <div className="window-bar" aria-hidden="true">
               <i />
               <i />
               <i />
-              <span>The product · Roadmap</span>
+              <span>The product · This week</span>
             </div>
-            <Workspace view="roadmap" items={items}>
-              <Board items={items} limit={3} />
+            <Workspace view="week" items={items}>
+              <ViewHead title={run ? `Sprint ${run.number}` : "This week"} meta={run?.title ?? undefined} />
+              <RunView run={run} items={items} />
             </Workspace>
             <figcaption className="window-caption">
-              Our own workspace, as it stands right now. We plan the product in the product.
+              This week&apos;s run, live. Its first project is its own product.
             </figcaption>
           </figure>
         </Reveal>
@@ -80,18 +81,18 @@ export default async function Home() {
         <Reveal>
           <Section
             data-element="home.pillars"
-            eyebrow="Why teams use it"
-            title="One place for the plan, the work and what shipped."
+            eyebrow="How it works"
+            title="A whole product team, every week."
           >
             <Cards>
-              <Card data-element="home.pillar.plan" eyebrow="Plan" title="One roadmap, always current.">
-                Every item has a team and a cycle, and moves from planned to shipped where everyone can see it.
+              <Card data-element="home.pillar.research" eyebrow="Research" title="It listens first.">
+                Each week starts with what its users said and what they used, read in full before anything is planned.
               </Card>
-              <Card data-element="home.pillar.cycles" eyebrow="Build" title="Work in weekly cycles.">
-                Each cycle is planned, built and shipped in a week, and keeps its issues with it.
+              <Card data-element="home.pillar.plan" eyebrow="Plan" title="It decides what to build.">
+                It chooses the week&apos;s goal, writes every task with its size and priority, and records why.
               </Card>
-              <Card data-element="home.pillar.release" eyebrow="Ship" title="Every release on the record.">
-                Each release keeps its notes and what it shipped, so anyone can see what changed and when.
+              <Card data-element="home.pillar.ship" eyebrow="Build and ship" title="It ships every week.">
+                It builds the tasks, checks every page and releases with notes, without being asked.
               </Card>
             </Cards>
           </Section>
@@ -100,14 +101,14 @@ export default async function Home() {
       <Scene>
         <Reveal>
           <Section
-            data-element="home.feature.cycles"
+            data-element="home.feature.sprints"
             className="feature"
-            eyebrow="Cycles"
-            title="A steady rhythm, one week at a time."
-            lede="Every cycle has one goal, a team that leads it and a date it shipped. Open one to see its issues."
+            eyebrow="Sprints"
+            title="A release every week, on its own."
+            lede="Every sprint has one goal, a team that leads it and a date it shipped. Open one to see its tasks."
           >
             <div className="feature-view">
-              <CycleList cycles={cycles.slice(0, 4)} items={items} />
+              <SprintList runs={runs.slice(0, 4)} items={items} />
             </div>
           </Section>
         </Reveal>
@@ -115,14 +116,14 @@ export default async function Home() {
       <Scene>
         <Reveal>
           <Section
-            data-element="home.feature.issues"
+            data-element="home.feature.tasks"
             className="feature"
-            eyebrow="Issues"
-            title="Every piece of work, sized and ranked."
-            lede="Each issue belongs to a cycle, with its size and its priority, so the team knows what comes first."
+            eyebrow="Tasks"
+            title="Every piece of work, written down."
+            lede="Each task it plans has a size and a priority, so anyone can see what it chose to do first."
           >
             <div className="feature-view">
-              <IssueList cycles={cycles} cycle={latest} issues={issues} limit={5} tabs={false} />
+              <TaskList runs={runs} sprint={run?.number ?? null} tasks={tasks} limit={5} tabs={false} />
             </div>
           </Section>
         </Reveal>
@@ -137,7 +138,7 @@ export default async function Home() {
             lede="The latest releases, straight from the changelog."
           >
             <div className="feature-view">
-              <ReleaseList cycles={cycles} items={items} limit={3} />
+              <ReleaseList runs={runs} items={items} limit={3} />
             </div>
             <p className="feature-more">
               <More href="/changelog">Read the changelog</More>
@@ -148,7 +149,7 @@ export default async function Home() {
       <Scene>
         <Reveal>
           <section data-element="home.cta" className="closing">
-            <h2 className="declarative closing-title">See it working.</h2>
+            <h2 className="declarative closing-title">Watch it work.</h2>
             <p className="lede">Free during beta, with nothing to sign up for.</p>
             <ol className="actions">
               <li>

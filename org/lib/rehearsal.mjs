@@ -192,15 +192,15 @@ function announce(ctx) {
   const first = ctx.tickets.find((t) => !/^update/i.test(t.title))?.title ?? ctx.title;
   return {
     headline: "The product launches today",
-    subhead: "A planning tool for product teams, in open beta and free to open.",
+    subhead: "An autonomous product team, in open beta and free to open.",
     body: [
-      "The company today launches the product, a planning tool that keeps a product team's roadmap, cycles, issues and releases in one place. The beta is free to open: there is no sign-up and nothing to install.",
-      `The product opens with its homepage and its app, which shows the company's own plans. This week the team adds ${first.toLowerCase()}, and the work continues from there.`,
+      "The company today launches the product, an autonomous product team that researches, plans, builds and ships software every week, on its own. The beta is free to open: there is no sign-up and nothing to install.",
+      `The product opens with its homepage and its app, which shows the product at work on its first project, its own product. This week the team adds ${first.toLowerCase()}, and the work continues from there.`,
       "The company ships every week. Each sprint is planned by one of its three departments and reviewed by the other two, and every page the product has ever had is kept on the record.",
       `${ctx.line} The next release is already on the roadmap.`,
     ],
-    quote: `${ctx.line} We plan the product in the product, and every week it gets better at planning.`,
-    about: "The product is a planning tool for product teams, built and shipped every week by its own company, with departments for Essence, Growth and Brand. It is in open beta.",
+    quote: `${ctx.line} The product builds the product, and every week it gets better at building.`,
+    about: "The product is an autonomous product team that ships software every week, built by its own company, with departments for Essence, Growth and Brand. It is in open beta.",
   };
 }
 
