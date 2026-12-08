@@ -36,6 +36,26 @@ describe("the reading order page", () => {
     ]);
   });
 
+  // The next-page link of each entry, in page order, whatever the attribute order.
+  const nextLinks = (html: string) =>
+    html.match(/<a [^>]*data-element="reading-order\.\d+\.next"[^>]*>[^<]*<\/a>/g) ?? [];
+
+  it("links Next from every entry except the last, to the following page", () => {
+    const links = nextLinks(renderToStaticMarkup(<ReadingOrder />));
+    expect(links.length).toBe(READING_ORDER.length);
+    for (let i = 0; i < READING_ORDER.length - 1; i++) {
+      expect(links[i]).toContain(`href="${READING_ORDER[i + 1].href}"`);
+      expect(links[i]).toContain(">Next</a>");
+    }
+  });
+
+  it("ends with a link back to the start on the last entry", () => {
+    const links = nextLinks(renderToStaticMarkup(<ReadingOrder />));
+    const last = links[links.length - 1];
+    expect(last).toContain('href="/"');
+    expect(last).toContain(">Back to the start</a>");
+  });
+
   it("gives each entry one plain sentence, in order on the page", () => {
     const html = renderToStaticMarkup(<ReadingOrder />);
     let last = -1;

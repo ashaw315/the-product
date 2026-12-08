@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Reveal, Scene } from "@/design";
 import { NewPagesNav } from "../components/NewPagesNav";
 import { READING_ORDER } from "../components/reading-order";
@@ -23,6 +24,17 @@ export default function ReadingOrder() {
                   {p.label}
                 </p>
                 <p style={{ margin: "0.25rem 0 0", color: "var(--era-ink)" }}>{p.sentence}</p>
+                <p style={{ margin: "0.5rem 0 0" }}>
+                  {READING_ORDER[i + 1] ? (
+                    <Link data-element={`reading-order.${i + 1}.next`} href={READING_ORDER[i + 1].href} style={{ color: "var(--era-ink)" }}>
+                      Next
+                    </Link>
+                  ) : (
+                    <Link data-element={`reading-order.${i + 1}.next`} href="/" style={{ color: "var(--era-ink)" }}>
+                      Back to the start
+                    </Link>
+                  )}
+                </p>
               </li>
             ))}
           </ol>
