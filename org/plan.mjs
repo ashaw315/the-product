@@ -16,7 +16,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { connect } from "./lib/db.mjs";
 import { readState, previousTickets, originalTickets, recentHomepageCaptures } from "./lib/context.mjs";
-import { liveModel, rehearsalModel } from "./lib/model.mjs";
+import { paceModel, rehearsalModel } from "./lib/model.mjs";
 import { planSprint } from "./lib/planner.mjs";
 import { savePlan } from "./lib/persist.mjs";
 import { screensFrom } from "./lib/screens.mjs";
@@ -49,7 +49,7 @@ async function saveFrom(db, path) {
 async function planNext(db, spent) {
   const state = await readState(db);
   const n = state.last.number + 1;
-  const model = args.rehearsal ? rehearsalModel() : await liveModel();
+  const model = args.rehearsal ? rehearsalModel() : await paceModel(db, n, { log });
   Object.assign(spent, { sprint: n, model });
   log(`Planning Sprint ${n} with ${model.name}${args["dry-run"] ? " (dry run)" : ""}.`);
 

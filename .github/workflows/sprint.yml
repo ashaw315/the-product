@@ -51,7 +51,10 @@ concurrency:
 env:
   LOOP_EPOCH: ${{ vars.LOOP_EPOCH }}
   LOOP_PERIOD_HOURS: ${{ vars.LOOP_PERIOD_HOURS }}
-  PLAN_MODEL: claude-haiku-5-5
+  # Planning, design and the intranet run on Sonnet while the run is on pace
+  # to spend about $100 by Sprint 53, and on Haiku for any sprint that starts
+  # ahead of that pace (org/lib/spend.mjs). The build always runs on Haiku.
+  PLAN_MODEL: claude-sonnet-5-5
   BUILD_MODEL: claude-haiku-5-5
   FALLBACK_MODEL: claude-haiku-4-5
   NODE_VERSION: 22.23.5

@@ -5,7 +5,7 @@ import { launchPending, postsFor } from "../loop/post.mjs";
 import { planSprint } from "../lib/planner.mjs";
 import { rehearsalModel } from "../lib/model.mjs";
 import { SPINE_ROUTES, isSpineRoute } from "../lib/roadmap.mjs";
-import { announceSystem, announceMessage, PILOT_NOTE } from "../lib/prompts/announce.mjs";
+import { announceSystem } from "../lib/prompts/announce.mjs";
 
 const good = {
   headline: "The product launches today",
@@ -105,17 +105,6 @@ test("Sprint 1 opens with Brand's release, dated the day the sprint starts", asy
   assert.equal(a.quote_name, plan.lead.name);
   assert.equal(a.quote_title, plan.lead.title);
   assert.deepEqual(checkAnnouncement(a), []);
-});
-
-test("after the pilot, Brand is told the pilot has closed and the count begins again", async () => {
-  let message = "";
-  const base = rehearsalModel();
-  const model = { ...base, call: (req) => { if (req.task === "announce") message = req.content; return base.call(req); } };
-  const plan = await planSprint({ state: { ...fresh(), pilot: 2 }, model, env: {} });
-  assert.ok(message.includes(PILOT_NOTE));
-  assert.doesNotMatch(PILOT_NOTE, /\d/);
-  assert.deepEqual(checkAnnouncement(plan.announcement), []);
-  assert.ok(!announceMessage({ sprintNumber: 1, vision: "", line: "", lead: { name: "", title: "", bio: "" }, title: "", tickets: [] }).includes(PILOT_NOTE));
 });
 
 test("the rehearsal calendar dates the release on its own epoch", async () => {

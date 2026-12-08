@@ -36,13 +36,8 @@ export async function readState(db) {
     db.query(`select name, department, title, bio, joined_sprint from staff order by joined_sprint, name`),
   ]);
 
-  // The pilot's weeks, once they are closed (db/close-pilot.sql): 0 before.
-  const [{ closed }] = await db.query(`select to_regclass('pilot.about') is not null as closed`);
-  const pilot = closed ? ((await db.query(`select sprints from pilot.about`))[0]?.sprints ?? 0) : 0;
-
   const last = sprints.at(-1);
   return {
-    pilot,
     sprints,
     last,
     vision: sprints[0].vision,

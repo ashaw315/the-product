@@ -19,7 +19,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { connect } from "./lib/db.mjs";
 import { readState, recentHomepageCaptures } from "./lib/context.mjs";
-import { liveModel, rehearsalModel } from "./lib/model.mjs";
+import { paceModel, rehearsalModel } from "./lib/model.mjs";
 import { screensFrom } from "./lib/screens.mjs";
 import { SPEND_STOP, dollars, recordSpend, spentSoFar } from "./lib/spend.mjs";
 import { roleModelFor } from "./lib/identity.mjs";
@@ -70,7 +70,7 @@ async function write(db, n, spent) {
     log(`The run has spent ${dollars(spentBefore)}, at the ${dollars(SPEND_STOP)} stop: no documents this sprint.`);
     return [];
   }
-  const model = args.rehearsal ? rehearsalModel() : await liveModel();
+  const model = args.rehearsal ? rehearsalModel() : await paceModel(db, n, { log });
   Object.assign(spent, { sprint: n, model });
 
   const sprint = await sprintRow(db, n);

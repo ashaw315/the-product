@@ -87,7 +87,8 @@ test("after the last sprint ships, the loop is done", () => {
 
 test("an era's first sprint has the lower spend ceiling", () => {
   assert.deepEqual([1, 2, 4, 5, 9, 49, 53].map(isEraStart), [false, false, false, true, true, true, false]);
-  assert.equal(budgetFor(2), BUILD_OUT_BUDGET);
+  assert.equal(budgetFor(1), BUILD_OUT_BUDGET);
+  assert.equal(budgetFor(2), BUDGET);
   assert.equal(budgetFor(3), BUDGET);
   assert.equal(budgetFor(4), BUDGET);
   assert.equal(budgetFor(5), ERA_SPRINT_BUDGET);
