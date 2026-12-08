@@ -28,6 +28,7 @@ import { announceSystem, announceMessage } from "./prompts/announce.mjs";
 import { LAUNCH_SPRINT, checkAnnouncement, announcementFor } from "./announcement.mjs";
 import { calendar, sprintStart } from "../loop/calendar.mjs";
 import { LINE } from "./line.mjs";
+import { diagramSource } from "./diagram.mjs";
 import { bareTitle } from "./titles.mjs";
 
 export const MAX_CANDIDATES = 12;
@@ -244,7 +245,7 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
       proposed_solution: plan.prd.proposed_solution,
       success_metrics: plan.prd.success_metrics,
       non_goals: plan.prd.non_goals,
-      diagram: plan.prd.diagram,
+      diagram: diagramSource(plan.prd.diagram),
       diagram_caption: plan.prd.diagram_caption,
     },
     standup_notes: plan.standup_notes,
