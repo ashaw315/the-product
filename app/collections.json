@@ -2,6 +2,8 @@
   "about": "The feature store's collections. Add one entry per collection a feature needs; never change or remove an entry once it ships. kind is count, choice (list its choices) or number (give min and max). cap is the most entries it may hold (5000 unless set, 20000 at most).",
   "collections": {
     "press-count": { "kind": "count", "label": "Presses on the homepage", "cap": 5000 },
-    "glossary-clear": { "kind": "choice", "label": "Was the glossary clear", "choices": ["Yes", "No"], "cap": 5000 }
+    "glossary-clear": { "kind": "choice", "label": "Was the glossary clear", "choices": ["Yes", "No"], "cap": 5000 },
+    "first-visit-clear": { "kind": "choice", "label": "Was the first visit page clear", "choices": ["Yes", "No"], "cap": 5000 },
+    "home-key-clear": { "kind": "choice", "label": "Did the key make the homepage clear", "choices": ["Yes", "No"], "cap": 5000 }
   }
 }

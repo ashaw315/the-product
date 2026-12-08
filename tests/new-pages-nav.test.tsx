@@ -46,7 +46,7 @@ const pages: [string, () => ReactNode | Promise<ReactNode>, string][] = [
   ["reading-order", () => <ReadingOrder />, "reading-order.nav"],
   ["numbers", () => Numbers(), "numbers.nav"],
   ["features", () => <Features />, "features.nav"],
-  ["first-visit", () => <FirstVisit />, "first-visit.nav"],
+  ["first-visit", () => FirstVisit(), "first-visit.nav"],
 ];
 
 describe("the navigation strip on the new pages", () => {

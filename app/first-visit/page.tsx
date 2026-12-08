@@ -1,9 +1,15 @@
 import { Reveal, Scene } from "@/design";
+import { ClearVote } from "../components/ClearVote";
 import { NewPagesNav } from "../components/NewPagesNav";
+import { readTally } from "../components/read-store";
+
+export const dynamic = "force-dynamic";
 
 // The first visit page: three sentences for a new visitor. Each sentence sits in
 // its own beat, flush to one column, so the product is taken in one idea at a time.
-export default function FirstVisit() {
+export default async function FirstVisit() {
+  const clear = await readTally("first-visit-clear");
+
   return (
     <main className="pad" data-element="first-visit.page">
       <NewPagesNav current="/first-visit" page="first-visit" />
@@ -25,6 +31,14 @@ export default function FirstVisit() {
             <p style={{ margin: 0, color: "var(--era-ink)" }}>
               No login or account is needed, and every visitor is counted as the user.
             </p>
+          </div>
+          <div style={{ marginTop: "var(--space)", maxWidth: "40rem" }}>
+            <ClearVote
+              collection="first-visit-clear"
+              question="Was this page clear?"
+              initial={clear}
+              element="first-visit.vote"
+            />
           </div>
         </Reveal>
       </Scene>
