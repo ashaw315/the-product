@@ -1,8 +1,8 @@
 # Why we exist
 
-The product is a company of one product. We build it in public, every week, and we keep every version of it.
+The product is a company of one product: a planning tool for product teams. We build it in public, every week, and we keep every version of it.
 
-Most software hides how it is made. Decisions are taken in rooms nobody sees, pages are replaced without a trace, and the product a person used last year is gone. We started the company because we think the making is part of the product. A person who opens the product should be able to see what it is today, what it was before, who changed it and why.
+Most teams lose their plans. Decisions are taken in rooms nobody sees, roadmaps are rewritten without a trace, and the reasoning behind last quarter's work is gone. We started the company because we think a team's plan should be as clear and as lasting as the product it ships. Anyone on a team should be able to see what is planned, what was decided, who decided it and why.
 
 ## How we started
 
@@ -20,4 +20,4 @@ The second founding began in late November 2026. We reset the count to Sprint 0,
 
 ## What we are building toward
 
-We are building a product that is worth returning to every week: one that grows deeper without growing confusing, that shows its own history plainly, and that a person can trust because nothing about it is hidden. Each era we choose a real organization we admire and learn one way of working from it. Over time we expect the product to become a reference for how software can be made in the open.
+We are building the planning tool product teams return to every week: one that grows deeper without growing confusing, that keeps every plan's history plainly, and that a team can trust because nothing in it is hidden. We plan the product in the product, so every feature is tested on our own work first. Each era we choose a real organization we admire and learn one way of working from it, and we are ready to change direction when it shows us a better market.

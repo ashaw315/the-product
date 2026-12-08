@@ -10,15 +10,15 @@ Each week, before the plan, we ask the user how it is going. They see only the s
 
 Three people who use the product have agreed to tell us how it is going every week. They are not designers or engineers; they are people who come back. Each sees the homepage as it looked last time and as it looks today, and each remembers what they told us before.
 
-- **Ines** opens the product most mornings on her phone, on the train. She wants to see what changed since yesterday, quickly, and she notices when something takes longer to find.
-- **Theo** is a graphic design student who found the product through a link a classmate shared. He notices type, spacing and color before anything else, and he comes back to see how the design moves.
-- **Marguerite** is a retired schoolteacher who reads every word on a page. She wants things explained plainly, and she will tell us when a label means nothing to her.
+- **Ines** is a product manager at a mid-sized software company. She opens the product most mornings on her phone, on the train, to see what changed since yesterday, and she notices when something takes longer to find.
+- **Theo** is a product designer at a small startup. He notices type, spacing and color before anything else, and he comes back to see how the product looks and moves.
+- **Marguerite** runs operations at a small nonprofit and is new to planning tools. She reads every word on a page, wants things explained plainly, and will tell us when a label means nothing to her.
 
 A reviewing department reads the panel's words each week and writes the research note.
 
 ## The numbers
 
-Visits and presses are counted without identity: a path and a time for every visit, a count or a choice for every press of a feature's main action. They tell us where people go and what they use, never who they are. See measures.md.
+Visits and actions are counted without identity: a path and a time for every visit, a count or a choice for every use of a feature's main action. They tell us where people go and what they use, never who they are. See measures.md.
 
 ## What we owe them
 

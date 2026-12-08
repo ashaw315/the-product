@@ -16,7 +16,7 @@ Three departments plan the product. Each owns one quality of the product and rea
 **Asks of every page:** what works, and how do more people find it? Growth makes what works bigger and more visible: more weight, a stronger accent, larger type, more of the screen.
 **Reads the record as:** reach and heat, where people go and what they press.
 **Adds to every ticket:** heat (one more step of weight and accent) or size (one more step of scale).
-**Is right when:** visits and presses rise, and the newest work is the first thing people use.
+**Is right when:** visits and actions rise, and the newest work is the first thing people use.
 
 ## Brand
 

@@ -1,28 +1,8 @@
-import { getFeatureCount, getSprintCount } from "@/lib/product-metrics";
-import { getOrg, getReleaseNotes, getRoadmapItems, getTestNames } from "@/lib/spine";
-import {
-  Card,
-  Cards,
-  Deprecated,
-  Figure,
-  Figures,
-  Layer,
-  Line,
-  More,
-  Reveal,
-  Reversal,
-  Scene,
-  Section,
-  eraForSprint,
-  longDate,
-} from "@/design";
-import { ClearVote } from "./components/ClearVote";
-import { PlainKey } from "./components/PlainKey";
-import { PressHighlight } from "./components/PressHighlight";
-import { StartHere } from "./components/StartHere";
-import { PressSection } from "./components/PressSection";
-import { readTally } from "./components/read-store";
-import { shippedSummary } from "./components/shipped";
+import Link from "next/link";
+import { getSprintCount } from "@/lib/product-metrics";
+import { Card, Cards, Layer, Line, More, Reveal, Scene, Section, eraForSprint } from "@/design";
+import { Board, CycleList, IssueList, ReleaseList, Workspace } from "./components/Workspace";
+import { readIssues, readWorkspace } from "./components/workspace-data";
 
 export const dynamic = "force-dynamic";
 
@@ -34,99 +14,84 @@ async function currentSprint(): Promise<number> {
   }
 }
 
-// A reading that can't be taken shows its fallback rather than failing the page.
-async function read<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
-  try {
-    return await fn();
-  } catch {
-    return fallback;
-  }
-}
-
-type Release = { number: number; title: string | null; vision: string | null; shipped_at: string | Date; release_notes: string | null };
-
-// The homepage. The hero holds the line, the plain key sits directly below it,
-// then the product as it stands today, and the product is still being built.
+// The homepage: what the product is, the app itself, and one way in. The hero
+// holds the line, what the product is and the button that opens the app; the
+// app follows in its window, live. Then what it does, a view at a time, the
+// latest releases, and the way in once more.
 export default async function Home() {
-  const [sprint, press, keyClear, features, releases, people, checks, roadmap] = await Promise.all([
-    currentSprint(),
-    readTally("press-count"),
-    readTally("home-key-clear"),
-    read(() => getFeatureCount(), 0),
-    read(() => getReleaseNotes() as Promise<Release[]>, [] as Release[]),
-    read(() => getOrg(), []),
-    read(() => getTestNames() as Promise<unknown[]>, [] as unknown[]),
-    read(() => getRoadmapItems(), []),
-  ]);
-  const latest = releases[0];
-  const next = roadmap.find((it) => it.state !== "shipped");
+  const [sprint, { items, cycles }] = await Promise.all([currentSprint(), readWorkspace()]);
   const era = eraForSprint(sprint);
+  const latest = cycles[0]?.number ?? null;
+  const issues = await readIssues(latest);
 
   return (
-    <main className="pad">
-      <Scene className="hero">
+    <main className="pad home">
+      <Scene className="hero home-hero">
         <Layer depth={0.2}>
-          {/* The headline is the line itself. The heading carries the words in
-              the current ink; the line keeps its own size and copy. */}
-          <h1 data-element="home.headline" className="declarative" style={{ margin: 0, color: "var(--era-ink)" }}>
+          <p data-element="home.eyebrow" className="eyebrow">
+            Open beta · Free to use
+          </p>
+          {/* The headline is the line itself, in the current ink. */}
+          <h1 data-element="home.headline" className="declarative home-headline">
             <div data-element="home.line">
               <Line era={era} />
             </div>
           </h1>
+          <p data-element="home.lede" className="lede home-lede">
+            The planning tool for product teams. Your roadmap, your cycles of work and your releases, in one place.
+          </p>
+          <ol data-element="home.actions" className="actions">
+            <li>
+              <Link href="/app" className="button">
+                Open the app
+              </Link>
+            </li>
+            <li>
+              <Link href="/changelog" className="button button-quiet">
+                See what&apos;s new
+              </Link>
+            </li>
+          </ol>
+          <p data-element="home.note" className="home-note">
+            Free during beta. Nothing to sign up for.
+          </p>
         </Layer>
       </Scene>
       <Scene>
         <Reveal>
-          <PlainKey />
-          <div className="home-vote">
-            <ClearVote
-              collection="home-key-clear"
-              question="Did the key make this page clear?"
-              initial={keyClear}
-              element="home.key.vote"
-            />
-          </div>
+          {/* The app itself, live, in its window: the company's own workspace. */}
+          <figure data-element="home.preview" className="window">
+            <div className="window-bar" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <span>The product · Roadmap</span>
+            </div>
+            <Workspace view="roadmap" items={items}>
+              <Board items={items} limit={3} />
+            </Workspace>
+            <figcaption className="window-caption">
+              Our own workspace, as it stands right now. We plan the product in the product.
+            </figcaption>
+          </figure>
         </Reveal>
       </Scene>
       <Scene>
         <Reveal>
-          {/* The product as it stands today: four live figures, then the latest
-              release, what is next and who builds it. */}
           <Section
-            data-element="home.product"
-            eyebrow="The product"
-            title="Shipped every week."
-            lede="Every sprint plans, builds and ships a release. This is where the product stands today."
+            data-element="home.pillars"
+            eyebrow="Why teams use it"
+            title="One place for the plan, the work and what shipped."
           >
-            <Figures data-element="home.product.figures">
-              <Figure value={releases.length} label="Releases shipped" />
-              <Figure value={features} label="Features shipped" />
-              <Figure value={people.length} label="People on the team" />
-              <Figure value={checks.length} label="Checks passing" />
-            </Figures>
-          </Section>
-          <Section data-element="home.release" aria-label="Latest release">
             <Cards>
-              <Card
-                eyebrow={latest ? `Latest release · ${longDate(latest.shipped_at)}` : "Latest release"}
-                title={latest ? latest.title ?? `Sprint ${latest.number}` : "The first release is on its way"}
-                foot={<More href="/changelog">Read the changelog</More>}
-              >
-                {latest
-                  ? latest.release_notes ??
-                    shippedSummary(roadmap, latest.number) ??
-                    "Its notes are written with the next sprint's plan."
-                  : "It ships with Sprint 1."}
+              <Card data-element="home.pillar.plan" eyebrow="Plan" title="One roadmap, always current.">
+                Every item has a team and a cycle, and moves from planned to shipped where everyone can see it.
               </Card>
-              <Card
-                eyebrow="Next on the roadmap"
-                title={next ? next.title : "Planning the next sprint"}
-                foot={<More href="/roadmap">See the roadmap</More>}
-              >
-                {next ? `Planned for Sprint ${next.sprint_planned}.` : "The next items arrive with the next sprint's plan."}
+              <Card data-element="home.pillar.cycles" eyebrow="Build" title="Work in weekly cycles.">
+                Each cycle is planned, built and shipped in a week, and keeps its issues with it.
               </Card>
-              <Card eyebrow="The company" title="Essence, Growth and Brand" foot={<More href="/org">Meet the company</More>}>
-                Three departments plan the product, each owning one quality of it.
+              <Card data-element="home.pillar.release" eyebrow="Ship" title="Every release on the record.">
+                Each release keeps its notes and what it shipped, so anyone can see what changed and when.
               </Card>
             </Cards>
           </Section>
@@ -134,66 +99,70 @@ export default async function Home() {
       </Scene>
       <Scene>
         <Reveal>
-          <StartHere />
-          <PressHighlight />
+          <Section
+            data-element="home.feature.cycles"
+            className="feature"
+            eyebrow="Cycles"
+            title="A steady rhythm, one week at a time."
+            lede="Every cycle has one goal, a team that leads it and a date it shipped. Open one to see its issues."
+          >
+            <div className="feature-view">
+              <CycleList cycles={cycles.slice(0, 4)} items={items} />
+            </div>
+          </Section>
         </Reveal>
       </Scene>
       <Scene>
         <Reveal>
-          {/* One compact card: the update, the band that closes it, then the pill. */}
-          <div data-element="home.scaffold" className="home-scaffold reversal-snug">
-            {/* The Essence update sits over the Sprint 0 stamp. The stamp is one
-                line of plain text: no border, background or icon. The original
-                stays beneath it as the record of the change. */}
-            <div
-              data-element="home.scaffold.update"
-              style={{ display: "flex", flexDirection: "column", borderTop: "3px solid var(--era-accent)" }}
-            >
-              <Reversal sprint={1} department="Essence">
-                <p
-                  data-element="home.scaffold.stamp"
-                  style={{
-                    margin: 0,
-                    fontSize: "0.85rem",
-                    fontWeight: 400,
-                    color: "var(--era-ink)",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  Built, and still building.
-                </p>
-              </Reversal>
+          <Section
+            data-element="home.feature.issues"
+            className="feature"
+            eyebrow="Issues"
+            title="Every piece of work, sized and ranked."
+            lede="Each issue belongs to a cycle, with its size and its priority, so the team knows what comes first."
+          >
+            <div className="feature-view">
+              <IssueList cycles={cycles} cycle={latest} issues={issues} limit={5} tabs={false} />
             </div>
-            <div data-element="home.scaffold.record">
-              <Deprecated era={era} sprint={1} />
-              {/* Growth's update sits over the original stamp, square to the
-                  grid at the width of its column. The original stays beneath
-                  it, marked as deprecated, with no accent color. */}
-              <div data-element="home.scaffold.building" style={{ marginTop: "24px" }}>
-                <Reversal sprint={2} department="Growth">
-                  <p
-                    data-element="home.scaffold.building.update"
-                    style={{ margin: 0, color: "var(--era-ink)", whiteSpace: "normal" }}
-                  >
-                    Built, and still being built: the product&apos;s shipped work, and what is still in progress.
-                  </p>
-                </Reversal>
-                <Deprecated era={era} sprint={2} />
-                <span
-                  data-element="home.scaffold.building.original"
-                  className="scaffold"
-                  style={{ background: "var(--era-second)", color: "var(--era-ink)" }}
-                >
-                  Building
-                </span>
-              </div>
-            </div>
-          </div>
+          </Section>
         </Reveal>
       </Scene>
       <Scene>
         <Reveal>
-          <PressSection total={press.total} />
+          <Section
+            data-element="home.releases"
+            className="feature"
+            eyebrow="Releases"
+            title="What shipped, in plain words."
+            lede="The latest releases, straight from the changelog."
+          >
+            <div className="feature-view">
+              <ReleaseList cycles={cycles} items={items} limit={3} />
+            </div>
+            <p className="feature-more">
+              <More href="/changelog">Read the changelog</More>
+            </p>
+          </Section>
+        </Reveal>
+      </Scene>
+      <Scene>
+        <Reveal>
+          <section data-element="home.cta" className="closing">
+            <h2 className="declarative closing-title">See it working.</h2>
+            <p className="lede">Free during beta, with nothing to sign up for.</p>
+            <ol className="actions">
+              <li>
+                <Link href="/app" className="button">
+                  Open the app
+                </Link>
+              </li>
+              <li>
+                <Link href="/pricing" className="button button-quiet">
+                  See pricing
+                </Link>
+              </li>
+            </ol>
+          </section>
         </Reveal>
       </Scene>
     </main>

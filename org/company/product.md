@@ -1,28 +1,33 @@
 # What the product is
 
-The product is a public web application at one address, open to everyone. It shows the product itself: what it is today, how it is used, how it is being built, and every version it has been.
+The product is a planning tool for product teams. It keeps a team's roadmap, its cycles of work and its releases in one place, so everyone can see what is planned, what is in progress and what has shipped, and why.
+
+It is in open beta. The app is free to open, and there is nothing to sign up for.
 
 ## What a person finds there
 
-- **The homepage.** The line, "Built for what comes next.", and the product as it stands this week: its numbers, its newest work and the updates the departments have placed over earlier decisions.
-- **Its own documentation.** The org, the roadmap, the specs, the changelog, the status page, the eras, the press page and the archive. These pages are the company's own account of itself and change only through the release process.
-- **The work of each sprint.** New pages and flows, each linked from a page that already exists, each with one main action that works for real.
+- **The app.** A workspace with four views: Roadmap, Cycles, Issues and Releases. During the beta everyone opens the same workspace, the company's own: we plan and ship the product in the product, so every item in it is real work.
+- **The website.** The homepage, which says what the product is, shows the app and offers one way in. Alongside it are the product's own pages: pricing, the changelog, the roadmap, the company, research, status and press.
 - **The record.** Every page as it looked at every release, frozen and kept, so a person can see how any part of the product came to be.
 
 ## Who it is for
 
-Anyone who opens it. There are no accounts, so every visitor is the user, with the same view and the same rights. Some people come back every morning to see what has changed. Some arrive once through a link. Some care about the design, some about the numbers, some about the story of how it was made. The product is built for all of them at once, which is why every page must be plain enough for the first visit and deep enough for the fiftieth.
+Product teams: the product managers, designers and engineers who decide what to build next and need everyone to see the same plan. In the beta there are no accounts, so every visitor is the user: they open the shared workspace, find their way around it and tell us how it goes.
 
 ## What it does for them
 
-- It shows them what changed, when and by whom, in plain words.
-- It lets them take part: every feature has one main action, and what visitors press is counted and shown back.
-- It keeps its promises: nothing that exists is removed, so a page a person found last month is still there.
+- It shows the whole plan at once: what is coming, what is being built this cycle and what has shipped.
+- It explains every decision: each item carries the reasoning behind it and the people who made it.
+- It keeps its history: nothing that shipped is lost, so a team can see how any plan changed.
 - It is calm and exact to use: one idea per screen, nothing improvised.
 
-## What it will not become
+## What the beta does not include
 
-The product never asks anyone to sign in or pay. It holds no personal data: visits and presses are counted without identity. It does not become a shop, a bank, a social network or a health service, and it does not connect to outside services. Its subject is itself, and each era it learns from a real organization how to do that better.
+The beta has no accounts, no team workspaces of your own and no payments, and the company has no plans to add them while the beta runs. It holds no personal data: visits and actions are counted without identity. It does not connect to outside services.
+
+## Where it is going
+
+The company is still finding the product's market. At the start of each era the departments choose a real product, company or institution to learn from, and the product's direction can change with it. A change of direction is announced like any release and recorded with the rest.
 
 ## The parts it is made of
 

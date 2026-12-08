@@ -14,6 +14,7 @@ const spine = {
   getReleaseNotes: vi.fn(),
   getTestNames: vi.fn(),
   getResearch: vi.fn(),
+  getUpdates: vi.fn(),
 };
 vi.mock("@/lib/spine", () => ({
   getOrg: () => spine.getOrg(),
@@ -23,6 +24,7 @@ vi.mock("@/lib/spine", () => ({
   getReleaseNotes: () => spine.getReleaseNotes(),
   getTestNames: () => spine.getTestNames(),
   getResearch: () => spine.getResearch(),
+  getUpdates: () => spine.getUpdates(),
 }));
 vi.mock("@/lib/product-metrics", () => ({
   getSprintCount: async () => 2,
@@ -51,7 +53,6 @@ import Status from "../app/(spine)/status/page";
 import Roadmap from "../app/(spine)/roadmap/page";
 import Changelog from "../app/(spine)/changelog/page";
 import Research from "../app/(spine)/research/page";
-import Home from "../app/page";
 
 const html = async (page: () => Promise<ReactNode>) => renderToStaticMarkup((await page()) as never);
 
@@ -88,6 +89,15 @@ beforeEach(() => {
   spine.getReleaseNotes.mockResolvedValue(RELEASES);
   spine.getTestNames.mockResolvedValue([{ sprint_number: 2, name: "the press counts" }]);
   spine.getResearch.mockResolvedValue([{ number: 1, user_research: "I pressed it twice." }]);
+  spine.getUpdates.mockResolvedValue([
+    {
+      sprint_number: 1,
+      element_id: "home.scaffold",
+      department: "Essence",
+      title: "Building stamp, quieter",
+      description: 'Place Essence\'s update over Building stamp on /. The update reads: "Built, and still building." It is labeled "Update · Sprint 1 · Essence".',
+    },
+  ]);
 });
 
 describe("the parts", () => {
@@ -175,6 +185,19 @@ describe("the changelog", () => {
     expect(out).not.toContain("Every visitor understands the homepage in one look.");
     expect(out).not.toContain("One press.</");
   });
+
+  it("keeps each update placed over earlier work, in the words it placed", async () => {
+    const out = await html(Changelog);
+    expect(out).toContain('data-element="changelog.updates"');
+    expect(out).toContain("Building stamp, quieter");
+    expect(out).toContain("Built, and still building.");
+    expect(out).toContain("Update · Sprint 1 · Essence");
+  });
+
+  it("leaves the updates out when there are none", async () => {
+    spine.getUpdates.mockResolvedValue([]);
+    expect(await html(Changelog)).not.toContain('data-element="changelog.updates"');
+  });
 });
 
 describe("the roadmap", () => {
@@ -195,19 +218,3 @@ describe("the research page", () => {
   });
 });
 
-describe("the homepage's product scene", () => {
-  it("shows live figures after the plain key and before the record of the change", async () => {
-    const out = await html(Home);
-    expect(out).toContain('data-element="home.product"');
-    expect(out).toContain(">23</p>");
-    expect(out.indexOf('data-element="home.key"')).toBeLessThan(out.indexOf('data-element="home.product"'));
-    expect(out.indexOf('data-element="home.product"')).toBeLessThan(out.indexOf('data-element="home.scaffold"'));
-    expect(out).toContain("Search");
-  });
-
-  it("describes the latest release by what it shipped, not by its vision", async () => {
-    const out = await html(Home);
-    expect(out).toContain("One feature shipped on Home.");
-    expect(out).not.toContain("Every visitor understands the homepage in one look.");
-  });
-});

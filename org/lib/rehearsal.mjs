@@ -192,15 +192,15 @@ function announce(ctx) {
   const first = ctx.tickets.find((t) => !/^update/i.test(t.title))?.title ?? ctx.title;
   return {
     headline: "The product launches today",
-    subhead: "A public web application that shows its own usage and its own construction, open to every visitor.",
+    subhead: "A planning tool for product teams, in open beta and free to open.",
     body: [
-      "The company today launches the product, a public web application whose subject is itself. Every visitor is the user: there is no sign-up and nothing to install.",
-      `The product opens with its homepage, its line and the numbers it keeps about itself. This week the team adds ${first.toLowerCase()}, and the work continues from there.`,
+      "The company today launches the product, a planning tool that keeps a product team's roadmap, cycles, issues and releases in one place. The beta is free to open: there is no sign-up and nothing to install.",
+      `The product opens with its homepage and its app, which shows the company's own plans. This week the team adds ${first.toLowerCase()}, and the work continues from there.`,
       "The company ships every week. Each sprint is planned by one of its three departments and reviewed by the other two, and every page the product has ever had is kept on the record.",
       `${ctx.line} The next release is already on the roadmap.`,
     ],
-    quote: `${ctx.line} Today the user can see the product as it is, and every week they will see it become more of what it is.`,
-    about: "The product is a public web application built and shipped every week by its own company, with departments for Essence, Growth and Brand. It reports on its own usage and its own construction.",
+    quote: `${ctx.line} We plan the product in the product, and every week it gets better at planning.`,
+    about: "The product is a planning tool for product teams, built and shipped every week by its own company, with departments for Essence, Growth and Brand. It is in open beta.",
   };
 }
 
@@ -235,7 +235,7 @@ function judge(ctx) {
 // built only from the sprint's own context, so the records review finds
 // nothing to flag.
 const PANEL_WORDS = {
-  Ines: "I checked it on the train again. It loads quickly and I found today's number without looking for it.",
+  Ines: "I opened the roadmap on the train again. It loads quickly and I found what shipped last week without looking for it.",
   Theo: "The type is still the best part. The new section sits well with the rest, and the spacing is calm.",
   Marguerite: "I read the whole page this week. Most of it is clear to me, though one heading I did not understand.",
 };

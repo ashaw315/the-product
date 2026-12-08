@@ -237,3 +237,26 @@ export async function hasAnnouncements(): Promise<boolean> {
     return false;
   }
 }
+
+// /changelog — every update placed over earlier work, newest first, with the
+// ticket that placed it. Empty if the tables don't exist yet.
+export type Update = {
+  sprint_number: number;
+  element_id: string;
+  department: string;
+  title: string | null;
+  description: string | null;
+};
+
+export async function getUpdates(): Promise<Update[]> {
+  try {
+    return (await sql`
+      select r.sprint_number, r.element_id, r.department, t.title, t.description
+      from reversals r
+      left join tickets t on t.id = r.ticket_id
+      order by r.sprint_number desc, r.element_id
+    `) as Update[];
+  } catch {
+    return [];
+  }
+}

@@ -7,7 +7,7 @@
 // feature or page it builds on.
 
 // Routes the planning job and the build never change.
-export const SPINE_ROUTES = ["/archive", "/changelog", "/eras", "/evolution", "/org", "/press", "/research", "/roadmap", "/specs", "/status"];
+export const SPINE_ROUTES = ["/archive", "/changelog", "/eras", "/evolution", "/org", "/press", "/pricing", "/privacy", "/research", "/roadmap", "/specs", "/status", "/terms"];
 
 // The record pages stay protected and recorded, but they are kept off the nav,
 // so the planners are never told about them and no feature links to them.
@@ -85,7 +85,7 @@ export function roadmapForPlan(items, sprintNumber) {
 // Every route the product has: the homepage, the spine, and each route an
 // item has been planned on.
 export function knownRoutes(items) {
-  return [...new Set(["/", ...PUBLIC_SPINE_ROUTES, ...items.map((i) => i.route)])];
+  return [...new Set(["/", "/app", ...PUBLIC_SPINE_ROUTES, ...items.map((i) => i.route)])];
 }
 
 // features: the new features a plan proposes, in order, as
