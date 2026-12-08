@@ -42,6 +42,14 @@ describe("the guide to the press", () => {
     expect(html).not.toMatch(/<h[1-6][ >]/);
   });
 
+  it("shows three numbered steps, the first to the press section on the homepage", async () => {
+    const html = renderToStaticMarkup(await Guide());
+    expect(html.match(/<li data-element="guide\.path\.\d"/g)?.length).toBe(3);
+    expect(html).toContain('href="/#press"');
+    expect(html).toContain('href="#count"');
+    expect(html).toContain('id="count"');
+  });
+
   it("links back to the product", async () => {
     const html = renderToStaticMarkup(await Guide());
     expect(html).toContain('href="/"');
