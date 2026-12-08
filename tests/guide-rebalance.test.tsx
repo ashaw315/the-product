@@ -45,13 +45,23 @@ describe("the guide after its rebalance", () => {
     expect(html).toMatch(/data-element="guide\.path"[^>]*margin:calc\(var\(--space\) \* 2\) 0 0/);
   });
 
-  it("fills each step button in cobalt with the ground color on its text", async () => {
+  it("keeps Press as the single solid cobalt button", async () => {
     const html = renderToStaticMarkup(await Guide());
-    for (const label of ["Press", "Explain", "Home"]) {
+    const press = html.match(/<a[^>]*>Press<\/a>/)?.[0] ?? "";
+    expect(press).toContain("background:var(--era-accent)");
+    expect(press).toContain("color:var(--era-ground)");
+    for (const label of ["Explain", "Home"]) {
       const link = html.match(new RegExp(`<a[^>]*>${label}</a>`))?.[0] ?? "";
-      expect(link, label).toContain("background:var(--era-accent)");
-      expect(link, label).toContain("color:var(--era-ground)");
-      expect(link, label).not.toContain("var(--era-ink)");
+      expect(link, label).not.toContain("background:var(--era-accent)");
+    }
+  });
+
+  it("gives Explain and Home a quiet nav-strip fill with cobalt text", async () => {
+    const html = renderToStaticMarkup(await Guide());
+    for (const label of ["Explain", "Home"]) {
+      const link = html.match(new RegExp(`<a[^>]*>${label}</a>`))?.[0] ?? "";
+      expect(link, label).toContain("background:var(--era-second)");
+      expect(link, label).toContain("color:var(--era-accent)");
     }
   });
 });

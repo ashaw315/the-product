@@ -15,6 +15,14 @@ const chip = {
   textDecoration: "none",
 } as const;
 
+// A quiet step: the same light tint as the nav strip, with its text in cobalt,
+// so it reads as a secondary action beside the solid Press step.
+const quiet = {
+  ...chip,
+  background: "var(--era-second)",
+  color: "var(--era-accent)",
+} as const;
+
 // The guide to the press. It is reached only from the press section on the
 // homepage and returns there. The three sentences are set at the page's body
 // scale in the current era's ink on its ground, with room above the buttons.
@@ -51,12 +59,12 @@ export default async function Guide() {
               </Link>
             </li>
             <li data-element="guide.path.2" style={{ margin: 0 }}>
-              <Link href="#count" style={chip}>
+              <Link href="#count" style={quiet}>
                 Explain
               </Link>
             </li>
             <li data-element="guide.path.3" style={{ margin: 0 }}>
-              <Link href="/" style={chip}>
+              <Link href="/" style={quiet}>
                 Home
               </Link>
             </li>
