@@ -87,7 +87,11 @@ due every week through Sprint 53.
   merges on its own only when its composition is balanced.
 - **Ship:** once merged, the sprint is recorded as shipped, its release is
   published, its ledger written to the database, its pull request's pages
-  printed to PDFs, and a release note written (posted only with `POSTS_LIVE`).
+  printed to PDFs, its board kept as a picture, and a release note written
+  (posted only with `POSTS_LIVE`).
+- **Board:** every run brings the team's board, a GitHub project, up to date
+  with the record: each ticket a card in Planned, Built, Shipped or Dropped
+  (with the `BOARD_TOKEN` secret).
 - **Status:** every run writes a one-line status. A failed run, a closed pull
   request or a sprint still unshipped a day after it was due sends an email the
   same day (`RESEND_API_KEY` and `ALERT_EMAIL`).
