@@ -1,6 +1,7 @@
 import { getSprintCount } from "@/lib/product-metrics";
 import { Deprecated, Layer, Line, Reveal, Reversal, Scene, eraForSprint } from "@/design";
 import { PlainKey } from "./components/PlainKey";
+import { StartHere } from "./components/StartHere";
 import { PressSection } from "./components/PressSection";
 import { readTally } from "./components/read-store";
 
@@ -32,6 +33,11 @@ export default async function Home() {
       <Scene>
         <Reveal>
           <PlainKey />
+        </Reveal>
+      </Scene>
+      <Scene>
+        <Reveal>
+          <StartHere />
         </Reveal>
       </Scene>
       <Scene>
