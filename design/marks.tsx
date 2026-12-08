@@ -1,7 +1,7 @@
 // The marks of the product. They render the same for every surface and are
 // placed, never restyled.
 import type { CSSProperties, ReactNode } from "react";
-import { ERAS, FAMILY_VAR, LINE_BREAK, lineage, markColor, previousEra, type Era } from "./eras";
+import { ERAS, FAMILY_VAR, LINE_BREAK, contrast, lineage, markColor, previousEra, type Era } from "./eras";
 
 /**
  * The line, as one composed knot: a copy for every era so far, each in its
@@ -74,18 +74,20 @@ export function Reversal({
 }
 
 /**
- * A formal deprecation notice over a superseded surface: a hairline rule and a
- * quiet tint of the previous era's ground, with the sprint that replaced it.
+ * A formal deprecation notice over a superseded surface: a hairline rule over
+ * the previous era's solid fill (the same fill its patches took), in that
+ * era's ink, with the sprint that replaced it. Solid, never a faded tint.
  */
 export function Deprecated({ era, sprint }: { era: Era; sprint: number }) {
-  const prev = previousEra(era) ?? era;
+  const p = (previousEra(era) ?? era).palette;
+  const fill = contrast(p.ink, p.second) >= 4.5 ? p.second : p.ground;
   return (
     <div
       className="deprecated"
       style={{
-        background: `color-mix(in srgb, ${prev.palette.second} 10%, ${era.palette.ground})`,
-        color: prev.palette.ink,
-        borderColor: `color-mix(in srgb, ${prev.palette.ink} 30%, ${era.palette.ground})`,
+        background: fill,
+        color: p.ink,
+        borderColor: `color-mix(in srgb, ${p.ink} 30%, ${fill})`,
       }}
     >
       <span>Deprecated in Sprint {sprint}</span>

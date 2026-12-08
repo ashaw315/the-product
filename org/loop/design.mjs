@@ -12,8 +12,9 @@
 //       branch. Prints whether the file changed.
 //   node design.mjs compose <sprint> --dir <record-out> [--fallback] [--rehearsal]
 //       Before the merge: the design director judges the first screens of
-//       every page the sprint changed, and the homepage, and the check is
-//       written to the database. Outputs balanced, attempt and notes.
+//       every page the sprint built (from <record-out>/built-files.txt), and
+//       the homepage, and the check is written to the database. Outputs
+//       balanced, attempt and notes.
 //   node design.mjs fallback <sprint> [--strip]
 //       After the last unbalanced check: sets the branch back to main's pages
 //       and keeps the update and the design director's rebalance fixes to the
@@ -55,6 +56,7 @@ import { loadTickets } from "./build-prompt.mjs";
 import { ticketsInCommits } from "./finish-build.mjs";
 import { MAX_CHECKS, stripSubject } from "./calendar.mjs";
 import { arg, setOutput, summary } from "./lib.mjs";
+import { PROTECTED } from "../../ci/guard.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 export const ERA_TRIES = 3;
@@ -85,6 +87,31 @@ export function pickViews(ledger, { routes = null, limit = MAX_VIEWS } = {}) {
 
 // Each view's JPEG: from the record's own folder when it is there, else from
 // the release of the sprint that made it.
+// The routes the sprint built, from the files its branch changed: a page is
+// the sprint's when a file it may change (not a protected path) sits in that
+// page's folder under app/. Route groups "(...)" are left out of the route,
+// a folder starting "_" belongs to the page above it, and "[...]" matches any
+// one segment. The homepage is always judged: every sprint's update lands
+// there. Pages that changed only through the shared layout (its version line
+// changes every page's HTML each sprint) are the foundation's, not the
+// sprint's, and are not judged.
+export function builtRoutes(files, routes) {
+  const own = files.filter((f) => f.startsWith("app/") && !PROTECTED.some((re) => re.test(f)));
+  const folders = own.map((f) => {
+    const parts = [];
+    for (const seg of f.split("/").slice(1, -1)) {
+      if (seg.startsWith("_")) break;
+      if (!(seg.startsWith("(") && seg.endsWith(")"))) parts.push(seg);
+    }
+    return parts;
+  });
+  const matches = (route, folder) => {
+    const r = route.split("/").filter(Boolean);
+    return r.length === folder.length && folder.every((seg, i) => /^\[.+\]$/.test(seg) || seg === r[i]);
+  };
+  return ["/", ...routes.filter((r) => r !== "/" && folders.some((f) => matches(r, f)))];
+}
+
 async function loadViews(views, dir) {
   const out = [];
   for (const v of views) {
@@ -224,7 +251,12 @@ async function writeEraFile(db, sprint) {
 async function compose(db, sprint, model) {
   const dir = arg("dir", "record-out");
   const ledger = readJson(join(dir, tagFor(sprint), `${tagFor(sprint)}-ledger.json`));
-  const routes = ["/", ...ledger.pages.filter((p) => p.changed && p.route !== "/").map((p) => p.route)];
+  // The files the sprint's branch changed, listed by the record job. Without
+  // that list (an older record), every page whose HTML changed is judged.
+  const list = join(dir, "built-files.txt");
+  const routes = existsSync(list)
+    ? builtRoutes(readFileSync(list, "utf8").split("\n").filter(Boolean), ledger.pages.map((p) => p.route))
+    : ["/", ...ledger.pages.filter((p) => p.changed && p.route !== "/").map((p) => p.route)];
   const views = await loadViews(pickViews(ledger, { routes, limit: 12 }), dir);
   const fallback = process.argv.includes("--fallback");
   if (fallback) {

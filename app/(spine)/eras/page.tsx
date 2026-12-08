@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ERAS, FAMILY_VAR, eraForSprint, isDesigned, type Era } from "@/design/eras";
+import { ERAS, FAMILY_VAR, contrast, eraForSprint, isDesigned, markColor, type Era } from "@/design/eras";
 import { getCurrentSprint } from "@/lib/spine";
 
 // A record page: live and recorded every sprint, kept off the nav and out of search.
@@ -14,24 +14,25 @@ const CASE: Record<Era["case"], React.CSSProperties["textTransform"]> = {
   sentence: "none",
 };
 
+// Each era as a solid tile of its own fill (its second color where the ink
+// reads on it, else its ground), with no outline: the tile's edge is its fill.
 function Specimen({ era }: { era: Era }) {
   const p = era.palette;
-  const [kind, width = "1px"] = era.rule.split(" ");
-  const style = { hairline: "solid", heavy: "solid", dotted: "dotted", double: "double" }[kind] ?? "solid";
+  const fill = contrast(p.ink, p.second) >= 4.5 ? p.second : p.ground;
+  const edge = `color-mix(in srgb, ${p.ink} 16%, ${fill})`;
   return (
     <figure
       style={{
         margin: 0,
-        background: p.ground,
+        background: fill,
         color: p.ink,
         borderRadius: era.radius === "0" ? 0 : era.radius,
-        border: `${width} ${style} ${p.ink}`,
         padding: "2rem 2rem 1.5rem",
         display: "grid",
         gap: "1.25rem",
       }}
     >
-      <p className="mono" style={{ fontSize: "0.72rem", letterSpacing: "0.04em", color: p.accent }}>
+      <p className="mono" style={{ fontSize: "0.72rem", letterSpacing: "0.04em", color: markColor(era, fill) }}>
         era {era.n} · sprints {era.sprints[0]}–{era.sprints[1]}
       </p>
       <h2
@@ -57,7 +58,7 @@ function Specimen({ era }: { era: Era }) {
           <span
             key={i}
             title={c}
-            style={{ width: "2.5rem", height: "2.5rem", background: c, border: `1px solid ${p.ink}`, borderRadius: era.radius === "0" ? 0 : era.radius }}
+            style={{ width: "2.5rem", height: "2.5rem", background: c, border: `1px solid ${edge}`, borderRadius: era.radius === "0" ? 0 : era.radius }}
           />
         ))}
       </div>
