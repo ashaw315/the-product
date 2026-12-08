@@ -21,6 +21,7 @@ import { planSprint } from "./lib/planner.mjs";
 import { savePlan } from "./lib/persist.mjs";
 import { screensFrom } from "./lib/screens.mjs";
 import { dollars, recordSpend } from "./lib/spend.mjs";
+import { readIntranet } from "./lib/intranet/digest.mjs";
 
 const { values: args } = parseArgs({
   options: {
@@ -59,6 +60,7 @@ async function planNext(db, spent) {
     previousTickets: await previousTickets(db, n - 1),
     originals: await originalTickets(db, open),
     screens: args.rehearsal ? captures.map(() => ({})) : await screensFrom(captures, { log }),
+    intranet: await readIntranet(db, { log }),
     model,
     log,
   });

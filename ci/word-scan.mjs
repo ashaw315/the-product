@@ -18,6 +18,8 @@ export const SCANNED = [
   /^design\//,
   /^db\/seed[^/]*\.sql$/,
   /^org\/lib\/prompts\//,
+  /^org\/lib\/intranet\//,
+  /^org\/company\//,
   /^CLAUDE\.md$/,
   /^DESIGN\.md$/,
   /^FRONTEND-DESIGN\.md$/,

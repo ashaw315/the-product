@@ -86,6 +86,7 @@ export function rehearse(task, ctx) {
   if (task === "moves") return moves(ctx);
   if (task === "judge") return judge(ctx);
   if (task === "announce") return announce(ctx);
+  if (task.startsWith("intranet-")) return intranet(task.slice("intranet-".length), ctx);
   throw new Error(`Unknown task ${task}`);
 }
 
@@ -228,4 +229,38 @@ function judge(ctx) {
     };
   }
   return { balanced: true, notes: `Check ${ctx.attempt}: every page holds its hierarchy and its room.`, rebalance: [] };
+}
+
+// The intranet's documents (org/intranet.mjs). Each is short, plain and
+// built only from the sprint's own context, so the records review finds
+// nothing to flag.
+const PANEL_WORDS = {
+  Ines: "I checked it on the train again. It loads quickly and I found today's number without looking for it.",
+  Theo: "The type is still the best part. The new section sits well with the rest, and the spacing is calm.",
+  Marguerite: "I read the whole page this week. Most of it is clear to me, though one heading I did not understand.",
+};
+
+function intranet(kind, ctx) {
+  if (kind === "panel") return PANEL_WORDS[ctx.member.name] ?? "It is going well this week.";
+  if (kind === "check") return { reviews: ctx.docs.map((_, doc) => ({ doc, contradictions: [] })) };
+  const s = ctx.sprint;
+  if (kind === "study") {
+    return {
+      text: `Title: How a public library keeps its catalogue plain\n\nA public library lists every book in one place and explains each entry in the same few fields. ${ctx.department} recommends we treat each page of the product the same way in Sprint ${s.number}: one clear heading, one main action, and nothing the user has to learn twice.`,
+      sources: [],
+    };
+  }
+  const titles = {
+    research: `What the panel noticed in Sprint ${s.number}`,
+    memo: `Sprint ${s.number}: ${s.title}`,
+    goals: `Goals for era ${ctx.roleModel?.era ?? 1}`,
+    retro: `Looking back on era ${ctx.roleModel?.era ?? 1}`,
+  };
+  const bodies = {
+    research: `The panel answered this week. ${ctx.panel.map((p) => `${p.author} said: "${p.body}"`).join(" ")} The next plan should keep every page as easy to read as the homepage.`,
+    memo: `${s.department} holds the pen in Sprint ${s.number}. We plan ${ctx.tickets.length} tickets. ${s.problem ?? ""} ${s.solution ?? ""}`.trim(),
+    goals: `This era we learn from ${ctx.roleModel?.name ?? "our role model"}. We aim to raise the share of the product's tests that pass, and to keep every page plain.`,
+    retro: `The era ends with Sprint ${s.number}. We built on every page and kept the record complete.`,
+  };
+  return { title: titles[kind], body: bodies[kind] };
 }

@@ -46,7 +46,7 @@ const list = (rows, fmt, empty) => (rows.length ? rows.map(fmt).join("\n") : emp
 
 export function planMessage(ctx) {
   const d = DEPARTMENTS[ctx.department];
-  return `Plan Sprint ${ctx.sprintNumber}. ${d.name} holds the pen.
+  return `${ctx.digest ? `${ctx.digest}\n\n---\n\n` : ""}Plan Sprint ${ctx.sprintNumber}. ${d.name} holds the pen.
 
 Lead (the byline; do not invent another): ${ctx.lead.name}, ${ctx.lead.title}. ${ctx.lead.bio}
 Previous sprint's lead: ${ctx.previousLead || "none"}

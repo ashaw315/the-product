@@ -33,10 +33,13 @@ import { calendar, sprintStart } from "../loop/calendar.mjs";
 import { LINE } from "./line.mjs";
 import { diagramSource } from "./diagram.mjs";
 import { bareTitle } from "./titles.mjs";
+import { digestText } from "./intranet/digest.mjs";
 
 export const MAX_CANDIDATES = 12;
 
-export async function planSprint({ state, previousTickets = [], originals = [], screens = [], model, log = () => {}, env = process.env }) {
+// intranet: what readIntranet() read (org/lib/intranet/digest.mjs), or null
+// when it could not be read; the plan then goes on without it.
+export async function planSprint({ state, previousTickets = [], originals = [], screens = [], intranet = null, model, log = () => {}, env = process.env }) {
   const { last } = state;
   if (last.number > 0 && !last.built_at) {
     throw new Error(`Sprint ${last.number} has not been built yet. It is finished before the next sprint is planned.`);
@@ -46,12 +49,13 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
   const history = state.sprints.filter((s) => s.number > 0);
   const said = (department) => state.restatements.filter((r) => r.department === department);
   const brandSaysYes = brandAnswer(said("Brand"));
+  const digest = digestText(intranet);
 
   // 0. Who the company wants to be this era, and who joins it.
   let identity = null;
   let roleModel = roleModelFor(n, state.roleModels);
   if (!roleModel) {
-    identity = await chooseRoleModel({ sprintNumber: n, pen, state, routes: knownRoutes(state.items), model, log });
+    identity = await chooseRoleModel({ sprintNumber: n, pen, state, routes: knownRoutes(state.items), digest, model, log });
     roleModel = identity;
   }
   const hires = identity?.hires ?? [];
@@ -89,6 +93,7 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
     requiredNew,
     candidates,
     previousTickets,
+    digest,
   };
 
   const plan = await withOneRetry(
@@ -188,7 +193,7 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
   const forReview = tickets.map(({ id, kind, element_id, title, description }) => ({ id, kind, element_id, title, description }));
 
   for (const department of reviewersFor(n)) {
-    const rctx = { sprintNumber: n, department, vision: state.vision, restatements: said(department), brandSaysYes, roleModel, tickets: forReview };
+    const rctx = { sprintNumber: n, department, vision: state.vision, restatements: said(department), brandSaysYes, roleModel, tickets: forReview, digest };
     const review = await withOneRetry(
       (feedback) =>
         model.call({
