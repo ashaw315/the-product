@@ -34,6 +34,14 @@ vi.mock("../design/motion", () => {
 import Numbers from "../app/numbers/page";
 
 describe("the numbers page", () => {
+  it("sets the sprint count large, with one sentence on what a sprint is", async () => {
+    const html = renderToStaticMarkup(await Numbers());
+    expect(html).toContain('data-element="numbers.sprints"');
+    expect(html).toContain('class="declarative"');
+    expect(html).toContain(">2</p>");
+    expect(html).toContain("A sprint is one week of planned and shipped work.");
+  });
+
   it("shows the north star, engagement, velocity, feature count and tests passing, each labelled", async () => {
     const html = renderToStaticMarkup(await Numbers());
     for (const label of ["North star", "Engagement", "Velocity", "Feature count", "Tests passing"]) {

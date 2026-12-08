@@ -2,6 +2,7 @@ import {
   getEngagement,
   getFeatureCount,
   getNorthStar,
+  getSprintCount,
   getTestsPassing,
   getVelocity,
 } from "@/lib/product-metrics";
@@ -22,12 +23,13 @@ async function measure(read: () => Promise<number>): Promise<number> {
 // The product's own measures, each with a plain label. Every value is read by
 // awaiting its metric function in this server component.
 export default async function Numbers() {
-  const [northStar, engagement, velocity, features, tests] = await Promise.all([
+  const [northStar, engagement, velocity, features, tests, sprints] = await Promise.all([
     measure(getNorthStar),
     measure(getEngagement),
     measure(getVelocity),
     measure(getFeatureCount),
     measure(getTestsPassing),
+    measure(getSprintCount),
   ]);
 
   const rows = [
@@ -46,6 +48,19 @@ export default async function Numbers() {
           <h1 className="heading" style={{ margin: 0, color: "var(--era-ink)" }}>
             Numbers
           </h1>
+          {/* The sprint count, set large, with one sentence on what a sprint is. */}
+          <section
+            data-element="numbers.sprints"
+            aria-labelledby="numbers-sprints-count"
+            style={{ margin: "var(--space) 0 0", display: "grid", rowGap: "0.75rem" }}
+          >
+            <p id="numbers-sprints-count" className="declarative" style={{ margin: 0, color: "var(--era-ink)" }}>
+              {`${sprints}`}
+            </p>
+            <p className="label" style={{ margin: 0, color: "var(--era-ink)" }}>
+              A sprint is one week of planned and shipped work.
+            </p>
+          </section>
           <dl
             data-element="numbers.measures"
             style={{
