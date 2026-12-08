@@ -957,8 +957,10 @@ jobs:
       # The team's board on GitHub, brought up to date with the record after
       # every run: each ticket a card, in Planned, Built, Shipped or Dropped.
       # Without the BOARD_TOKEN secret it does nothing, and it never fails the
-      # run.
+      # run. It runs even when the status step fails, which it does on purpose
+      # for a failed or late sprint.
       - name: Update the board
+        if: always()
         continue-on-error: true
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
