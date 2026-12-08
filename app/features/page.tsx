@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Reveal, Scene } from "@/design";
+import { BackToStart } from "../components/BackToStart";
 import { NewPagesNav } from "../components/NewPagesNav";
 import { PLAN } from "../components/plan";
 
@@ -63,6 +64,7 @@ export default function Features() {
           </section>
         </Reveal>
       </Scene>
+      <BackToStart page="features" />
     </main>
   );
 }

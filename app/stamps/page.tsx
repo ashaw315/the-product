@@ -1,4 +1,5 @@
 import { Reveal, Scene } from "@/design";
+import { BackToStart } from "../components/BackToStart";
 import { NewPagesNav } from "../components/NewPagesNav";
 import { ReachTable } from "../components/ReachTable";
 import { STAMPS } from "../components/stamps";
@@ -38,6 +39,7 @@ export default async function Stamps() {
           {await ReachTable()}
         </Reveal>
       </Scene>
+      <BackToStart page="stamps" />
     </main>
   );
 }

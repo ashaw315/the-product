@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Reveal, Scene } from "@/design";
+import { BackToStart } from "../components/BackToStart";
 import { NewPagesNav } from "../components/NewPagesNav";
 import { READING_ORDER } from "../components/reading-order";
 
@@ -40,6 +41,7 @@ export default function ReadingOrder() {
           </ol>
         </Reveal>
       </Scene>
+      <BackToStart page="reading-order" />
     </main>
   );
 }

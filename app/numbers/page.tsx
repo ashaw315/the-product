@@ -8,6 +8,7 @@ import {
   getVelocity,
 } from "@/lib/product-metrics";
 import { Reveal, Scene } from "@/design";
+import { BackToStart } from "../components/BackToStart";
 import { NewPagesNav } from "../components/NewPagesNav";
 
 export const dynamic = "force-dynamic";
@@ -102,6 +103,7 @@ export default async function Numbers() {
           </dl>
         </Reveal>
       </Scene>
+      <BackToStart page="numbers" />
     </main>
   );
 }

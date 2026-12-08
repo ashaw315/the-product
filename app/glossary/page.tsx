@@ -1,4 +1,5 @@
 import { Reveal, Scene } from "@/design";
+import { BackToStart } from "../components/BackToStart";
 import { ClearVote } from "../components/ClearVote";
 import { NewPagesNav } from "../components/NewPagesNav";
 import { readTally } from "../components/read-store";
@@ -49,6 +50,7 @@ export default async function Glossary() {
           </div>
         </Reveal>
       </Scene>
+      <BackToStart page="glossary" />
     </main>
   );
 }
