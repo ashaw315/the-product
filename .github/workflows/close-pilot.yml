@@ -1,8 +1,9 @@
 name: close-pilot
 
 # Closes the pilot, once, before Sprint 1 begins again. The database step keeps
-# the pilot's sprints whole in the pilot schema and carries what they built
-# into Sprint 0 (db/close-pilot.sql). The GitHub step moves each pilot week's
+# the pilot's sprints whole in the pilot schema, then clears the live tables
+# and seeds Sprint 0 and the foundation again, in one transaction
+# (db/close-pilot.sql and the reset). The GitHub step moves each pilot week's
 # release to pilot-NN and names it "Pilot, week N", renames its branch, and
 # closes the board's project so the next sync starts a new one.
 #
