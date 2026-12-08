@@ -1,5 +1,6 @@
 import { getSprintCount } from "@/lib/product-metrics";
 import { Deprecated, Layer, Line, Reveal, Reversal, Scene, eraForSprint } from "@/design";
+import { ClearVote } from "./components/ClearVote";
 import { PlainKey } from "./components/PlainKey";
 import { PressHighlight } from "./components/PressHighlight";
 import { StartHere } from "./components/StartHere";
@@ -19,7 +20,11 @@ async function currentSprint(): Promise<number> {
 // The homepage. The hero holds the line, the plain key sits directly below it,
 // and the product is still being built.
 export default async function Home() {
-  const [sprint, press] = await Promise.all([currentSprint(), readTally("press-count")]);
+  const [sprint, press, keyClear] = await Promise.all([
+    currentSprint(),
+    readTally("press-count"),
+    readTally("home-key-clear"),
+  ]);
   const era = eraForSprint(sprint);
 
   return (
@@ -38,6 +43,14 @@ export default async function Home() {
       <Scene>
         <Reveal>
           <PlainKey />
+          <div style={{ maxWidth: "40rem", paddingBottom: "calc(var(--space) * 1.5)" }}>
+            <ClearVote
+              collection="home-key-clear"
+              question="Did the key make this page clear?"
+              initial={keyClear}
+              element="home.key.vote"
+            />
+          </div>
         </Reveal>
       </Scene>
       <Scene>
