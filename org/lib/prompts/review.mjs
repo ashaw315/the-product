@@ -24,7 +24,7 @@ Your department's restatement of the vision for this sprint, as its rule asks.`;
 
 export function reviewMessage(ctx) {
   const d = DEPARTMENTS[ctx.department];
-  return `Review the tickets for Sprint ${ctx.sprintNumber}.
+  return `${ctx.digest ? `${ctx.digest}\n\n---\n\n` : ""}Review the tickets for Sprint ${ctx.sprintNumber}.
 
 The vision, as written on the first day: "${ctx.vision}"
 ${restatementRule(ctx.department, ctx.sprintNumber, ctx.brandSaysYes)}

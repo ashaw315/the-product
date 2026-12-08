@@ -14,6 +14,9 @@
 // record. Sprint 3 is judged out of balance three times and merges on the
 // fallback, so its features carry to Sprint 4.
 //
+// Each sprint the intranet writes its documents (org/intranet.mjs), and the
+// next sprint's plan reads them.
+//
 // Runs only against a local database (localhost or 127.0.0.1).
 
 import { execFileSync } from "node:child_process";
@@ -28,6 +31,8 @@ import { readState, previousTickets, originalTickets } from "./lib/context.mjs";
 import { rehearsalModel } from "./lib/model.mjs";
 import { planSprint } from "./lib/planner.mjs";
 import { savePlan } from "./lib/persist.mjs";
+import { readIntranet } from "./lib/intranet/digest.mjs";
+import { eraEndingAt } from "./lib/intranet/writers.mjs";
 
 const { values: args } = parseArgs({ options: { sprints: { type: "string", default: "3" } } });
 const url = process.env.DATABASE_URL ?? "";
@@ -79,6 +84,7 @@ try {
       state,
       previousTickets: await previousTickets(db, n - 1),
       originals: await originalTickets(db, open),
+      intranet: await readIntranet(db),
       model,
     });
     await savePlan(db, plan);
@@ -88,6 +94,12 @@ try {
     step("./loop/design.mjs", "save", designFile);
     const designed = JSON.parse(readFileSync(designFile, "utf8"));
     const eraText = step("./loop/design.mjs", "era-file", String(n), "--file", join(work, "eras-designed.json"));
+
+    // The intranet, as its own job runs it beside the build.
+    const intranetFile = join(work, `intranet-${n}.json`);
+    step("./intranet.mjs", "write", String(n), "--rehearsal", "--out", intranetFile);
+    step("./intranet.mjs", "save", intranetFile);
+    const docs = JSON.parse(readFileSync(intranetFile, "utf8"));
 
     const built = plan.tickets.map((t) => t.id).join(",");
     step("./loop/finish-build.mjs", String(n), "--built", built, "--pr", String(100 + n));
@@ -113,6 +125,7 @@ try {
         `${designed.era ? `, era ${designed.era.n} ${designed.era.source}` : ""}` +
         `${/changed=true/.test(eraText) ? ", era file written" : ""}; composition: ${n === FALLBACK_SPRINT ? "fallback after 3 checks" : "balanced"}.`,
     );
+    console.log(`  intranet: ${docs.map((d) => `${d.kind} (${d.status})`).join(", ")}.`);
   }
 
   const checks = await db.query(`
@@ -131,6 +144,11 @@ try {
       (select count(*)::int from design_eras) as eras,
       (select count(*)::int from roadmap_events c join roadmap_events s on s.item_id = c.item_id and s.event = 'shipped' and s.sprint_number = c.sprint_number
         where c.event = 'carried' and c.sprint_number = ${FALLBACK_SPRINT}) as carried_but_shipped,
+      (select count(*)::int from intranet_docs) as documents,
+      (select count(*)::int from intranet_docs where status = 'flagged') as flagged,
+      (select count(*)::int from intranet_docs where kind = 'goals') as goals,
+      (select count(*)::int from role_models) as role_models,
+      (select count(*)::int from intranet_docs where kind = 'retro') as retros,
       (select count(*)::int from roadmap_events where event = 'carried' and sprint_number = ${FALLBACK_SPRINT + 1}) as carried_on`);
   const c = checks[0];
   const expected = Number(args.sprints);
@@ -147,7 +165,11 @@ try {
     (expected >= FALLBACK_SPRINT && c.checks !== expected + 3) ||
     c.carried_but_shipped ||
     (expected > FALLBACK_SPRINT && !c.carried_on) ||
-    (expected >= 5 && c.eras !== 1)
+    (expected >= 5 && c.eras !== 1) ||
+    c.documents !== expected * 6 + c.goals + c.retros ||
+    c.flagged ||
+    c.goals !== c.role_models ||
+    c.retros !== Array.from({ length: expected }, (_, i) => eraEndingAt(i + 1)).filter(Boolean).length
   ) {
     throw new Error(`The rehearsal's record is incomplete: ${JSON.stringify(c)}`);
   }

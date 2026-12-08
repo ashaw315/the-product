@@ -178,6 +178,67 @@ jobs:
             org/design.json
           if-no-files-found: ignore
 
+  # The intranet: after the plan is saved, the company's people write the
+  # sprint's documents (the panel, a research note, a study, the sprint memo,
+  # and at an era's edges its goals and retrospective), and the records review
+  # reads them against the record. The next sprint's plan reads them. Nothing
+  # needs this job: it runs beside the build, and a failure anywhere in it
+  # files nothing and changes nothing else about the sprint.
+  intranet:
+    name: Intranet
+    needs: [gate, plan]
+    if: needs.gate.outputs.action == 'plan' && needs.plan.result == 'success'
+    continue-on-error: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: org
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: org/package-lock.json
+
+      - run: npm ci
+
+      # Written to a file first, scanned, and only then filed.
+      - name: Write the documents
+        id: write
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node intranet.mjs write "${{ needs.gate.outputs.sprint }}" --out intranet.json
+
+      - name: Scan the documents
+        id: scan
+        if: steps.write.outcome == 'success'
+        continue-on-error: true
+        env:
+          WORD_SCAN_LIST: ${{ secrets.WORD_SCAN_LIST }}
+        working-directory: .
+        run: node ci/word-scan.mjs org/intranet.json
+
+      - name: File the documents
+        if: steps.write.outcome == 'success' && steps.scan.outcome == 'success'
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: node intranet.mjs save intranet.json
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: intranet-sprint-${{ needs.gate.outputs.sprint }}
+          path: org/intranet.json
+          if-no-files-found: ignore
+
   # The engineer. Runs with a read-only token and no database: it can change
   # files and commit on the sprint's branch, nothing else. Its commits leave
   # this job as a bundle, and the publish job checks them with main's own

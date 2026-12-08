@@ -23,9 +23,36 @@ notes for the sprint before. The builder reads what it writes and builds it.
    starts and saves it with the plan, so it is scanned with the plan first.
    It is published at `/press`, which the footer links to from then on.
 
+The plan, the reviews and the era's role-model choice read the company's intranet first: the
+founding set, the record as it stands and the documents filed so far (see
+"The intranet" below). If it cannot be read, the plan goes on without it.
+
 Every answer is checked in code against the rules below. An answer that breaks
 a rule is sent back once with the problems listed. If it still fails, nothing
 is written and the next run plans the sprint again.
+
+## The intranet
+
+The company's own documents, read by every plan, review and role-model choice.
+
+- **The founding set** (`company/`): why the company exists, what the product
+  is, how we work, the departments' charters, the users and how we measure.
+  Changed only by hand, in a reviewed pull request.
+- **The record** (`lib/intranet/record.mjs`): numbers, decisions sprint by
+  sprint, the user's words, the org, the eras and what each department has
+  said about the vision, written fresh from the database for each plan.
+- **Documents** (`intranet.mjs`, `lib/intranet/writers.mjs`): after each plan
+  is saved, beside the build, three panelists say how the product is going,
+  one reviewing department writes a research note on what they said, the other
+  a study of a real organization (with web search), and the pen writes the
+  sprint memo; at the sprint that chooses a role model, the era's goals, and
+  at an era's last sprint, its retrospective. The records review then reads
+  each against the record. A document it flags is kept and left out of what
+  the planners read. Every document is optional: a failure files nothing and
+  changes nothing else about the sprint.
+
+The builder reads none of it. Its brief stays the tickets, the reviews'
+requirements and the design moves.
 
 ## The rules
 
@@ -246,6 +273,9 @@ and stage. Append-only, and kept through a reset.
 with its mission, practices and the three nominations) and `staff` (everyone
 the departments have hired). Both are append-only: nobody leaves.
 
+`009_intranet.sql` adds `intranet_docs`, every document filed on the
+intranet, with whether the records review checked or flagged it. Append-only.
+
 `migrate.mjs` applies every migration to a database, and the
 loop runs it before each plan, so a migration added after the last reset is in
 place before anything needs it.
@@ -257,6 +287,8 @@ place before anything needs it.
 | `plan.mjs` | Plans the next sprint |
 | `record.mjs`, `record-check.mjs` | Records every page of the product, and checks the record |
 | `prologue.mjs` | Keeps the work before Sprint 1 |
+| `intranet.mjs`, `lib/intranet/` | The intranet: its documents, the record pages and what the planners read |
+| `company/` | The founding set |
 | `rehearse.mjs` | Rehearses several sprints on an empty local database |
 | `reset.mjs` | Resets a database to Sprint 0 |
 | `migrate.mjs` | Applies every migration to a database |

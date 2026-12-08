@@ -62,8 +62,11 @@ Search the web to find it and to check what it actually does today. Choose throu
 Write in plain prose, at most 150 words: its name, what it is, and the one thing about how it works that the product should take, with the reason it would serve the user. Say only what your searches confirmed.`;
 }
 
+// ctx.digest: the company's intranet (org/lib/intranet/digest.mjs), or "".
+const intranetFirst = (ctx) => (ctx.digest ? `${ctx.digest}\n\n---\n\n` : "");
+
 export function nominateMessage(ctx) {
-  return `Era ${ctx.era} begins with Sprint ${ctx.sprintNumber}. ${ctx.department} nominates the company's role model for the era.
+  return `${intranetFirst(ctx)}Era ${ctx.era} begins with Sprint ${ctx.sprintNumber}. ${ctx.department} nominates the company's role model for the era.
 
 The vision, as written on the first day: "${ctx.vision}"
 ${ctx.previous ? `The role model of the era before: ${ctx.previous.name}. The mission it gave us: "${ctx.previous.mission}"` : "This is the company's first role model."}
@@ -92,7 +95,7 @@ Voice: "we", confident, specific and serious.`;
 }
 
 export function identityMessage(ctx) {
-  return `Era ${ctx.era} begins with Sprint ${ctx.sprintNumber}. ${ctx.pen} holds the pen this sprint.
+  return `${intranetFirst(ctx)}Era ${ctx.era} begins with Sprint ${ctx.sprintNumber}. ${ctx.pen} holds the pen this sprint.
 
 The vision, as written on the first day: "${ctx.vision}"
 Not eligible (chosen in earlier eras): ${ctx.taken.length ? ctx.taken.join(", ") : "none"}.
@@ -178,7 +181,7 @@ export function identityFor(answer, { era, sprintNumber, nominations, history, s
 // The step itself: three nominations with web search, then the choice. Throws
 // if the choice still breaks a rule after one retry, so the sprint is not
 // planned and the next run tries again.
-export async function chooseRoleModel({ sprintNumber, pen, state, routes, model, log = () => {} }) {
+export async function chooseRoleModel({ sprintNumber, pen, state, routes, digest = "", model, log = () => {} }) {
   const era = eraOfSprint(sprintNumber);
   const roleModels = state.roleModels ?? [];
   const taken = takenNames(era, roleModels);
@@ -188,7 +191,7 @@ export async function chooseRoleModel({ sprintNumber, pen, state, routes, model,
 
   const nominations = [];
   for (const d of ORDER) {
-    const ctx = { era, sprintNumber, department: d, vision: state.vision, previous, taken, routes };
+    const ctx = { era, sprintNumber, department: d, vision: state.vision, previous, taken, routes, digest };
     const { text, sources } = await model.call({
       task: "nominate",
       ctx,
@@ -201,7 +204,7 @@ export async function chooseRoleModel({ sprintNumber, pen, state, routes, model,
     log(`${d} nominates: ${text.split("\n")[0].slice(0, 120)}`);
   }
 
-  const ctx = { era, sprintNumber, pen, vision: state.vision, taken, nominations };
+  const ctx = { era, sprintNumber, pen, vision: state.vision, taken, nominations, digest };
   let problems = [];
   for (let attempt = 0; attempt < 2; attempt++) {
     const feedback = problems.length
