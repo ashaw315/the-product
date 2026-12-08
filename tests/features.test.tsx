@@ -37,6 +37,19 @@ describe("the features page", () => {
     }
   });
 
+  it("lists the tickets in planned order, each with its estimate shown once", () => {
+    const html = renderToStaticMarkup(<Features />);
+    let last = -1;
+    for (const t of PLAN) {
+      const at = html.indexOf(`data-element="features.ticket.${t.id}"`);
+      expect(at).toBeGreaterThan(last);
+      last = at;
+      const item = html.slice(at, html.indexOf("</li>", at));
+      expect(item.split(`data-estimate="${t.estimate}"`).length - 1).toBe(1);
+      expect(item).toContain(t.title);
+    }
+  });
+
   it("links each route to the route it names", () => {
     const html = renderToStaticMarkup(<Features />);
     for (const route of new Set(PLAN.map((f) => f.route))) {

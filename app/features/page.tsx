@@ -39,6 +39,28 @@ export default function Features() {
               </li>
             ))}
           </ul>
+          {/* The tickets in planned order, each with its size beside its title. */}
+          <section data-element="features.tickets" aria-labelledby="features-tickets-heading" style={{ margin: "var(--space) 0 0" }}>
+            <h2 id="features-tickets-heading" className="label" style={{ margin: 0, color: "var(--era-ink)" }}>
+              Tickets
+            </h2>
+            <ol
+              style={{ listStyle: "none", padding: 0, margin: "0.75rem 0 0", display: "grid", rowGap: "calc(var(--space) * 0.5)" }}
+            >
+              {PLAN.map((t) => (
+                <li
+                  key={t.id}
+                  data-element={`features.ticket.${t.id}`}
+                  style={{ display: "flex", gap: "1rem", alignItems: "baseline", color: "var(--era-ink)" }}
+                >
+                  <span>{t.title}</span>
+                  <span data-estimate={t.estimate} style={{ color: "var(--era-ink)" }}>
+                    {t.estimate}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </section>
         </Reveal>
       </Scene>
     </main>
