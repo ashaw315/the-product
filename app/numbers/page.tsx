@@ -6,6 +6,7 @@ import {
   getVelocity,
 } from "@/lib/product-metrics";
 import { Reveal, Scene } from "@/design";
+import { NewPagesNav } from "../components/NewPagesNav";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +40,7 @@ export default async function Numbers() {
 
   return (
     <main className="pad" data-element="numbers.page">
+      <NewPagesNav current="/numbers" page="numbers" />
       <Scene>
         <Reveal>
           <h1 className="heading" style={{ margin: 0, color: "var(--era-ink)" }}>

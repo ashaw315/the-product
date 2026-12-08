@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Reveal, Scene } from "@/design";
+import { NewPagesNav } from "../components/NewPagesNav";
 import { PLAN } from "../components/plan";
 
 // The features page: every feature in this sprint's plan with its title, its
@@ -7,6 +8,7 @@ import { PLAN } from "../components/plan";
 export default function Features() {
   return (
     <main className="pad" data-element="features.page">
+      <NewPagesNav current="/features" page="features" />
       <Scene>
         <Reveal>
           <h1 className="heading" style={{ margin: 0, color: "var(--era-ink)" }}>

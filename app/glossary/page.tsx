@@ -1,4 +1,5 @@
 import { Reveal, Scene } from "@/design";
+import { NewPagesNav } from "../components/NewPagesNav";
 import { TERMS } from "../components/terms";
 
 // The glossary: every stamp, status word and sprint term in plain words. Each
@@ -7,6 +8,7 @@ import { TERMS } from "../components/terms";
 export default function Glossary() {
   return (
     <main className="pad" data-element="glossary.page">
+      <NewPagesNav current="/glossary" page="glossary" />
       <Scene>
         <Reveal>
           <h1 className="heading" style={{ margin: 0, color: "var(--era-ink)" }}>

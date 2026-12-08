@@ -1,4 +1,5 @@
 import { Reveal, Scene } from "@/design";
+import { NewPagesNav } from "../components/NewPagesNav";
 import { READING_ORDER } from "../components/reading-order";
 
 // The reading order: the pages a new visitor should read, in order, each with
@@ -6,6 +7,7 @@ import { READING_ORDER } from "../components/reading-order";
 export default function ReadingOrder() {
   return (
     <main className="pad" data-element="reading-order.page">
+      <NewPagesNav current="/reading-order" page="reading-order" />
       <Scene>
         <Reveal>
           <h1 className="heading" style={{ margin: 0, color: "var(--era-ink)" }}>

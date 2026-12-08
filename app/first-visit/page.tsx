@@ -1,10 +1,12 @@
 import { Reveal, Scene } from "@/design";
+import { NewPagesNav } from "../components/NewPagesNav";
 
 // The first visit page: three sentences for a new visitor. Each sentence sits in
 // its own beat, flush to one column, so the product is taken in one idea at a time.
 export default function FirstVisit() {
   return (
     <main className="pad" data-element="first-visit.page">
+      <NewPagesNav current="/first-visit" page="first-visit" />
       <Scene>
         <Reveal>
           <h1 className="heading" style={{ margin: 0, color: "var(--era-ink)" }}>

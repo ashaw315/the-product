@@ -1,4 +1,5 @@
 import { Reveal, Scene } from "@/design";
+import { NewPagesNav } from "../components/NewPagesNav";
 import { STAMPS } from "../components/stamps";
 
 // The stamps legend: each stamp the product wears, its name, what it means and
@@ -6,6 +7,7 @@ import { STAMPS } from "../components/stamps";
 export default function Stamps() {
   return (
     <main className="pad" data-element="stamps.page">
+      <NewPagesNav current="/stamps" page="stamps" />
       <Scene>
         <Reveal>
           <h1 className="heading" style={{ margin: 0, color: "var(--era-ink)" }}>
