@@ -76,7 +76,7 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
   // 2. The plan.
   const { candidates: eligible, firstScreenDue } = candidatesFor(n, pen, state.elements, state.updates);
   const candidates = eligible.slice(0, MAX_CANDIDATES);
-  const requiredNew = requiredNewFeatures(state.items, n);
+  const requiredNew = requiredNewFeatures(state.items, n, { pilot: state.pilot });
   const ctx = {
     sprintNumber: n,
     department: pen,
@@ -234,6 +234,7 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
       lead,
       title: bareTitle(plan.prd.title),
       tickets: tickets.map(({ title }) => ({ title })),
+      pilot: state.pilot ?? 0,
     };
     const answer = await withOneRetry(
       (feedback) =>

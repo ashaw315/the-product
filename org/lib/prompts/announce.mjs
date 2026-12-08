@@ -27,6 +27,9 @@ The release cites no figures: no numbers, counts, dates or percentages, written 
 Voice: the company's, in the third person, as a press release is written. Confident, plain and exact. Every sentence is true of the product as it is described above. The release is published before this sprint is built, and planned work can move to a later sprint, so name this sprint's work only as work the company is building now, never as something the product already has or gains today. Name no one but the lead, and no other company or product.`;
 }
 
+// After a pilot, the launch is the end of the pilot and the start of the count.
+export const PILOT_NOTE = `The product opened to the public with a pilot, which has now closed. The pilot tested how the company plans, builds, reviews and ships, and what it built is the foundation this sprint starts from. This sprint the company begins its count of sprints, and the weekly schedule, again at the first. The news is the launch of the product after its pilot: say that the pilot has closed and the weekly sprints begin now, in words, with no figures.`;
+
 export function announceMessage(ctx) {
   return `Write the press release for the launch of the product, in Sprint ${ctx.sprintNumber}.
 
@@ -37,5 +40,7 @@ This sprint's plan: ${ctx.title}
 What this sprint builds:
 ${ctx.tickets.map((t) => `- ${t.title}`).join("\n")}
 
-Return the headline, subhead, body, quote and about.`;
+${ctx.pilot ? `${PILOT_NOTE}
+
+` : ""}Return the headline, subhead, body, quote and about.`;
 }

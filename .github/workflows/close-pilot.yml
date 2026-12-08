@@ -1,0 +1,69 @@
+name: close-pilot
+
+# Closes the pilot, once, before Sprint 1 begins again. The database step keeps
+# the pilot's sprints whole in the pilot schema and carries what they built
+# into Sprint 0 (db/close-pilot.sql). The GitHub step moves each pilot week's
+# release to pilot-NN and names it "Pilot, week N", renames its branch, and
+# closes the board's project so the next sync starts a new one.
+#
+# Leave confirm empty to see what would move; nothing changes. Type
+# close-pilot to move it. Save a copy of the database first (a Neon branch).
+# gh workflow run close-pilot.yml -f sprints=2
+# gh workflow run close-pilot.yml -f sprints=2 -f confirm=close-pilot
+
+on:
+  workflow_dispatch:
+    inputs:
+      sprints:
+        description: "How many sprints the pilot ran."
+        type: string
+        default: "2"
+      confirm:
+        description: "Type close-pilot to close it. Empty shows what would move."
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: loop
+  cancel-in-progress: false
+
+jobs:
+  close:
+    name: Close the pilot
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: read
+    defaults:
+      run:
+        working-directory: org
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.23.5
+          cache: npm
+          cache-dependency-path: org/package-lock.json
+
+      - run: npm ci
+
+      - name: Close the pilot in the database
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: node close-pilot.mjs database --confirm "$CONFIRM"
+
+      - name: Move the pilot's releases, branches and board
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}
+          BOARD_TITLE: ${{ vars.BOARD_TITLE }}
+          SPRINTS: ${{ inputs.sprints }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: node close-pilot.mjs github --sprints "$SPRINTS" --confirm "$CONFIRM"

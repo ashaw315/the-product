@@ -2,9 +2,22 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-type Manifest = { version: number; sprints: { sprint: number; era: number; routes: Record<string, string> }[] };
+type Manifest = {
+  version: number;
+  pilot?: { week: number; era: number; routes: Record<string, string> }[];
+  sprints: { sprint: number; era: number; routes: Record<string, string> }[];
+};
 
-// Scrubs one page through every sprint it exists in. The frozen copies are
+type Version = { key: string; label: string; routes: Record<string, string> };
+
+// Every recorded week in order: the pilot's two weeks, then each sprint.
+function versionsOf(manifest: Manifest | null): Version[] {
+  const pilot = (manifest?.pilot ?? []).map((p) => ({ key: `pilot-${p.week}`, label: `pilot, week ${p.week}`, routes: p.routes }));
+  const sprints = (manifest?.sprints ?? []).map((s) => ({ key: `sprint-${s.sprint}`, label: `sprint ${s.sprint} · era ${s.era}`, routes: s.routes }));
+  return [...pilot, ...sprints];
+}
+
+// Scrubs one page through every week it exists in. The frozen copies are
 // static files, so moving the slider never touches the database.
 export function Slider() {
   const [manifest, setManifest] = useState<Manifest | null>(null);
@@ -19,14 +32,9 @@ export function Slider() {
       .catch(() => setFailed(true));
   }, []);
 
-  const routes = useMemo(
-    () => [...new Set((manifest?.sprints ?? []).flatMap((s) => Object.keys(s.routes)))].sort(),
-    [manifest],
-  );
-  const versions = useMemo(
-    () => (manifest?.sprints ?? []).filter((s) => s.routes[route]),
-    [manifest, route],
-  );
+  const all = useMemo(() => versionsOf(manifest), [manifest]);
+  const routes = useMemo(() => [...new Set(all.flatMap((v) => Object.keys(v.routes)))].sort(), [all]);
+  const versions = useMemo(() => all.filter((v) => v.routes[route]), [all, route]);
   const at = versions.length ? versions[Math.min(index ?? versions.length - 1, versions.length - 1)] : null;
 
   if (failed) {
@@ -37,7 +45,7 @@ export function Slider() {
     );
   }
   if (!manifest) return null;
-  if (!manifest.sprints.length) {
+  if (!all.length) {
     return (
       <p className="prose" style={{ marginTop: "2rem", color: "var(--ink-30)" }}>
         the archive begins with the first recorded sprint.
@@ -66,15 +74,13 @@ export function Slider() {
           </select>
         </label>
         {at && (
-          <p className="label">
-            sprint {at.sprint} · era {at.era}
-          </p>
+          <p className="label">{at.label}</p>
         )}
       </div>
       {versions.length > 1 && (
         <input
           type="range"
-          aria-label="sprint"
+          aria-label="week"
           min={0}
           max={versions.length - 1}
           value={Math.min(index ?? versions.length - 1, versions.length - 1)}
@@ -88,7 +94,7 @@ export function Slider() {
             <iframe
               key={at.routes[route]}
               src={at.routes[route]}
-              title={`${route} at sprint ${at.sprint}`}
+              title={`${route}, ${at.label}`}
               style={{ width: "100%", height: "100%", border: 0, display: "block" }}
             />
           </div>

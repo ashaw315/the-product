@@ -248,5 +248,6 @@ export function mergeManifest(manifest, ledger) {
     routes: Object.fromEntries(ledger.pages.map((p) => [p.route, p.archive])),
   });
   sprints.sort((a, b) => a.sprint - b.sprint);
-  return { version: 1, sprints };
+  // Anything else the manifest keeps (the pilot's weeks) stays as it is.
+  return { ...manifest, version: 1, sprints };
 }
