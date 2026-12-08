@@ -1,11 +1,29 @@
+import { Badge, Card, Cards, Empty, PageHeader, Section } from "@/design";
 import { getCurrentSprint, getOrg, type Person } from "@/lib/spine";
 
 export const dynamic = "force-dynamic";
 
-const DEPARTMENTS = ["Essence", "Growth", "Brand"];
+// The three departments, each with the quality it owns. Every department is
+// shown, staffed or not; nobody leaves the page.
+const DEPARTMENTS = [
+  {
+    name: "Essence",
+    owns: "Focus",
+    about: "Essence keeps the product to what it is for. It decides what each page can do without, so every page is understood in one look.",
+  },
+  {
+    name: "Growth",
+    owns: "Reach",
+    about: "Growth makes what works bigger and easier to find. It follows where people go and what they press, and brings the newest work forward.",
+  },
+  {
+    name: "Brand",
+    owns: "Identity",
+    about: "Brand keeps the product unmistakably itself in every era: its face, its color and its grid, set with the precision of an established brand.",
+  },
+];
 
-// Everyone at the company, by department. The lead of the newest sprint comes
-// first, then the newest people. Nobody leaves the page.
+// The lead of the newest sprint comes first, then the newest people.
 function order(people: Person[]) {
   return people
     .slice()
@@ -15,62 +33,52 @@ function order(people: Person[]) {
     );
 }
 
-function Card({ person, sprint }: { person: Person; sprint: number }) {
-  return (
-    <div className="metric" style={{ minHeight: "11rem" }}>
-      <div>
-        <p className="label">{person.leading ? `leading sprint ${sprint}` : `joined sprint ${person.joined_sprint}`}</p>
-        <p className="heading" style={{ fontSize: "1.4rem", marginTop: "0.5rem" }}>
-          {person.name}
-        </p>
-        <p className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-30)", marginTop: "0.4rem" }}>
-          {person.title}
-        </p>
-      </div>
-      <p style={{ fontSize: "0.82rem", color: "var(--ink-30)" }}>{person.bio}</p>
-    </div>
-  );
-}
+const count = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
 
 export default async function Org() {
-  const [people, sprint] = await Promise.all([getOrg(), getCurrentSprint()]);
+  const [people, sprint] = await Promise.all([getOrg(), getCurrentSprint().catch(() => 0)]);
 
   return (
     <main className="pad">
-      <h1 className="heading rise">the org</h1>
-      {people.length === 0 ? (
-        <p className="prose" style={{ marginTop: "2rem", color: "var(--ink-30)" }}>
-          no one of record yet.
-        </p>
-      ) : (
-        <>
-          <p className="label rise" style={{ marginTop: "0.75rem" }}>
-            {people.length} {people.length === 1 ? "person" : "people"} across three departments
-          </p>
-          {DEPARTMENTS.map((department) => {
-            const members = order(people.filter((p) => p.department === department));
-            if (!members.length) return null;
-            return (
-              <section key={department} className="rise" style={{ marginTop: "3rem" }}>
-                <h2 className="heading" style={{ fontSize: "1.6rem" }}>
-                  {department}
-                </h2>
-                <p className="label" style={{ marginTop: "0.4rem" }}>
-                  {members.length} {members.length === 1 ? "person" : "people"}
+      <PageHeader
+        eyebrow="Company"
+        title="Three departments. One product."
+        lede="Essence, Growth and Brand plan the product together. Each owns one quality of it, and the product is right when all three are satisfied at once."
+      />
+      {DEPARTMENTS.map((d) => {
+        const members = order(people.filter((p) => p.department === d.name));
+        return (
+          <Section key={d.name} eyebrow={d.owns} title={d.name} lede={d.about} aria-label={d.name}>
+            {members.length ? (
+              <>
+                <p className="label" style={{ marginBottom: "1rem" }}>
+                  {count(members.length)}
                 </p>
-                <div
-                  className="metrics"
-                  style={{ marginTop: "1.5rem", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))" }}
-                >
+                <Cards>
                   {members.map((person) => (
-                    <Card key={person.name} person={person} sprint={sprint} />
+                    <Card
+                      key={person.name}
+                      eyebrow={person.title}
+                      title={person.name}
+                      foot={
+                        person.leading ? (
+                          <Badge tone="live">Leading Sprint {sprint}</Badge>
+                        ) : (
+                          <Badge>Joined in Sprint {person.joined_sprint}</Badge>
+                        )
+                      }
+                    >
+                      {person.bio}
+                    </Card>
                   ))}
-                </div>
-              </section>
-            );
-          })}
-        </>
-      )}
+                </Cards>
+              </>
+            ) : (
+              <Empty title="Hiring">{d.name} is hiring its first team.</Empty>
+            )}
+          </Section>
+        );
+      })}
     </main>
   );
 }

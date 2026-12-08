@@ -26,7 +26,7 @@ const PARTS = {
   checks: `select sprint_number, count(*)::int as checks, bool_or(fallback) as fallback,
                   (array_agg(balanced order by attempt desc))[1] as balanced
              from compositions group by sprint_number`,
-  counts: `select (select count(*)::int from features) as features,
+  counts: `select (select count(distinct item_id)::int from roadmap_events where event = 'shipped') as features,
                   (select count(*)::int from hits) as visits,
                   (select count(*)::int from hits where created_at > now() - interval '7 days') as visits_week,
                   (select count(*)::int from tests) as tests,
@@ -70,7 +70,7 @@ export function recordPages(r) {
     const lines = [
       `- Sprints completed: ${sprints.filter((s) => s.shipped_at).length} shipped of ${sprints.length} planned.`,
       `- Roadmap items shipped: ${(r.shipped ?? []).reduce((sum, x) => sum + x.n, 0)}.`,
-      `- The homepage's feature count (getFeatureCount): ${c.features}.`,
+      `- Features shipped, as the site counts them (getFeatureCount): ${c.features}.`,
       `- Visits: ${c.visits} in all, ${c.visits_week} in the last seven days.`,
       `- Tests on record: ${c.tests}, ${c.tests_passing} passing.`,
     ];

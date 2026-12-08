@@ -89,6 +89,14 @@ want isn't exposed, derive it in your own component from what exists — do not 
   `--era-ink`, `--era-accent`, `--era-second`, `--era-face` and the rest in DESIGN.md).
   Never name a font, a weight or a hex color directly. Do NOT add a UI framework,
   an animation library or new global styles.
+- Parts: build every page from the parts in `@/design`: `PageHeader` (eyebrow,
+  title, lede), `Section`, `Figures` and `Figure` for live figures, `Cards` and
+  `Card`, `Rows` and `Row` for lists, `Badge` for a status, `Empty` for an empty
+  list, `More` for an onward link, and `longDate` for dates. Buttons are a
+  `<button className="button">` (`button-quiet` for a second action) and a
+  choice of answers is a `<fieldset className="choices">` of radio labels. Each
+  part passes a `data-element` id through to what it renders. Compose the
+  parts; don't restyle them with inline styles.
 - Motion: build every scene from the toolbox in `@/design` (`Scene`, `Pin`, `Layer`,
   `Reveal`, `SplitText`, `ScrollColor`). Never use opacity or fades. Every surface
   must also look complete with motion off (`?capture=1`).

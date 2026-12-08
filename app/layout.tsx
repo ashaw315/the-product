@@ -3,7 +3,7 @@ import Link from "next/link";
 import localFont from "next/font/local";
 import { getSprintCount } from "@/lib/product-metrics";
 import { hasAnnouncements } from "@/lib/spine";
-import { MotionRoot, eraForSprint, eraVars, versionForSprint } from "@/design";
+import { MotionRoot, NavLinks, SITE_MAP, eraForSprint, eraVars, versionForSprint } from "@/design";
 import "./globals.css";
 
 // The faces are kept in the repository (app/fonts, licenses in licenses/), so
@@ -67,15 +67,11 @@ export default async function RootLayout({
           <div className="frame">
             {/* The record pages (/evolution, /archive, /eras) stay live and are
                 recorded every sprint, but are not linked from the nav. */}
-            <nav className="nav">
+            <nav className="nav" aria-label="The product">
               <Link href="/" className="brand">
                 the product
               </Link>
-              <Link href="/changelog">Changelog</Link>
-              <Link href="/roadmap">Roadmap</Link>
-              <Link href="/research">Research</Link>
-              <Link href="/org">Company</Link>
-              <Link href="/status">Status</Link>
+              <NavLinks />
               <span className="status-chip">
                 <i aria-hidden="true" />
                 Building
@@ -83,13 +79,33 @@ export default async function RootLayout({
             </nav>
             {children}
             <footer className="foot">
-              <span className="foot-brand">the product</span>
-              {/* The press page joins the footer once the company has
-                  published its first release. */}
-              {press ? <Link href="/press">Press</Link> : null}
-              <span>
-                Version {versionForSprint(sprint)} · {era.name}
-              </span>
+              <nav className="foot-map" aria-label="Site map">
+                {SITE_MAP.map((group) => (
+                  <div key={group.title}>
+                    <p className="foot-head">{group.title}</p>
+                    <ul>
+                      {group.links.map((l) => (
+                        <li key={l.href}>
+                          <Link href={l.href}>{l.label}</Link>
+                        </li>
+                      ))}
+                      {/* The press page joins the map once the company has
+                          published its first release. */}
+                      {group.title === "Company" && press ? (
+                        <li>
+                          <Link href="/press">Press</Link>
+                        </li>
+                      ) : null}
+                    </ul>
+                  </div>
+                ))}
+              </nav>
+              <div className="foot-base">
+                <span className="foot-brand">the product</span>
+                <span>
+                  Version {versionForSprint(sprint)} · {era.name}
+                </span>
+              </div>
             </footer>
           </div>
         </MotionRoot>
