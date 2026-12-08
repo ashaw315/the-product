@@ -1,5 +1,6 @@
 import { Badge, Empty, PageHeader, Row, Rows, Section, longDate } from "@/design";
-import { getReleaseNotes } from "@/lib/spine";
+import { getReleaseNotes, getRoadmapItems } from "@/lib/spine";
+import { pageName, shippedIn, shippedSummary } from "../../components/shipped";
 
 export const dynamic = "force-dynamic";
 
@@ -12,9 +13,17 @@ type Release = {
   release_notes: string | null;
 };
 
+// The changelog: every release, newest first. A release's notes are written
+// with the next sprint's plan; until they are, the release is described by
+// what it shipped, read from the roadmap.
 export default async function Changelog() {
-  const notes = await (getReleaseNotes() as Promise<Release[]>).catch(() => [] as Release[]);
+  const [notes, items] = await Promise.all([
+    (getReleaseNotes() as Promise<Release[]>).catch(() => [] as Release[]),
+    getRoadmapItems(),
+  ]);
   const [latest, ...earlier] = notes;
+  const about = (r: Release) => r.release_notes ?? shippedSummary(items, r.number);
+  const shipped = latest ? shippedIn(items, latest.number) : [];
 
   return (
     <main className="pad">
@@ -29,25 +38,25 @@ export default async function Changelog() {
         </Section>
       ) : (
         <>
-          <Section eyebrow={`Latest · Sprint ${latest.number}`} title={latest.title ?? `Sprint ${latest.number}`}>
-            <div className="release">
-              <p className="lede" style={{ maxWidth: "52ch" }}>
-                {latest.release_notes ?? latest.vision}
-              </p>
-              <div className="rows">
-                <div className="row" style={{ gridTemplateColumns: "1fr auto" }}>
-                  <p className="label">Released</p>
-                  <p className="mono">{longDate(latest.shipped_at)}</p>
-                </div>
-                {latest.department ? (
-                  <div className="row" style={{ gridTemplateColumns: "1fr auto" }}>
-                    <p className="label">Led by</p>
-                    <p>{latest.department}</p>
-                  </div>
-                ) : null}
-              </div>
-            </div>
+          <Section
+            eyebrow={`Latest · Sprint ${latest.number}`}
+            title={latest.title ?? `Sprint ${latest.number}`}
+            lede={about(latest) ?? "Its notes are written with the next sprint's plan."}
+          >
+            <Rows>
+              <Row meta="Released" title={longDate(latest.shipped_at)} />
+              {latest.department ? <Row meta="Led by" title={latest.department} /> : null}
+            </Rows>
           </Section>
+          {shipped.length ? (
+            <Section title="What shipped" lede="Every feature in this release, and the page it lives on.">
+              <Rows>
+                {shipped.map((it) => (
+                  <Row key={it.id} meta={pageName(it.route)} title={it.title} href={it.route ?? undefined} />
+                ))}
+              </Rows>
+            </Section>
+          ) : null}
           {earlier.length ? (
             <Section title="Earlier releases">
               <Rows>
@@ -58,7 +67,7 @@ export default async function Changelog() {
                     title={n.title ?? `Sprint ${n.number}`}
                     aside={<Badge tone="done">{`Sprint ${n.number}`}</Badge>}
                   >
-                    {n.release_notes ?? n.vision}
+                    {about(n)}
                   </Row>
                 ))}
               </Rows>

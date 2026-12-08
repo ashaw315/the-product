@@ -2,9 +2,17 @@ import { describe, it, expect, vi } from "vitest";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-// The features page: every feature in the plan with its title, route and
-// priority, and each route a link to that route.
+// The features page: every feature that has shipped, read live from the
+// roadmap, with the page it lives on and a link to it; then the features still
+// being built. The roadmap is mocked, so nothing needs a database.
 
+const ITEMS = [
+  { id: "R-0010", title: "Reading order page", description: null, department: "Growth", sprint_planned: 2, route: "/reading-order", state: "shipped", state_sprint: 2 },
+  { id: "R-0002", title: "Guide page for the press", description: null, department: "Essence", sprint_planned: 1, route: "/guide", state: "shipped", state_sprint: 2 },
+  { id: "R-0001", title: "Press section on home", description: null, department: "Essence", sprint_planned: 1, route: "/", state: "shipped", state_sprint: 2 },
+  { id: "R-0024", title: "Search", description: null, department: "Brand", sprint_planned: 3, route: "/search", state: "planned", state_sprint: 3 },
+];
+vi.mock("@/lib/spine", () => ({ getRoadmapItems: async () => ITEMS }));
 vi.mock("../design/motion", () => {
   function Pass({ children }: { children?: ReactNode }) {
     return <div>{children}</div>;
@@ -22,38 +30,36 @@ vi.mock("../design/motion", () => {
 });
 
 import Features from "../app/features/page";
-import { PLAN } from "../app/components/plan";
 
 const count = (html: string, needle: string) => html.split(needle).length - 1;
+const shipped = ITEMS.filter((it) => it.state === "shipped");
 
 describe("the features page", () => {
-  it("lists every feature in the plan, once each", () => {
-    const html = renderToStaticMarkup(<Features />);
-    expect(count(html, 'data-element="features.feature.')).toBe(PLAN.length);
-    for (const f of PLAN) {
-      expect(count(html, `data-element="features.feature.${f.id}"`)).toBe(1);
-      expect(html).toContain(f.title);
-      expect(html).toContain(f.priority);
-    }
+  it("lists every shipped feature once, in the order it was planned", async () => {
+    const html = renderToStaticMarkup(await Features());
+    expect(count(html, 'data-element="features.feature.')).toBe(shipped.length);
+    const order = ["R-0001", "R-0002", "R-0010"].map((id) => html.indexOf(`data-element="features.feature.${id}"`));
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    for (const f of shipped) expect(html).toContain(f.title);
   });
 
-  it("lists the tickets in planned order, each with its estimate shown once", () => {
-    const html = renderToStaticMarkup(<Features />);
-    let last = -1;
-    for (const t of PLAN) {
-      const at = html.indexOf(`data-element="features.ticket.${t.id}"`);
-      expect(at).toBeGreaterThan(last);
-      last = at;
-      const item = html.slice(at, html.indexOf("</li>", at));
-      expect(item.split(`data-estimate="${t.estimate}"`).length - 1).toBe(1);
-      expect(item).toContain(t.title);
-    }
+  it("counts the features the roadmap has shipped", async () => {
+    const html = renderToStaticMarkup(await Features());
+    expect(html).toMatch(/>3<\/p>[\s\S]*Features shipped/);
   });
 
-  it("links each route to the route it names", () => {
-    const html = renderToStaticMarkup(<Features />);
-    for (const route of new Set(PLAN.map((f) => f.route))) {
-      expect(html).toContain(`href="${route}"`);
-    }
+  it("names each feature's page in plain words and links to it", async () => {
+    const html = renderToStaticMarkup(await Features());
+    expect(html).toContain(">Reading order</p>");
+    expect(html).toContain(">Home</p>");
+    for (const f of shipped) expect(html).toContain(`href="${f.route}"`);
+  });
+
+  it("lists the features still being built beneath, without codes or sizes", async () => {
+    const html = renderToStaticMarkup(await Features());
+    expect(count(html, 'data-element="features.ticket.')).toBe(1);
+    expect(html.indexOf('data-element="features.tickets"')).toBeGreaterThan(html.indexOf('data-element="features.list"'));
+    expect(html).toContain("Planned for Sprint 3.");
+    expect(html).not.toMatch(/>(R-\d{4}|P[012]|[SML])</);
   });
 });

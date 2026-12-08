@@ -99,6 +99,17 @@ export function collectionsHold(before, after) {
   return Object.keys(b).every((name) => JSON.stringify(a[name]) === JSON.stringify(b[name]));
 }
 
+// The parts: every page is built from the shared parts in design/parts.tsx.
+// A page that a change adds or edits opens with the PageHeader and sets no
+// inline styles; its look comes from the parts and the era, never from the
+// page. The designed pages below compose the marks themselves and keep their
+// own layout.
+export const DESIGNED_PAGES = ["app/page.tsx", "app/(spine)/eras/page.tsx", "app/(spine)/evolution/page.tsx"];
+export function pageUsesParts(file, source) {
+  if (!/^app\/(.*\/)?page\.tsx$/.test(file) || DESIGNED_PAGES.includes(file)) return true;
+  return /\bPageHeader\b/.test(source) && !/\bstyle=\{/.test(source);
+}
+
 export function check(entries, sizeOf, { sprint = null, strict = false, eraFileOk = false } = {}) {
   const protectedFiles = entries
     .filter(({ file }) => PROTECTED.some((p) => p.test(file)))
@@ -199,7 +210,15 @@ function main() {
     console.error("Elements were removed or reordered. Every element stays, in its order; place changes over it:");
     for (const f of reordered) console.error("  " + f);
   }
-  if (protectedFiles.length || removed.length || reordered.length) process.exit(1);
+  const unparted = entries
+    .filter(({ status, file }) => (status === "A" || status === "M") && existsSync(file))
+    .filter(({ file }) => !pageUsesParts(file, readFileSync(file, "utf8")))
+    .map(({ file }) => file);
+  if (unparted.length) {
+    console.error("Pages are built from the shared parts. Open with <PageHeader> and set no inline styles (design/parts.tsx):");
+    for (const f of unparted) console.error("  " + f);
+  }
+  if (protectedFiles.length || removed.length || reordered.length || unparted.length) process.exit(1);
   console.log(`Protected paths unchanged and nothing removed. ${entries.length} files changed.`);
 }
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/design/parts";
 import { Slider } from "./Slider";
 
 // A record page: live and recorded every sprint, kept off the nav and out of search.
@@ -9,10 +10,11 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 export default function Archive() {
   return (
     <main className="pad">
-      <h1 className="heading rise">archive</h1>
-      <p className="label rise" style={{ marginTop: "0.75rem" }}>
-        every page, as it stood at the end of each sprint
-      </p>
+      <PageHeader
+        eyebrow="Archive"
+        title="Every page, as it stood."
+        lede="One copy of each page at the end of every sprint. Move the slider to step through them."
+      />
       <Slider />
     </main>
   );

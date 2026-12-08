@@ -96,7 +96,14 @@ want isn't exposed, derive it in your own component from what exists — do not 
   `<button className="button">` (`button-quiet` for a second action) and a
   choice of answers is a `<fieldset className="choices">` of radio labels. Each
   part passes a `data-element` id through to what it renders. Compose the
-  parts; don't restyle them with inline styles.
+  parts; don't restyle them with inline styles. The guard checks this: every
+  page you add or change opens with `PageHeader` and has no `style=` at all,
+  or the build is turned away. A row of buttons is an `<ol className="actions">`;
+  a list of terms is a `<dl className="key-terms">`.
+- Words on pages: a visitor never reads the plan's codes. Name a page by its
+  name ("Reading order", not `/reading-order`), a measure by its name ("North
+  star", not `getNorthStar()`), and a feature by its title, never its ticket or
+  roadmap code.
 - Motion: build every scene from the toolbox in `@/design` (`Scene`, `Pin`, `Layer`,
   `Reveal`, `SplitText`, `ScrollColor`). Never use opacity or fades. Every surface
   must also look complete with motion off (`?capture=1`).

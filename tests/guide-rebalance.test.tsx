@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 // The rebalance of the guide: the body is set at the page's body scale rather
-// than the small label size, there is room above the button row, and each
-// button is filled in cobalt with the ground color on its text.
+// than the small label size, and the steps are the product's own buttons:
+// Press solid, the other two quiet.
 // The store is mocked, so no database is needed.
 
 vi.mock("@/lib/store", () => ({ tally: async () => ({ total: 7 }) }));
@@ -40,28 +40,27 @@ describe("the guide after its rebalance", () => {
     expect(body.match(/<p[ >]/g)?.length).toBe(3);
   });
 
-  it("gives the button row generous space above it", async () => {
+  it("sets the steps as the product's own button row, with no inline styles", async () => {
     const html = renderToStaticMarkup(await Guide());
-    expect(html).toMatch(/data-element="guide\.path"[^>]*margin:calc\(var\(--space\) \* 2\) 0 0/);
+    expect(html).toMatch(/<ol data-element="guide\.path" class="actions"/);
+    expect(html).not.toContain("style=");
   });
 
-  it("keeps Press as the single solid cobalt button", async () => {
+  it("keeps Press as the single solid button", async () => {
     const html = renderToStaticMarkup(await Guide());
     const press = html.match(/<a[^>]*>Press<\/a>/)?.[0] ?? "";
-    expect(press).toContain("background:var(--era-accent)");
-    expect(press).toContain("color:var(--era-ground)");
+    expect(press).toContain('class="button"');
     for (const label of ["Explain", "Home"]) {
       const link = html.match(new RegExp(`<a[^>]*>${label}</a>`))?.[0] ?? "";
-      expect(link, label).not.toContain("background:var(--era-accent)");
+      expect(link, label).not.toContain('class="button"');
     }
   });
 
-  it("gives Explain and Home a quiet nav-strip fill with cobalt text", async () => {
+  it("sets Explain and Home as quiet buttons", async () => {
     const html = renderToStaticMarkup(await Guide());
     for (const label of ["Explain", "Home"]) {
       const link = html.match(new RegExp(`<a[^>]*>${label}</a>`))?.[0] ?? "";
-      expect(link, label).toContain("background:var(--era-second)");
-      expect(link, label).toContain("color:var(--era-accent)");
+      expect(link, label).toContain('class="button button-quiet"');
     }
   });
 });

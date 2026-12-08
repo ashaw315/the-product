@@ -22,6 +22,7 @@ import { PressHighlight } from "./components/PressHighlight";
 import { StartHere } from "./components/StartHere";
 import { PressSection } from "./components/PressSection";
 import { readTally } from "./components/read-store";
+import { shippedSummary } from "./components/shipped";
 
 export const dynamic = "force-dynamic";
 
@@ -111,7 +112,11 @@ export default async function Home() {
                 title={latest ? latest.title ?? `Sprint ${latest.number}` : "The first release is on its way"}
                 foot={<More href="/changelog">Read the changelog</More>}
               >
-                {latest ? latest.release_notes ?? latest.vision : "It ships with Sprint 1."}
+                {latest
+                  ? latest.release_notes ??
+                    shippedSummary(roadmap, latest.number) ??
+                    "Its notes are written with the next sprint's plan."
+                  : "It ships with Sprint 1."}
               </Card>
               <Card
                 eyebrow="Next on the roadmap"

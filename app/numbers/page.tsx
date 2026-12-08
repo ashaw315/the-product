@@ -9,7 +9,6 @@ import {
 } from "@/lib/product-metrics";
 import { PageHeader, Reveal, Scene, Section } from "@/design";
 import { BackToStart } from "../components/BackToStart";
-import { NewPagesNav } from "../components/NewPagesNav";
 
 export const dynamic = "force-dynamic";
 
@@ -37,16 +36,15 @@ export default async function Numbers() {
   const users = getUser() ? 1 : 0;
 
   const rows: { key: string; label: string; value: string; note?: string }[] = [
-    { key: "north-star", label: "North star", value: `${northStar}` },
-    { key: "engagement", label: "Engagement", value: `${engagement}` },
+    { key: "north-star", label: "North star", value: `${northStar}`, note: "Sprints and features combined" },
+    { key: "engagement", label: "Engagement", value: `${engagement}`, note: "Visits, counted without identity" },
     { key: "velocity", label: "Velocity", value: `${velocity}`, note: "Tickets a sprint" },
-    { key: "features", label: "Feature count", value: `${features}`, note: "Features shipped" },
-    { key: "tests", label: "Tests passing", value: `${tests}%` },
+    { key: "features", label: "Feature count", value: `${features}`, note: "Features shipped so far" },
+    { key: "tests", label: "Tests passing", value: `${tests}%`, note: "Of every check the product runs" },
   ];
 
   return (
     <main className="pad" data-element="numbers.page">
-      <NewPagesNav current="/numbers" page="numbers" />
       <PageHeader
         eyebrow="Numbers"
         title="The product, in figures."
@@ -57,7 +55,7 @@ export default async function Numbers() {
           <div className="figures">
             {/* The sprint count, set large, with one sentence on what a sprint is. */}
             <section data-element="numbers.sprints" aria-labelledby="numbers-sprints-count" className="figure">
-              <p id="numbers-sprints-count" className="declarative" style={{ margin: 0, color: "var(--era-ink)" }}>
+              <p id="numbers-sprints-count" className="declarative">
                 {`${sprints}`}
               </p>
               <div>

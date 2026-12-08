@@ -40,12 +40,12 @@ describe("the reading order page", () => {
   const nextLinks = (html: string) =>
     html.match(/<a [^>]*data-element="reading-order\.\d+\.next"[^>]*>[^<]*<\/a>/g) ?? [];
 
-  it("links Next from every entry except the last, to the following page", () => {
+  it("links Next from every entry except the last, to the following page by name", () => {
     const links = nextLinks(renderToStaticMarkup(<ReadingOrder />));
     expect(links.length).toBe(READING_ORDER.length);
     for (let i = 0; i < READING_ORDER.length - 1; i++) {
       expect(links[i]).toContain(`href="${READING_ORDER[i + 1].href}"`);
-      expect(links[i]).toContain(">Next</a>");
+      expect(links[i]).toContain(`>Next: ${READING_ORDER[i + 1].label}</a>`);
     }
   });
 
@@ -60,7 +60,7 @@ describe("the reading order page", () => {
     const html = renderToStaticMarkup(<ReadingOrder />);
     let last = -1;
     for (const p of READING_ORDER) {
-      const at = html.indexOf(`>${p.label}</p>`);
+      const at = html.indexOf(`>${p.label}</a></h3>`);
       expect(at).toBeGreaterThan(last);
       expect(html).toContain(p.sentence);
       last = at;

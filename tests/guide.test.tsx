@@ -2,8 +2,8 @@ import { describe, it, expect, vi } from "vitest";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-// The guide to the press: three sentences, the press count in one of them,
-// and a link back to the product. The store is mocked, so no database is needed.
+// The guide to the press: a page head, three sentences, the press count in one
+// of them, and a link back to the product. The store is mocked, so no database is needed.
 
 vi.mock("@/lib/store", () => ({ tally: async () => ({ total: 7 }) }));
 vi.mock("../design/motion", () => {
@@ -36,10 +36,12 @@ describe("the guide to the press", () => {
     expect(html).toContain("The count is every press so far, and it now stands at 7.");
   });
 
-  it("sets three sentences of body text and no headings", async () => {
+  it("opens with the page head, then sets three sentences of body text", async () => {
     const html = renderToStaticMarkup(await Guide());
-    expect(html.match(/<p[ >]/g)?.length).toBe(4); // three sentences plus the back link
-    expect(html).not.toMatch(/<h[1-6][ >]/);
+    expect(html.match(/<h1[ >]/g)?.length).toBe(1);
+    expect(html).toContain("How the press works.");
+    const body = html.slice(html.indexOf('data-element="guide.body"'), html.indexOf('data-element="guide.path"'));
+    expect(body.match(/<p[ >]/g)?.length).toBe(3);
   });
 
   it("shows three numbered steps, the first to the press section on the homepage", async () => {

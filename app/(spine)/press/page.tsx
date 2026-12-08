@@ -1,6 +1,7 @@
 import { getAnnouncements, getCarriedItems } from "@/lib/spine";
 import { LINE } from "@/design/eras";
 import { Reversal, type Department } from "@/design/marks";
+import { Empty, PageHeader, Section } from "@/design/parts";
 
 export const dynamic = "force-dynamic";
 
@@ -125,10 +126,10 @@ export default async function Press() {
     <main className="pad press">
       {all.length === 0 ? (
         <>
-          <h1 className="heading rise">press</h1>
-          <p className="prose" style={{ marginTop: "2rem", color: "var(--ink-30)" }}>
-            no releases yet.
-          </p>
+          <PageHeader eyebrow="Press" title="Company releases." />
+          <Section>
+            <Empty title="No releases yet">The first release is written with Sprint 1.</Empty>
+          </Section>
         </>
       ) : (
         all.map((a) => (

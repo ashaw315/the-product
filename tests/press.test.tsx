@@ -47,7 +47,7 @@ describe("the press page", () => {
 
   it("is empty before the first release", async () => {
     getAnnouncements.mockResolvedValue([]);
-    expect(await render()).toContain("no releases yet.");
+    expect(await render()).toContain("No releases yet");
   });
 
   it("sets the release: dated, every paragraph, the lead's words, about and the line", async () => {

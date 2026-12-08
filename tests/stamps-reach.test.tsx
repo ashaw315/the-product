@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-// The stamp reach table: one row per stamp, each reach a whole percentage read
+// The stamp reach: one figure per stamp, each reach a whole percentage read
 // from getAllMetrics(). The metrics are mocked, so nothing needs a database.
 
 vi.mock("@/lib/product-metrics", () => ({
@@ -27,11 +27,12 @@ vi.mock("../design/motion", () => {
 
 import Stamps from "../app/stamps/page";
 import { STAMPS } from "../app/components/stamps";
+import { PLANNED_SPRINTS } from "../app/components/ReachTable";
 
 const count = (html: string, needle: string) => html.split(needle).length - 1;
 
-describe("the stamp reach table", () => {
-  it("has one row per stamp", async () => {
+describe("the stamp reach", () => {
+  it("has one figure per stamp", async () => {
     const html = renderToStaticMarkup(await Stamps());
     expect(count(html, 'data-element="stamps.reach.')).toBe(STAMPS.length);
     for (const s of STAMPS) expect(count(html, `data-element="stamps.reach.${s.slug}"`)).toBe(1);
@@ -39,9 +40,18 @@ describe("the stamp reach table", () => {
 
   it("shows each reach as a whole percentage", async () => {
     const html = renderToStaticMarkup(await Stamps());
-    expect(html).toContain(">97%</td>");
-    expect(html).toContain(">3%</td>");
-    expect(html).toContain(">25%</td>");
+    expect(html).toContain(">97%</p>");
+    expect(html).toContain(">3%</p>");
+    expect(html).toContain(">25%</p>");
     expect(html).not.toMatch(/\d\.\d+%/);
+  });
+
+  it("reads each reach against the 53 planned sprints, with deprecated beside update", async () => {
+    const html = renderToStaticMarkup(await Stamps());
+    const reach = (slug: string) =>
+      html.slice(html.indexOf(`data-element="stamps.reach.${slug}"`)).match(/>(\d+)%</)?.[1];
+    expect(PLANNED_SPRINTS).toBe(53);
+    expect(reach("update")).toBe(String(Math.round((13 / 53) * 100)));
+    expect(reach("deprecated")).toBe(reach("update"));
   });
 });
