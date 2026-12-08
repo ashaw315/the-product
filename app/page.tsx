@@ -1,5 +1,6 @@
 import { getSprintCount } from "@/lib/product-metrics";
 import { Deprecated, Layer, Line, Reveal, Reversal, Scene, eraForSprint } from "@/design";
+import { PlainKey } from "./components/PlainKey";
 import { PressSection } from "./components/PressSection";
 import { readTally } from "./components/read-store";
 
@@ -13,7 +14,8 @@ async function currentSprint(): Promise<number> {
   }
 }
 
-// The homepage. The hero holds the line, and the product is still being built.
+// The homepage. The hero holds the line, the plain key sits directly below it,
+// and the product is still being built.
 export default async function Home() {
   const [sprint, press] = await Promise.all([currentSprint(), readTally("press-count")]);
   const era = eraForSprint(sprint);
@@ -26,9 +28,15 @@ export default async function Home() {
             <Line era={era} />
           </div>
         </Layer>
+      </Scene>
+      <Scene>
         <Reveal>
-          {/* One compact card on the line's left edge: the update, the band that
-              closes it, then the pill. Sized to its longest line, not the page. */}
+          <PlainKey />
+        </Reveal>
+      </Scene>
+      <Scene>
+        <Reveal>
+          {/* One compact card: the update, the band that closes it, then the pill. */}
           <div data-element="home.scaffold" className="home-scaffold reversal-snug">
             {/* The Essence update sits over the Sprint 0 stamp. The stamp is one
                 line of plain text: no border, background or icon. The original
@@ -54,11 +62,10 @@ export default async function Home() {
             </div>
             <div data-element="home.scaffold.record">
               <Deprecated era={era} sprint={1} />
-              {/* The pill sits 24px clear of the Deprecated band above it. */}
+              {/* Growth's update sits over the original stamp, square to the
+                  grid at the width of its column. The original stays beneath
+                  it, marked as deprecated, with no accent color. */}
               <div data-element="home.scaffold.building" style={{ marginTop: "24px" }}>
-                {/* Growth's update sits over the original stamp, square to the
-                    grid at the width of its column. The original stays beneath
-                    it, marked as deprecated, with no accent color. */}
                 <Reversal sprint={2} department="Growth">
                   <p
                     data-element="home.scaffold.building.update"
