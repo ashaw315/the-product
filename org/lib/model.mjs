@@ -16,9 +16,26 @@ export const DEFAULT_FALLBACK_MODEL = "claude-haiku-4-5";
 // overloaded or the API failed. Anything else (a bad request, a refusal) is not.
 export const shouldFallBack = (error) => [404, 429, 500, 502, 503, 529].includes(error?.status);
 
-// Every call is { task, ctx, system, content, schema?, maxTokens? }.
-// task is "research", "plan" or "review". With a schema the answer is the
-// parsed JSON object; without one it is plain text.
+// The web search tool. This version runs on both the model and its fallback.
+export const searchTool = (maxUses) => ({ type: "web_search_20250305", name: "web_search", max_uses: maxUses });
+
+// A search can pause a long turn; it is resumed at most this many times.
+export const MAX_RESUMES = 3;
+
+// The addresses of the pages a response's searches returned, without repeats.
+export function searchSources(content = []) {
+  const urls = content
+    .filter((block) => block.type === "web_search_tool_result" && Array.isArray(block.content))
+    .flatMap((block) => block.content.map((r) => r.url).filter(Boolean));
+  return [...new Set(urls)];
+}
+
+// Every call is { task, ctx, system, content, schema?, maxTokens?, search? }.
+// task is "research", "plan" or "review", among others. With a schema the
+// answer is the parsed JSON object; without one it is plain text. With search
+// (the most web searches it may make; never with a schema), the call may look
+// things up on the web, and the answer is { text, sources }: the text, and the
+// addresses of the pages its searches returned.
 export async function liveModel({
   model = process.env.PLAN_MODEL || DEFAULT_MODEL,
   fallback = process.env.FALLBACK_MODEL || DEFAULT_FALLBACK_MODEL,
@@ -28,40 +45,61 @@ export async function liveModel({
   // usd: what the calls cost, at each model's own rate (lib/spend.mjs).
   const usage = { input_tokens: 0, output_tokens: 0, calls: 0, fallbacks: 0, usd: 0 };
 
-  async function call({ task, system, content, schema, maxTokens = 16000 }) {
-    const request = (m) =>
+  async function call({ task, system, content, schema, maxTokens = 16000, search = 0 }) {
+    if (schema && search) throw new Error(`The ${task} call cannot both search and answer in a schema.`);
+    const send = (m, messages) =>
       client.messages.create({
         model: m,
         max_tokens: maxTokens,
         system,
-        messages: [{ role: "user", content }],
+        messages,
+        ...(search ? { tools: [searchTool(search)] } : {}),
         output_config: schema
           ? { effort: "medium", format: { type: "json_schema", schema } }
           : { effort: "low" },
       });
-    let response;
-    let used = model;
+    const count = (m, response) => {
+      usage.calls += 1;
+      usage.input_tokens += response.usage?.input_tokens ?? 0;
+      usage.output_tokens += response.usage?.output_tokens ?? 0;
+      usage.usd += callCost(m, response.usage);
+    };
+    // One turn on one model, resuming a search that paused it.
+    const turn = async (m) => {
+      const messages = [{ role: "user", content }];
+      const blocks = [];
+      let response = await send(m, messages);
+      count(m, response);
+      blocks.push(...response.content);
+      for (let resumes = 0; response.stop_reason === "pause_turn" && resumes < MAX_RESUMES; resumes++) {
+        messages.push({ role: "assistant", content: response.content });
+        response = await send(m, messages);
+        count(m, response);
+        blocks.push(...response.content);
+      }
+      return { response, blocks };
+    };
+
+    let result;
     try {
-      response = await request(model);
+      result = await turn(model);
     } catch (error) {
       if (!fallback || fallback === model || !shouldFallBack(error)) throw error;
       console.log(`The ${task} call fell back to ${fallback} (${error.status}).`);
       usage.fallbacks += 1;
-      used = fallback;
-      response = await request(fallback);
+      result = await turn(fallback);
     }
-    usage.calls += 1;
-    usage.input_tokens += response.usage?.input_tokens ?? 0;
-    usage.output_tokens += response.usage?.output_tokens ?? 0;
-    usage.usd += callCost(used, response.usage);
+    const { response, blocks } = result;
 
     if (response.stop_reason === "refusal") throw new Error(`The ${task} call was declined by the model.`);
     if (response.stop_reason === "max_tokens") throw new Error(`The ${task} call ran out of room before finishing.`);
+    if (response.stop_reason === "pause_turn") throw new Error(`The ${task} call was still searching after ${MAX_RESUMES} resumes.`);
     const text = response.content
       .filter((block) => block.type === "text")
       .map((block) => block.text)
       .join("")
       .trim();
+    if (search) return { text, sources: searchSources(blocks) };
     if (!schema) return text;
     try {
       return JSON.parse(text);

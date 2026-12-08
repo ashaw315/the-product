@@ -41,7 +41,44 @@ const ANSWERS = {
   Brand: "The current era, worn with confidence.",
 };
 
+// Rehearsal nominations, by department, for each era in turn.
+const NOMINEES = {
+  Essence: ["Muji", "GOV.UK", "Are.na", "Braun", "The Criterion Collection", "Field Notes", "Leica", "Teenage Engineering", "Monocle", "Penguin Classics", "Herman Miller", "Bauhaus-Archiv", "Muji"],
+  Growth: ["Wikipedia", "Linear", "The Public Library of New York", "OpenStreetMap", "Duolingo", "The BBC", "Spotify Wrapped", "Khan Academy", "Strava", "Kickstarter", "Product Hunt", "Smithsonian Open Access", "Wikipedia"],
+  Brand: ["The Long Now Foundation", "The Internet Archive", "London Transport Museum", "Swiss Federal Railways", "Pentagram", "The Museum of Modern Art", "Vitsœ", "Aesop", "Rijksmuseum", "Kinfolk", "Olivetti", "Bang & Olufsen", "The Long Now Foundation"],
+};
+
+const nominee = (department, era, taken) =>
+  NOMINEES[department].slice(era - 1).concat(NOMINEES[department]).find((name) => !taken.includes(name)) ?? `${department} era ${era}`;
+
+const HIRE_TITLES = {
+  Essence: ["Editor", "Head of Plain Language"],
+  Growth: ["Community Lead", "Head of Reach"],
+  Brand: ["Archivist", "Identity Designer"],
+};
+
+function identity(ctx) {
+  const nominations = ctx.nominations.map((n) => ({ department: n.department, name: n.text.split(":")[0], case: n.text }));
+  const chosen = nominations.find((n) => n.department === ctx.pen) ?? nominations[0];
+  const places = ["a public design archive", "a national library", "an independent publisher", "a city transit authority", "a museum of design", "a university press"];
+  return {
+    nominations,
+    choice: { name: chosen.name, nominated_by: chosen.department, reason: `${chosen.department} made the strongest case for the user this era.` },
+    mission: `In era ${ctx.era} we make every page as useful as it is plain.`,
+    practices: ["Start with what the user needs.", "Do less, and do it well.", "Keep a public record of every change."],
+    places,
+    hires: Object.entries(HIRE_TITLES).flatMap(([department, titles]) =>
+      titles.map((title, i) => ({ department, title, bio: `Previously at ${places[(i + department.length) % places.length]}.` })),
+    ),
+  };
+}
+
 export function rehearse(task, ctx) {
+  if (task === "nominate") {
+    const name = nominee(ctx.department, ctx.era, ctx.taken);
+    return { text: `${name}: ${ctx.department} nominates it for how plainly it serves the people who use it.`, sources: [] };
+  }
+  if (task === "identity") return identity(ctx);
   if (task === "research") return RESEARCH[Math.min(Math.floor((ctx.sprintNumber - 1) / 3), RESEARCH.length - 1)];
   if (task === "plan") return plan(ctx);
   if (task === "review") return review(ctx);

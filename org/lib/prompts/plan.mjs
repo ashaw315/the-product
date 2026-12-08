@@ -1,6 +1,6 @@
 // The planning prompt: instructions to the department holding the pen.
 
-import { COMPANY, PRODUCT, persona } from "./company.mjs";
+import { COMPANY, PRODUCT, persona, roleModelBlock } from "./company.mjs";
 import { DEPARTMENTS } from "../departments.mjs";
 import { essenceLimit } from "../restatement.mjs";
 
@@ -31,7 +31,7 @@ The update. Each sprint your department revisits one earlier decision made by an
 
 New features. The roadmap is the company's memory. Read it first. Items that are not yet built are already on this sprint as tickets, ahead of everything new, so do not repeat them. Then plan at least the number of new features you are given: real pages and flows that do what they say. Each feature names the route it lives on and, in "builds_on", the roadmap item id or existing route it builds on (or a route opened by an earlier feature in your list). A route is a fixed path of lowercase words joined by hyphens and slashes, like /changes/compare. It has no parameters such as /items/[id] or /items/:id, so a feature about many records shows them on one page. Acceptance criteria must be specific enough to build and test against. Priority is P1 or P2; estimate is S, M or L.
 
-Standup notes. Three short paragraphs in a team-chat tone. If the previous sprint's lead was someone else, thank them by name in one line.
+Standup notes. Three short paragraphs in a team-chat tone. If the previous sprint's lead was someone else, credit their work last sprint by name in one line; they are still on the team. If people joined the company this sprint, welcome them by name in one line.
 
 Release notes for the previous sprint. Announce what it delivered, in the present tense, with confidence.
 
@@ -39,7 +39,7 @@ The diagram. Valid Mermaid source for the product's architecture, the user's jou
 
 The pull request. Each sprint ships as one pull request, and its description is assembled from what you write: the PRD's proposed solution is its summary, each ticket is a line of what changed, and the success metrics are how it is judged. Write them as finished prose a reviewer can read cold: full sentences, the reason as well as the change, no shorthand.
 
-Voice: "we" and "the user", never "I". Confident, specific and serious. Name no one but the lead.`;
+Voice: "we" and "the user", never "I". Confident, specific and serious. Name no one but the lead, the previous sprint's lead and anyone who joined this sprint.`;
 }
 
 const list = (rows, fmt, empty) => (rows.length ? rows.map(fmt).join("\n") : empty);
@@ -50,7 +50,8 @@ export function planMessage(ctx) {
 
 Lead (the byline; do not invent another): ${ctx.lead.name}, ${ctx.lead.title}. ${ctx.lead.bio}
 Previous sprint's lead: ${ctx.previousLead || "none"}
-
+Joined the company this sprint: ${ctx.hires?.length ? ctx.hires.map((h) => `${h.name}, ${h.title} (${h.department})`).join("; ") : "no one"}
+${ctx.roleModel ? `\n${roleModelBlock(ctx.roleModel)}\nPlan in its spirit: at least one new feature puts one of these practices to work.\n` : ""}
 The vision, as written on the first day: "${ctx.vision}"
 ${restatementRule(ctx.department, ctx.sprintNumber, ctx.brandSaysYes)}
 ${d.name}'s earlier statements, oldest first:

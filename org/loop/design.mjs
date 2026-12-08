@@ -141,6 +141,13 @@ function previousLedgerOnMain(sprint) {
   return null;
 }
 
+// The role model the departments chose for an era, when they have. Planning
+// runs before the design, so an era's role model is there by its first sprint.
+async function roleModelOf(db, n) {
+  const [row] = await db.query(`select name, mission, practices from role_models where era = $1`, [n]).catch(() => []);
+  return row ?? null;
+}
+
 async function erasNow(db) {
   const rows = await db.query(`select n, source, era from design_eras order by n`);
   return resolveEras(drafts(), rows);
@@ -148,12 +155,12 @@ async function erasNow(db) {
 
 // The era for an era's first sprint: up to ERA_TRIES designs, each checked
 // against the table; the draft if none keeps the rules.
-export async function designEra({ n, sprint, eras, ledger, views, model }) {
+export async function designEra({ n, sprint, eras, ledger, views, model, roleModel = null }) {
   const all = drafts();
   const draft = all[n - 1];
   let problems = [];
   for (let tries = 1; tries <= ERA_TRIES; tries++) {
-    const ctx = { n, sprint, eras, draft, next: all[n], ledger, views, problems };
+    const ctx = { n, sprint, eras, draft, next: all[n], ledger, views, problems, roleModel };
     const answer = await model
       .call({ task: "era", ctx, system: DESIGN_DIRECTOR, content: eraRequest(ctx), schema: ERA_SCHEMA, maxTokens: 4000 })
       .catch((e) => {
@@ -177,7 +184,8 @@ async function plan(db, sprint, model) {
     const n = eraOfSprint(sprint);
     const [done] = await db.query(`select n from design_eras where n = $1`, [n]);
     if (!done) {
-      out.era = await designEra({ n, sprint, eras, ledger, views, model });
+      const roleModel = await roleModelOf(db, n);
+      out.era = await designEra({ n, sprint, eras, ledger, views, model, roleModel });
       if (out.era.source === "designed") eras = eras.map((e) => (e.n === n ? out.era.era : e));
       console.log(
         out.era.source === "designed"

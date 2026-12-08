@@ -27,27 +27,85 @@ export async function getRoadmap() {
   `;
 }
 
-// /org — the gallery of PMs of record. The current sprint's PM is active.
-// Earlier PMs are listed as former.
-export async function getPMs() {
-  return sql`
-    with latest as (select coalesce(max(number), 0) as n from sprints)
-    select
-      pm_name as name,
-      min(pm_title) as first_title,
-      (array_agg(pm_title order by number desc))[1] as latest_title,
-      min(pm_bio) as bio,
-      min(number) as first_sprint,
-      max(number) as last_sprint,
-      case
-        when max(number) = (select n from latest) then 'active'
-        else 'former'
-      end as status
-    from sprints
-    where number > 0 and pm_name is not null
-    group by pm_name
-    order by max(number) desc
-  `;
+// /org — everyone at the company: the leads of record and the people each
+// era's departments hired. Nobody leaves. The lead of the newest sprint is
+// leading; everyone else is on their department's staff, with the title they
+// hold now and the sprint they joined in. Hires only, before the staff table
+// exists.
+export type Person = {
+  name: string;
+  department: string;
+  title: string;
+  bio: string;
+  joined_sprint: number;
+  leading: boolean;
+};
+
+export async function getOrg(): Promise<Person[]> {
+  try {
+    return (await sql`
+      with latest as (select coalesce(max(number), 0) as n from sprints),
+      leads as (
+        select pm_name as name,
+               min(department) as department,
+               (array_agg(pm_title order by number desc))[1] as title,
+               (array_agg(pm_bio order by number))[1] as bio,
+               min(number) as first_led,
+               max(number) as last_led
+        from sprints
+        where number > 0 and pm_name is not null
+        group by pm_name
+      )
+      select coalesce(l.name, s.name) as name,
+             coalesce(l.department, s.department) as department,
+             coalesce(l.title, s.title) as title,
+             coalesce(s.bio, l.bio) as bio,
+             least(s.joined_sprint, l.first_led)::int as joined_sprint,
+             coalesce(l.last_led = (select n from latest), false) as leading
+      from leads l
+      full join staff s on s.name = l.name
+      order by joined_sprint, name
+    `) as Person[];
+  } catch {
+    return (await sql`
+      with latest as (select coalesce(max(number), 0) as n from sprints)
+      select pm_name as name,
+             min(department) as department,
+             (array_agg(pm_title order by number desc))[1] as title,
+             (array_agg(pm_bio order by number))[1] as bio,
+             min(number)::int as joined_sprint,
+             max(number) = (select n from latest) as leading
+      from sprints
+      where number > 0 and pm_name is not null
+      group by pm_name
+      order by joined_sprint, name
+    `) as Person[];
+  }
+}
+
+// /eras — the role model each era's departments chose, oldest first. Empty
+// before the first is chosen, or while the table does not exist.
+export type RoleModel = {
+  era: number;
+  sprint_number: number;
+  name: string;
+  nominated_by: string;
+  reason: string;
+  mission: string;
+  practices: string[];
+  nominations: { department: string; name: string; case: string }[];
+};
+
+export async function getRoleModels(): Promise<RoleModel[]> {
+  try {
+    return (await sql`
+      select era, sprint_number, name, nominated_by, reason, mission, practices, nominations
+      from role_models
+      order by era
+    `) as RoleModel[];
+  } catch {
+    return [];
+  }
 }
 
 // /specs and /specs/[sprint]

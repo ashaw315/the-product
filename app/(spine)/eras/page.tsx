@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ERAS, FAMILY_VAR, contrast, eraForSprint, isDesigned, markColor, type Era } from "@/design/eras";
-import { getCurrentSprint } from "@/lib/spine";
+import { getCurrentSprint, getRoleModels, type RoleModel } from "@/lib/spine";
 
 // A record page: live and recorded every sprint, kept off the nav and out of search.
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -70,8 +70,32 @@ function Specimen({ era }: { era: Era }) {
   );
 }
 
+// Who the company learned from in an era: the departments' choice, the mission
+// it gave them and the practices they took, with the three nominations.
+function RoleModelNote({ model }: { model: RoleModel }) {
+  return (
+    <div className="metric" style={{ display: "grid", gap: "0.9rem", padding: "1.75rem 2rem" }}>
+      <p className="label">
+        role model · chosen in sprint {model.sprint_number} · nominated by {model.nominated_by}
+      </p>
+      <p className="heading" style={{ fontSize: "1.6rem", margin: 0 }}>
+        {model.name}
+      </p>
+      <p style={{ fontSize: "1.05rem", margin: 0 }}>{model.mission}</p>
+      <ol style={{ margin: 0, paddingLeft: "1.2rem", display: "grid", gap: "0.35rem", fontSize: "0.9rem", color: "var(--ink-30)" }}>
+        {model.practices.map((p) => (
+          <li key={p}>{p}</li>
+        ))}
+      </ol>
+      <p className="mono" style={{ fontSize: "0.72rem", color: "var(--ink-30)", margin: 0 }}>
+        nominations: {model.nominations.map((n) => `${n.department}, ${n.name}`).join(" · ")}
+      </p>
+    </div>
+  );
+}
+
 export default async function Eras() {
-  const sprint = await getCurrentSprint();
+  const [sprint, roleModels] = await Promise.all([getCurrentSprint(), getRoleModels()]);
   const current = eraForSprint(Math.max(sprint, 1)).n;
   const arrived = ERAS.filter((e) => e.n <= current);
 
@@ -85,9 +109,15 @@ export default async function Eras() {
         {arrived
           .slice()
           .reverse()
-          .map((era) => (
-            <Specimen key={era.n} era={era} />
-          ))}
+          .map((era) => {
+            const model = roleModels.find((r) => r.era === era.n);
+            return (
+              <div key={era.n} style={{ display: "grid", gap: "1rem" }}>
+                <Specimen era={era} />
+                {model ? <RoleModelNote model={model} /> : null}
+              </div>
+            );
+          })}
       </div>
     </main>
   );

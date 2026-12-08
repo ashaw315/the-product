@@ -50,7 +50,7 @@ export const JUDGE_SCHEMA = object({
   rebalance: { type: "array", items: object({ route: str, instruction: str }) },
 });
 
-export const DESIGN_DIRECTOR = `You are the design director at the product, a software company whose product is a public web application called "the product". The company ships every week, and every page it ships is a piece of good design: painterly, balanced, with a clear hierarchy and room to breathe. Composition comes first, always.
+export const DESIGN_DIRECTOR = `You are the design director at the product, a company whose product is a public web application called "the product". The company ships every week, and every page it ships is a piece of good design: painterly, balanced, with a clear hierarchy and room to breathe. Composition comes first, always.
 
 The company holds its product to the standard of Apple's product pages, in finish only: the product keeps its own faces, colors and marks. Every page is slick, high-end and exact: restraint, generous space, precise type, few elements each placed with care, color used sparingly, motion that is smooth and purposeful. Nothing looks improvised, playful or handmade. Every page reads like a launch page for a flagship product: one idea per screen with one large headline, tiles of solid fill with soft corners rather than outlined boxes, quiet sentence-case labels, and space added before anything is squeezed in.
 
@@ -74,11 +74,18 @@ export function pictures(views) {
   ]);
 }
 
-// ctx: { n, sprint, eras (as they stand), draft, ledger, views, problems? }
+// ctx: { n, sprint, eras (as they stand), draft, ledger, views, problems?, roleModel? }
 export function eraRequest(ctx) {
+  const rm = ctx.roleModel;
   const text = `Era ${ctx.n} begins this week, with Sprint ${ctx.sprint}. Design it.
 
-Look at the site as it stands this week (the pictures below: the first screen of each page) and at the eras so far. Design era ${ctx.n} as the next chapter of one company growing: it follows from what the site has become, and it must leave the eras still to come free to follow from it.
+Look at the site as it stands this week (the pictures below: the first screen of each page) and at the eras so far. Design era ${ctx.n} as the next chapter of one company growing: it follows from what the site has become, and it must leave the eras still to come free to follow from it.${
+    rm
+      ? `
+
+This era the company learns from ${rm.name}. Its mission for the era: "${rm.mission}" Let the era answer to that in its finish, its pace and its restraint, in the product's own faces and colors: never borrow another organization's marks, colors or type.`
+      : ""
+  }
 
 Write the era's row in the table's own format, and a short rationale. The name is one to three words; the line is the era's own tagline, at most nine words, ending with a full stop. "face" reads "Archivo <width>%" or "Newsreader". sprints is [${ctx.n * 4 - 3}, ${ctx.n * 4}]. rebrand is ${[7, 12].includes(ctx.n)}.${ctx.n === 13 ? " Era 13 reissues era 1: copy era 1's row and change only the weight and the accent (a slightly brighter cobalt)." : ""}
 

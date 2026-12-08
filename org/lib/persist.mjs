@@ -1,7 +1,8 @@
 // Writes a planned sprint to the database in one transaction: the sprint
 // (with the release notes for the sprint before it), its tickets and their requirements, the three restatements, the roadmap's
 // new items and events, the update and, in the launch sprint, Brand's press
-// release. If anything fails, nothing is written.
+// release, and at an era's first plan, the role model the departments chose
+// and the people they hired. If anything fails, nothing is written.
 
 export async function savePlan(db, plan) {
   const n = plan.sprintNumber;
@@ -70,6 +71,21 @@ export async function savePlan(db, plan) {
           plan.update.roadmap_id,
           n,
         ]);
+      }
+    }
+
+    if (plan.identity) {
+      const r = plan.identity;
+      await tx.query(
+        `insert into role_models (era, sprint_number, name, nominated_by, reason, mission, practices, places, nominations)
+         values ($1, $2, $3, $4, $5, $6, $7::jsonb, $8::jsonb, $9::jsonb)`,
+        [r.era, n, r.name, r.nominated_by, r.reason, r.mission, JSON.stringify(r.practices), JSON.stringify(r.places), JSON.stringify(r.nominations)],
+      );
+      for (const h of r.hires) {
+        await tx.query(
+          `insert into staff (name, department, title, bio, joined_sprint, era) values ($1, $2, $3, $4, $5, $6)`,
+          [h.name, h.department, h.title, h.bio, n, r.era],
+        );
       }
     }
 
