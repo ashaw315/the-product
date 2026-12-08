@@ -515,6 +515,9 @@ a {
   padding-block: calc(var(--space) * 0.6);
   border-bottom: 1px solid var(--ink-12);
 }
+.row-plain {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
 .row-meta {
   font-family: var(--font-mono), ui-monospace, monospace;
   font-feature-settings: "tnum" 1;

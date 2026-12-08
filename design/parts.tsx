@@ -134,8 +134,8 @@ export function Row({
   children?: ReactNode;
 } & Rest<"article">) {
   return (
-    <article className={cx("row", className)} {...rest}>
-      <p className="row-meta">{meta}</p>
+    <article className={cx("row", meta == null && "row-plain", className)} {...rest}>
+      {meta == null ? null : <p className="row-meta">{meta}</p>}
       <div>
         <h3 className="row-title">{href ? <Link href={href}>{title}</Link> : title}</h3>
         {children ? <div className="row-body">{children}</div> : null}
