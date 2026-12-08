@@ -17,6 +17,31 @@
         "/specs/1": "/archive/sprint-0001/specs/1",
         "/status": "/archive/sprint-0001/status"
       }
+    },
+    {
+      "sprint": 2,
+      "era": 1,
+      "routes": {
+        "/": "/archive/sprint-0002",
+        "/changelog": "/archive/sprint-0002/changelog",
+        "/eras": "/archive/sprint-0002/eras",
+        "/evolution": "/archive/sprint-0002/evolution",
+        "/features": "/archive/sprint-0002/features",
+        "/first-visit": "/archive/sprint-0002/first-visit",
+        "/glossary": "/archive/sprint-0002/glossary",
+        "/guide": "/archive/sprint-0002/guide",
+        "/numbers": "/archive/sprint-0002/numbers",
+        "/org": "/archive/sprint-0002/org",
+        "/press": "/archive/sprint-0002/press",
+        "/reading-order": "/archive/sprint-0002/reading-order",
+        "/research": "/archive/sprint-0002/research",
+        "/roadmap": "/archive/sprint-0002/roadmap",
+        "/specs": "/archive/sprint-0002/specs",
+        "/specs/1": "/archive/sprint-0002/specs/1",
+        "/specs/2": "/archive/sprint-0002/specs/2",
+        "/stamps": "/archive/sprint-0002/stamps",
+        "/status": "/archive/sprint-0002/status"
+      }
     }
   ]
 }
