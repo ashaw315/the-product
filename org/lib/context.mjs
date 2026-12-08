@@ -49,8 +49,21 @@ export async function readState(db) {
   };
 }
 
+// The previous sprint's tickets, each marked with whether it shipped in that
+// sprint. A roadmap ticket shipped when its item has a shipped event in that
+// sprint; one that didn't was carried to the next. A ticket with no roadmap
+// item (the sprint's update) shipped with the sprint itself. The release notes
+// are written from this, so they announce only what shipped.
+export const PREVIOUS_TICKETS_SQL = `select t.id, t.title,
+       case when t.roadmap_id is null
+            then exists (select 1 from sprints s where s.number = t.sprint_number and s.shipped_at is not null)
+            else exists (select 1 from roadmap_events e
+                          where e.item_id = t.roadmap_id and e.event = 'shipped' and e.sprint_number = t.sprint_number)
+       end as shipped
+  from tickets t where t.sprint_number = $1 order by t.id`;
+
 export async function previousTickets(db, sprintNumber) {
-  return db.query(`select id, title from tickets where sprint_number = $1 order by id`, [sprintNumber]);
+  return db.query(PREVIOUS_TICKETS_SQL, [sprintNumber]);
 }
 
 // The ticket each open roadmap item was first planned with, so a carried

@@ -46,19 +46,19 @@ describe("the guide after its rebalance", () => {
     expect(html).not.toContain("style=");
   });
 
-  it("keeps Press as the single solid button", async () => {
+  it("keeps the press as the single solid button", async () => {
     const html = renderToStaticMarkup(await Guide());
-    const press = html.match(/<a[^>]*>Press<\/a>/)?.[0] ?? "";
+    const press = html.match(/<a[^>]*>Go to the press<\/a>/)?.[0] ?? "";
     expect(press).toContain('class="button"');
-    for (const label of ["Explain", "Home"]) {
+    for (const label of ["What the count means", "Where to read next"]) {
       const link = html.match(new RegExp(`<a[^>]*>${label}</a>`))?.[0] ?? "";
       expect(link, label).not.toContain('class="button"');
     }
   });
 
-  it("sets Explain and Home as quiet buttons", async () => {
+  it("sets the other two steps as quiet buttons", async () => {
     const html = renderToStaticMarkup(await Guide());
-    for (const label of ["Explain", "Home"]) {
+    for (const label of ["What the count means", "Where to read next"]) {
       const link = html.match(new RegExp(`<a[^>]*>${label}</a>`))?.[0] ?? "";
       expect(link, label).toContain('class="button button-quiet"');
     }

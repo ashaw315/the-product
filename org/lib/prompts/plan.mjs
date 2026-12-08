@@ -33,7 +33,7 @@ New features. The roadmap is the company's memory. Read it first. Items that are
 
 Standup notes. Three short paragraphs in a team-chat tone. If the previous sprint's lead was someone else, credit their work last sprint by name in one line; they are still on the team. If people joined the company this sprint, welcome them by name in one line.
 
-Release notes for the previous sprint. Announce what it delivered, in the present tense, with confidence.
+Release notes for the previous sprint. Announce what it shipped, with confidence. Name only tickets marked shipped as delivered; a ticket marked carried did not ship, so say plainly that it was carried forward to this sprint. Never credit the previous sprint with work it did not ship.
 
 The diagram. Valid Mermaid source for the product's architecture, the user's journey through it, or the roadmap ("flowchart TD", "graph LR", "gantt" or "mindmap"). It must render without errors: 5 to 12 nodes, and node labels in plain words with no parentheses, quotes, colons or semicolons. Put each statement on its own line. Add a short caption such as "Fig 1. The user's journey through the product."
 
@@ -75,7 +75,7 @@ Candidates for this sprint's update, by ${d.name}'s reading (${d.reading}):
 ${list(ctx.candidates, (c) => `- ${c.id}: ${c.label} on ${c.route} (made by ${c.department || "the foundation"} in Sprint ${c.made_sprint}; ink ${c.ink ?? "n/a"}, reach ${c.reach ?? "n/a"}, era ${c.era ?? 1})`, "(none this sprint)")}
 
 The previous sprint's tickets:
-${list(ctx.previousTickets, (t) => `- ${t.id}: ${t.title}`, "(none)")}
+${list(ctx.previousTickets, (t) => `- ${t.id}: ${t.title}${t.shipped === false ? " (carried, did not ship)" : t.shipped ? " (shipped)" : ""}`, "(none)")}
 
 Return the plan for Sprint ${ctx.sprintNumber}.`;
 }

@@ -156,7 +156,7 @@ export async function getSpec(n: number) {
   const rows = await sql`select * from sprints where number = ${n}`;
   if (!rows[0]) return null;
   const tickets = await sql`
-    select id, title, description, acceptance_criteria, priority, estimate
+    select id, title, description, acceptance_criteria, priority, estimate, kind
     from tickets where sprint_number = ${n} order by id
   `;
   return { ...rows[0], tickets };

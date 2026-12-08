@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { Section } from "@/design/parts";
 
 // Diagram theme: flat ink on paper, no rounded corners or drop shadows.
 const THEME = {
@@ -27,7 +28,10 @@ export function normalizeChart(chart: string): string {
   return text.includes("\n") ? text : text.replace(/\\n/g, "\n");
 }
 
-export default function Mermaid({ chart, caption }: { chart: string; caption?: string | null }) {
+// With a title, the diagram is its own section of the page, and the section
+// appears only once the diagram has drawn: a diagram that fails, or hasn't
+// drawn yet, never leaves a heading with nothing under it.
+export default function Mermaid({ chart, caption, title }: { chart: string; caption?: string | null; title?: string }) {
   const id = useId().replace(/:/g, "");
   const [svg, setSvg] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -58,7 +62,7 @@ export default function Mermaid({ chart, caption }: { chart: string; caption?: s
 
   if (failed || !chart || !svg) return null;
 
-  return (
+  const drawn = (
     <>
       <div
         className="rise"
@@ -72,4 +76,5 @@ export default function Mermaid({ chart, caption }: { chart: string; caption?: s
       ) : null}
     </>
   );
+  return title ? <Section title={title}>{drawn}</Section> : drawn;
 }
