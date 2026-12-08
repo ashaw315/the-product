@@ -155,6 +155,27 @@ Import from `@/design`.
 
 Departments are Essence, Growth and Brand.
 
+## The parts
+
+Every page is built from the same parts, imported from `@/design`, so the
+product reads as one product at any density. Pages compose the parts; they
+never restyle them.
+
+| Part | Use |
+|---|---|
+| `<PageHeader eyebrow title lede />` | The head of every page: a short eyebrow in the accent, the title set large, one lede. |
+| `<Section eyebrow title lede>` | One scene: one headline and its parts. |
+| `<Figures>` and `<Figure value label note />` | Live figures, each on a solid tile, the value set large. |
+| `<Cards>` and `<Card eyebrow title foot>` | Equal tiles for related things: a release, a person, what is next. |
+| `<Rows>` and `<Row meta title href aside>` | A list on hairlines: a date or number at the left, the title and body, a badge at the right. |
+| `<Badge tone>` | A status: a quiet pill with a solid dot (`live`, `done`, `warn`). |
+| `<Empty title>` | What a list shows before it has anything in it. |
+| `<More href>` | An onward link with the accent arrow. |
+| `.button`, `.button-quiet`, `.choices` | The one main action, a second action, and a choice of answers as a segmented control. |
+
+The site has one menu: the nav bar's links and the footer's map, both from
+`design/site-links.ts`. A page joins the map there, through the design pass.
+
 ## Motion
 
 Motion is generous: deep parallax, pinned scenes, wipes and split headlines.

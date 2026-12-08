@@ -5,37 +5,24 @@ import { TERMS } from "./terms";
 // words sit in one shared column, and each links to its entry in the glossary.
 export function PlainKey() {
   return (
-    <section
-      data-element="home.key"
-      aria-labelledby="home-key-heading"
-      style={{ margin: 0, padding: "calc(var(--space) * 1.5) 0", borderRadius: 0, color: "var(--era-ink)" }}
-    >
-      <h2 id="home-key-heading" className="label" style={{ margin: 0, color: "var(--era-ink)" }}>
-        What these words mean
-      </h2>
-      <dl
-        data-element="home.key.terms"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "max-content 1fr",
-          columnGap: "1.5rem",
-          rowGap: "calc(var(--space) * 1.25)",
-          margin: "1rem 0 0",
-        }}
-      >
+    <section data-element="home.key" aria-labelledby="home-key-heading" className="key">
+      <div className="section-head">
+        <h2 id="home-key-heading" className="heading">
+          What these words mean
+        </h2>
+      </div>
+      <dl data-element="home.key.terms" className="key-terms">
         {TERMS.map((t) => (
-          <div key={t.slug} data-element={`home.key.${t.slug}`} style={{ display: "contents" }}>
-            <dt style={{ margin: 0 }}>
-              <Link href={`/glossary#${t.slug}`} style={{ color: "var(--era-ink)" }}>
-                {t.term}
-              </Link>
+          <div key={t.slug} data-element={`home.key.${t.slug}`}>
+            <dt>
+              <Link href={`/glossary#${t.slug}`}>{t.term}</Link>
             </dt>
-            <dd style={{ margin: 0 }}>{t.plain}</dd>
+            <dd>{t.plain}</dd>
           </div>
         ))}
       </dl>
-      <p style={{ margin: "1.25rem 0 0" }}>
-        <Link href="/stamps" style={{ color: "var(--era-ink)" }}>
+      <p className="key-foot">
+        <Link href="/stamps" className="more">
           See every stamp
         </Link>
       </p>

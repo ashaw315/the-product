@@ -40,51 +40,37 @@ export function ClearVote({
   }
 
   return (
-    <section data-element={element} aria-labelledby={`${element}-question`} style={{ margin: 0, color: "var(--era-ink)" }}>
-      <h2 id={`${element}-question`} className="label" style={{ margin: 0, color: "var(--era-ink)" }}>
+    <section data-element={element} aria-labelledby={`${element}-question`} className="vote">
+      <h2 id={`${element}-question`} className="vote-question">
         {question}
       </h2>
-      <fieldset style={{ border: 0, margin: "0.75rem 0 0", padding: 0, display: "flex", flexWrap: "wrap", gap: "0.5rem 1.25rem" }}>
-        <legend style={{ padding: 0, marginBottom: "0.5rem" }} className="label">
-          Your answer
-        </legend>
-        {VOTE_CHOICES.map((c) => (
-          <label key={c} style={{ display: "inline-flex", gap: "0.4rem", alignItems: "center", color: "var(--era-ink)" }}>
-            <input type="radio" name={`${element}-choice`} value={c} checked={choice === c} onChange={() => setChoice(c)} />
-            {c}
-          </label>
-        ))}
-      </fieldset>
-      <button
-        type="button"
-        data-action="main"
-        onClick={answer}
-        style={{
-          marginTop: "0.75rem",
-          background: "var(--era-second)",
-          color: "var(--era-ink)",
-          border: "1px solid var(--ink-12)",
-          borderRadius: 0,
-          padding: "0.5rem 1rem",
-          font: "inherit",
-          cursor: "pointer",
-        }}
-      >
-        Send my answer
-      </button>
-      <dl aria-live="polite" style={{ display: "grid", gridTemplateColumns: "max-content max-content", columnGap: "1rem", margin: "0.75rem 0 0" }}>
-        <dt className="label" style={{ margin: 0, color: "var(--era-ink)" }}>Yes</dt>
-        <dd style={{ margin: 0, color: "var(--era-ink)" }}>{counts.Yes}</dd>
-        <dt className="label" style={{ margin: 0, color: "var(--era-ink)" }}>No</dt>
-        <dd style={{ margin: 0, color: "var(--era-ink)" }}>{counts.No}</dd>
+      <div className="vote-controls">
+        <fieldset className="choices">
+          <legend className="visually-hidden">Your answer</legend>
+          {VOTE_CHOICES.map((c) => (
+            <label key={c}>
+              <input type="radio" name={`${element}-choice`} value={c} checked={choice === c} onChange={() => setChoice(c)} />
+              {c}
+            </label>
+          ))}
+        </fieldset>
+        <button type="button" data-action="main" onClick={answer} className="button">
+          Send my answer
+        </button>
+      </div>
+      <dl aria-live="polite" className="tally">
+        <div>
+          <dt>Yes</dt>
+          <dd>{counts.Yes}</dd>
+        </div>
+        <div>
+          <dt>No</dt>
+          <dd>{counts.No}</dd>
+        </div>
       </dl>
-      {sent ? (
-        <p className="label" style={{ margin: "0.25rem 0 0", color: "var(--era-ink)" }}>
-          Thanks, your answer is counted.
-        </p>
-      ) : null}
+      {sent ? <p className="vote-note">Thanks, your answer is counted.</p> : null}
       {problem ? (
-        <p role="alert" className="label" style={{ margin: "0.25rem 0 0", color: "var(--era-ink)" }}>
+        <p role="alert" className="vote-note">
           {problem}
         </p>
       ) : null}

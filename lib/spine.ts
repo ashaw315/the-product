@@ -5,7 +5,8 @@ import { sql } from "./db";
 // read from number + 1 and stay empty until that plan lands.
 export async function getReleaseNotes() {
   return sql`
-    select s.number, s.prd->>'title' as title, s.shipped_at, n.release_notes
+    select s.number, s.prd->>'title' as title, s.prd->>'vision_statement' as vision,
+           s.department, s.shipped_at, n.release_notes
     from sprints s
     left join sprints n on n.number = s.number + 1
     where s.number > 0 and s.shipped_at is not null
@@ -25,6 +26,39 @@ export async function getRoadmap() {
     where number > 0
     order by number desc
   `;
+}
+
+// /roadmap — every item on the append-only roadmap, with where it stands now:
+// its latest event (planned, built, carried or shipped) and the sprint it
+// happened in. Empty if the roadmap tables don't exist yet.
+export type RoadmapItem = {
+  id: string;
+  title: string;
+  description: string | null;
+  department: string | null;
+  sprint_planned: number;
+  route: string | null;
+  state: string;
+  state_sprint: number;
+};
+
+export async function getRoadmapItems(): Promise<RoadmapItem[]> {
+  try {
+    return (await sql`
+      select i.id, i.title, i.description, i.department, i.sprint_planned, i.route,
+             coalesce(l.event, 'planned') as state,
+             coalesce(l.sprint_number, i.sprint_planned)::int as state_sprint
+      from roadmap_items i
+      left join lateral (
+        select e.event, e.sprint_number from roadmap_events e
+        where e.item_id = i.id
+        order by e.id desc limit 1
+      ) l on true
+      order by i.sprint_planned desc, i.id
+    `) as RoadmapItem[];
+  } catch {
+    return [];
+  }
 }
 
 // /org — everyone at the company: the leads of record and the people each

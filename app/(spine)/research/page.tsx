@@ -1,37 +1,31 @@
+import { Empty, PageHeader, Row, Rows, Section } from "@/design";
 import { getResearch } from "@/lib/spine";
 
 export const dynamic = "force-dynamic";
 
 export default async function Research() {
-  const entries = (await getResearch()) as {
-    number: number;
-    user_research: string;
-  }[];
+  const entries = await (getResearch() as Promise<{ number: number; user_research: string }[]>).catch(() => []);
 
   return (
     <main className="pad">
-      <h1 className="heading rise">research</h1>
-      <p className="label rise" style={{ marginTop: "0.75rem" }}>
-        the user, in their own words
-      </p>
-      {entries.length === 0 ? (
-        <p className="prose" style={{ marginTop: "2rem", color: "var(--ink-30)" }}>
-          no research yet. the first session runs with sprint 1.
-        </p>
-      ) : (
-        <div className="stack rise" style={{ marginTop: "2rem" }}>
-          {entries.map((e) => (
-            <div key={e.number} style={{ display: "flex", gap: "1.5rem", alignItems: "baseline" }}>
-              <span className="mono label" style={{ minWidth: "4rem" }}>
-                wk {e.number}
-              </span>
-              <p className="prose" style={{ margin: 0 }}>
+      <PageHeader
+        eyebrow="Research"
+        title="The user, in their own words."
+        lede="Every sprint starts by listening. Each session is kept here, in the order it happened."
+      />
+      <Section>
+        {entries.length === 0 ? (
+          <Empty title="No sessions yet">The first session runs with Sprint 1.</Empty>
+        ) : (
+          <Rows>
+            {entries.map((e) => (
+              <Row key={e.number} meta={`Sprint ${e.number}`} title={`Session ${e.number}`}>
                 {e.user_research}
-              </p>
-            </div>
-          ))}
-        </div>
-      )}
+              </Row>
+            ))}
+          </Rows>
+        )}
+      </Section>
     </main>
   );
 }

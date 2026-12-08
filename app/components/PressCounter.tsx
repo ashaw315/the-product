@@ -20,31 +20,16 @@ export function PressCounter({ initial }: { initial: number }) {
   }
 
   return (
-    <div
-      data-element="home.press.control"
-      style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "1rem", marginTop: "1rem" }}
-    >
-      <p className="label" aria-live="polite" style={{ margin: 0, color: "var(--era-ink)" }}>
-        {`Presses so far: ${total}`}
+    <div data-element="home.press.control" className="press-control">
+      <p className="figure-value" aria-live="polite">
+        <span className="visually-hidden">{`Presses so far: ${total}`}</span>
+        <span aria-hidden="true">{total}</span>
       </p>
-      <button
-        type="button"
-        data-action="main"
-        onClick={press}
-        style={{
-          background: "var(--era-second)",
-          color: "var(--era-ink)",
-          border: "1px solid var(--ink-12)",
-          borderRadius: 0,
-          padding: "0.5rem 1rem",
-          font: "inherit",
-          cursor: "pointer",
-        }}
-      >
+      <button type="button" data-action="main" onClick={press} className="button">
         Press
       </button>
       {problem ? (
-        <p role="alert" className="label" style={{ margin: 0, color: "var(--era-ink)" }}>
+        <p role="alert" className="vote-note">
           {problem}
         </p>
       ) : null}

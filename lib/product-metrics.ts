@@ -11,9 +11,18 @@ export async function getSprintCount(): Promise<number> {
   return rows[0]?.n ?? 0;
 }
 
+// Features shipped: every roadmap item the loop has marked shipped. Before the
+// roadmap tables exist (an older database), the features table is counted.
 export async function getFeatureCount(): Promise<number> {
-  const rows = await sql`select count(*)::int as n from features`;
-  return rows[0]?.n ?? 0;
+  try {
+    const rows = await sql`
+      select count(distinct item_id)::int as n from roadmap_events where event = 'shipped'
+    `;
+    return rows[0]?.n ?? 0;
+  } catch {
+    const rows = await sql`select count(*)::int as n from features`;
+    return rows[0]?.n ?? 0;
+  }
 }
 
 // Velocity: average tickets per sprint over the last four sprints.
