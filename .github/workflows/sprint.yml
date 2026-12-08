@@ -3,7 +3,7 @@ name: sprint
 # The daily loop. Every morning the gate reads the calendar and the record and
 # decides what today holds: plan the sprint that is due, build it, ship it once
 # its pull request has merged, or nothing. Sprint 1 starts on LOOP_EPOCH
-# (default 2026-12-07 09:00 UTC) and a new sprint is due every
+# (default 2026-12-14 09:00 UTC) and a new sprint is due every
 # LOOP_PERIOD_HOURS (default 168, one week). Every run ends with a one-line
 # status, and a failed or late sprint sends an email the same day.
 #

@@ -28,6 +28,10 @@ test("Sprint 2 builds the product out, then each sprint plans a steady number", 
   assert.equal(BUILD_OUT_FEATURES, 20);
   assert.equal(requiredNewFeatures([item("R-0001", 1), item("R-0002", 2), item("R-0003", 2)], 3), STEADY_FEATURES);
   assert.equal(requiredNewFeatures([], 40), STEADY_FEATURES);
+  // After the pilot, Sprint 0 holds what the pilot built: Sprint 1 plans the steady number, Sprint 2 the build-out.
+  const pilotItems = Array.from({ length: 21 }, (_, i) => item(`R-${String(i + 1).padStart(4, "0")}`, 0));
+  assert.equal(requiredNewFeatures(pilotItems, 1, { pilot: 2 }), STEADY_FEATURES);
+  assert.equal(requiredNewFeatures(pilotItems, 2, { pilot: 2 }), BUILD_OUT_FEATURES);
   assert.equal(formatId(7), "R-0007");
 });
 

@@ -165,7 +165,7 @@ test("the brief carries the design director's moves, and a rebalance only its no
 
 test("an open sprint out of balance is rebalanced, then falls back after the third check", () => {
   const cal = calendar({});
-  const monday = new Date("2026-12-07T09:30:00Z");
+  const monday = new Date("2026-12-14T09:30:00Z");
   const open = { planned: 1, built: 1, shipped: 0, pr: { number: 9, state: "OPEN" } };
   assert.equal(nextStep(monday, { ...open, check: null }, cal).action, "wait");
   assert.equal(nextStep(monday, { ...open, check: { attempt: 1, balanced: true, fallback: false } }, cal).action, "wait");
