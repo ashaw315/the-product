@@ -41,7 +41,7 @@ import FirstVisit from "../app/first-visit/page";
 import { NEW_PAGES } from "../app/components/NewPagesNav";
 
 const pages: [string, () => ReactNode | Promise<ReactNode>, string][] = [
-  ["glossary", () => <Glossary />, "glossary.nav"],
+  ["glossary", () => Glossary(), "glossary.nav"],
   ["stamps", () => <Stamps />, "stamps.nav"],
   ["reading-order", () => <ReadingOrder />, "reading-order.nav"],
   ["numbers", () => Numbers(), "numbers.nav"],
