@@ -34,6 +34,11 @@ export function PlainKey() {
           </div>
         ))}
       </dl>
+      <p style={{ margin: "1.25rem 0 0" }}>
+        <Link href="/stamps" style={{ color: "var(--era-ink)" }}>
+          See every stamp
+        </Link>
+      </p>
     </section>
   );
 }
