@@ -172,6 +172,13 @@ never restyle them.
 | `<Empty title>` | What a list shows before it has anything in it. |
 | `<More href>` | An onward link with the accent arrow. |
 | `.button`, `.button-quiet`, `.choices` | The one main action, a second action, and a choice of answers as a segmented control. |
+| `.actions` | A row of buttons: the one main action, then its quiet companions. |
+| `.key-terms` | A list of terms and their plain definitions, on hairlines. |
+| `.subnav` | A section's own pages as one quiet segmented control above the page head. |
+
+Every page except the homepage, the eras and the evolution opens with the
+`PageHeader` and sets no inline style. The guard holds each changed page to
+this, and `tests/parts-rule.test.ts` holds the whole site to it.
 
 The site has one menu: the nav bar's links and the footer's map, both from
 `design/site-links.ts`. A page joins the map there, through the design pass.

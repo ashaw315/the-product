@@ -1,39 +1,32 @@
+import { Empty, PageHeader, Row, Rows, Section } from "@/design";
 import { getSprintList } from "@/lib/spine";
-import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
+// Every sprint's plan, newest first as the list reads them.
 export default async function Specs() {
-  const list = (await getSprintList()) as {
-    number: number;
-    title: string;
-    pm_name: string | null;
-  }[];
+  const list = (await getSprintList()) as { number: number; title: string; pm_name: string | null }[];
 
   return (
     <main className="pad">
-      <h1 className="heading rise">specs</h1>
-      <div className="stack rise" style={{ marginTop: "2rem" }}>
-        {list.map((s) => (
-          <div
-            key={s.number}
-            style={{ display: "flex", gap: "1.5rem", alignItems: "baseline" }}
-          >
-            <span className="mono label" style={{ minWidth: "4rem" }}>
-              SP-{s.number}
-            </span>
-            <Link href={`/specs/${s.number}`} style={{ fontWeight: 500 }}>
-              {s.title}
-              {s.pm_name ? (
-                <span style={{ color: "var(--ink-30)", fontWeight: 400 }}>
-                  {" "}
-                  — {s.pm_name}
-                </span>
-              ) : null}
-            </Link>
-          </div>
-        ))}
-      </div>
+      <PageHeader
+        eyebrow="Specs"
+        title="Every sprint, planned in the open."
+        lede="Each sprint begins with a written plan: the problem, what it builds and how it will be measured."
+      />
+      <Section>
+        {list.length ? (
+          <Rows>
+            {list.map((s) => (
+              <Row key={s.number} meta={`Sprint ${s.number}`} title={s.title} href={`/specs/${s.number}`}>
+                {s.pm_name ? `Planned by ${s.pm_name}.` : null}
+              </Row>
+            ))}
+          </Rows>
+        ) : (
+          <Empty title="No plans yet">The first plan is written with Sprint 1.</Empty>
+        )}
+      </Section>
     </main>
   );
 }

@@ -1,0 +1,42 @@
+import { SITE_MAP } from "@/design/site-links";
+import type { RoadmapItem } from "@/lib/spine";
+
+// What shipped, in plain words. A release that has no notes yet is described
+// by the features it shipped and the pages they are on, read from the roadmap.
+
+const NAMES = new Map<string, string>([["/", "Home"]]);
+for (const group of SITE_MAP) for (const link of group.links) if (!NAMES.has(link.href)) NAMES.set(link.href, link.label);
+
+/** The plain name of a page, from its route: "/reading-order" is "Reading order". */
+export function pageName(route: string | null | undefined): string {
+  if (!route) return "Across the product";
+  const known = NAMES.get(route);
+  if (known) return known;
+  const word = route.replace(/^\//, "").split("/")[0].replace(/-/g, " ");
+  return word ? word.charAt(0).toUpperCase() + word.slice(1) : "Home";
+}
+
+/** The items shipped in one sprint, in the order they were planned. */
+export function shippedIn(items: RoadmapItem[], sprint: number): RoadmapItem[] {
+  return items
+    .filter((it) => it.state === "shipped" && it.state_sprint === sprint)
+    .sort((a, b) => a.sprint_planned - b.sprint_planned || a.id.localeCompare(b.id, "en", { numeric: true }));
+}
+
+/** The pages a set of items is on, each named once, in order of first appearance. */
+export function pagesOf(items: RoadmapItem[]): string[] {
+  return [...new Set(items.map((it) => pageName(it.route)))];
+}
+
+const list = (words: string[]) =>
+  words.length <= 1 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
+
+/** One sentence on what a sprint shipped, or null when the roadmap records nothing for it. */
+export function shippedSummary(items: RoadmapItem[], sprint: number): string | null {
+  const shipped = shippedIn(items, sprint);
+  if (shipped.length === 0) return null;
+  const pages = pagesOf(shipped);
+  const features = shipped.length === 1 ? "One feature" : `${shipped.length} features`;
+  const where = pages.length === 1 ? `on ${pages[0]}` : `across ${pages.length} pages: ${list(pages)}`;
+  return `${features} shipped ${where}.`;
+}

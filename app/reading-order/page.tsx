@@ -1,46 +1,43 @@
 import Link from "next/link";
-import { Reveal, Scene } from "@/design";
+import { PageHeader, Row, Rows, Section } from "@/design";
 import { BackToStart } from "../components/BackToStart";
 import { NewPagesNav } from "../components/NewPagesNav";
 import { READING_ORDER } from "../components/reading-order";
 
 // The reading order: the pages a new visitor should read, in order, each with
-// one plain sentence. The list is set in one column, with room between entries.
+// one plain sentence and a link on to the page that follows it.
 export default function ReadingOrder() {
   return (
     <main className="pad" data-element="reading-order.page">
       <NewPagesNav current="/reading-order" page="reading-order" />
-      <Scene>
-        <Reveal>
-          <h1 className="heading" style={{ margin: 0, color: "var(--era-ink)" }}>
-            Reading order
-          </h1>
-          <ol
-            data-element="reading-order.list"
-            style={{ margin: "var(--space) 0 0", padding: 0, listStyle: "none", maxWidth: "40rem" }}
-          >
-            {READING_ORDER.map((p, i) => (
-              <li key={p.href} data-element={`reading-order.${i + 1}`} style={{ margin: "0 0 calc(var(--space) * 1.25)" }}>
-                <p className="label" style={{ margin: 0, color: "var(--era-ink)" }}>
-                  {p.label}
-                </p>
-                <p style={{ margin: "0.25rem 0 0", color: "var(--era-ink)" }}>{p.sentence}</p>
-                <p style={{ margin: "0.5rem 0 0" }}>
-                  {READING_ORDER[i + 1] ? (
-                    <Link data-element={`reading-order.${i + 1}.next`} href={READING_ORDER[i + 1].href} style={{ color: "var(--era-ink)" }}>
-                      Next
-                    </Link>
-                  ) : (
-                    <Link data-element={`reading-order.${i + 1}.next`} href="/" style={{ color: "var(--era-ink)" }}>
-                      Back to the start
-                    </Link>
-                  )}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </Reveal>
-      </Scene>
+      <PageHeader
+        eyebrow="Reading order"
+        title="Where to begin."
+        lede="Seven pages, in the order that makes the product clearest."
+      />
+      <Section>
+        <Rows data-element="reading-order.list">
+          {READING_ORDER.map((p, i) => {
+            const next = READING_ORDER[i + 1];
+            return (
+              <Row
+                key={p.href}
+                data-element={`reading-order.${i + 1}`}
+                meta={`Step ${i + 1}`}
+                title={p.label}
+                href={p.href}
+                aside={
+                  <Link data-element={`reading-order.${i + 1}.next`} href={next ? next.href : "/"} className="more">
+                    {next ? `Next: ${next.label}` : "Back to the start"}
+                  </Link>
+                }
+              >
+                {p.sentence}
+              </Row>
+            );
+          })}
+        </Rows>
+      </Section>
       <BackToStart page="reading-order" />
     </main>
   );

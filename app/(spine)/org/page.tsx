@@ -48,12 +48,15 @@ export default async function Org() {
       {DEPARTMENTS.map((d) => {
         const members = order(people.filter((p) => p.department === d.name));
         return (
-          <Section key={d.name} eyebrow={d.owns} title={d.name} lede={d.about} aria-label={d.name}>
+          <Section
+            key={d.name}
+            eyebrow={members.length ? `${d.owns} · ${count(members.length)}` : d.owns}
+            title={d.name}
+            lede={d.about}
+            aria-label={d.name}
+          >
             {members.length ? (
               <>
-                <p className="label" style={{ marginBottom: "1rem" }}>
-                  {count(members.length)}
-                </p>
                 <Cards>
                   {members.map((person) => (
                     <Card

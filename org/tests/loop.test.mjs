@@ -6,7 +6,7 @@ import { brief, budgetFor, isEraStart, BUDGET, BUILD_OUT_BUDGET, ERA_SPRINT_BUDG
 import { prBody, prTitle } from "../loop/pr-body.mjs";
 import { ticketsInCommits } from "../loop/finish-build.mjs";
 import { needsAlert, statusLine } from "../loop/status.mjs";
-import { check, PROTECTED, elementIds, ratchetHolds, sprintOfBranch, collectionsHold, refs } from "../../ci/guard.mjs";
+import { check, PROTECTED, elementIds, ratchetHolds, sprintOfBranch, collectionsHold, refs, pageUsesParts } from "../../ci/guard.mjs";
 import { matches, wordsFrom } from "../../ci/word-scan.mjs";
 
 const cal = calendar({});
@@ -152,6 +152,18 @@ test("the status line is one line, and a failure or a late sprint raises an aler
   assert.equal(needsAlert({ ...s, action: "blocked" }), true);
   assert.equal(needsAlert({ ...s, missing: [1] }), true);
   assert.match(statusLine({ ...s, sprint: 0, action: "idle", note: "", missing: [1, 2] }), /No sprint due · idle: success · late: Sprint 1, 2/);
+});
+
+test("the guard holds every page it checks to the shared parts", () => {
+  const parted = 'import { PageHeader } from "@/design";\nexport default () => <main><PageHeader title="T" /></main>;';
+  assert.equal(pageUsesParts("app/releases/page.tsx", parted), true);
+  assert.equal(pageUsesParts("app/(spine)/specs/[sprint]/page.tsx", parted), true);
+  // No page head, or a page that styles itself, is turned away.
+  assert.equal(pageUsesParts("app/releases/page.tsx", "export default () => <main><h1>T</h1></main>;"), false);
+  assert.equal(pageUsesParts("app/releases/page.tsx", parted.replace("<main>", '<main style={{ color: "red" }}>')), false);
+  // Components and the designed pages compose themselves.
+  assert.equal(pageUsesParts("app/components/Thing.tsx", "<div style={{}} />"), true);
+  assert.equal(pageUsesParts("app/page.tsx", "<div style={{}} />"), true);
 });
 
 test("the guard keeps builds off the foundation and keeps earlier work", () => {

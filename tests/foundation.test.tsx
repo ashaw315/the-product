@@ -162,11 +162,30 @@ describe("the roadmap", () => {
 });
 
 describe("the changelog", () => {
-  it("leads with the latest release and falls back to its vision until notes are written", async () => {
+  it("leads with the latest release and says what it shipped until its notes are written", async () => {
     const out = await html(Changelog);
     expect(out).toContain("Plain words and larger reach");
-    expect(out).toContain("Every visitor understands the homepage in one look.");
+    expect(out).toContain("One feature shipped on Home.");
+    expect(out).toContain("Plain key");
     expect(out).toContain("Sprint 1 delivered the press.");
+  });
+
+  it("never shows a release's vision as its news", async () => {
+    const out = await html(Changelog);
+    expect(out).not.toContain("Every visitor understands the homepage in one look.");
+    expect(out).not.toContain("One press.</");
+  });
+});
+
+describe("the roadmap", () => {
+  it("lists each initiative by what it shipped, with no item codes", async () => {
+    spine.getRoadmap.mockResolvedValue([
+      { number: 2, title: "Plain words and larger reach", vision: "Every visitor understands the homepage in one look.", shipped: true },
+    ]);
+    const out = await html(Roadmap);
+    expect(out).toContain("One feature shipped on Home.");
+    expect(out).not.toContain("Every visitor understands the homepage in one look.");
+    expect(out).not.toMatch(/R-\d{4}/);
   });
 });
 
@@ -184,5 +203,11 @@ describe("the homepage's product scene", () => {
     expect(out.indexOf('data-element="home.key"')).toBeLessThan(out.indexOf('data-element="home.product"'));
     expect(out.indexOf('data-element="home.product"')).toBeLessThan(out.indexOf('data-element="home.scaffold"'));
     expect(out).toContain("Search");
+  });
+
+  it("describes the latest release by what it shipped, not by its vision", async () => {
+    const out = await html(Home);
+    expect(out).toContain("One feature shipped on Home.");
+    expect(out).not.toContain("Every visitor understands the homepage in one look.");
   });
 });

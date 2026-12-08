@@ -813,9 +813,27 @@ a {
 .key-foot {
   margin-top: calc(var(--space) * 0.6);
 }
+.key-terms .key-where {
+  grid-column: 2;
+  font-size: 0.9rem;
+}
+
+/* A row of buttons: one solid action and its quiet companions. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: calc(var(--space) * 1.25);
+}
+.prose p + p {
+  margin-top: 0.75em;
+}
 @media (max-width: 720px) {
   .key-terms > div {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .key-terms .key-where {
+    grid-column: 1;
   }
 }
 

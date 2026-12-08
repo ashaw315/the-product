@@ -1,5 +1,6 @@
 import { Badge, Empty, Figure, Figures, PageHeader, Row, Rows, Section, type BadgeTone } from "@/design";
 import { getRoadmap, getRoadmapItems, type RoadmapItem } from "@/lib/spine";
+import { pageName, shippedSummary } from "../../components/shipped";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +40,7 @@ export default async function Roadmap() {
         </Figures>
       </Section>
       {initiatives.length ? (
-        <Section title="Initiatives" lede="Each sprint opens with one initiative and the vision behind it.">
+        <Section title="Initiatives" lede="Each sprint opens with one initiative. Once it ships, what it shipped is listed with it.">
           <Rows>
             {initiatives.map((it) => (
               <Row
@@ -49,7 +50,7 @@ export default async function Roadmap() {
                 href={`/specs/${it.number}`}
                 aside={<Badge tone={it.shipped ? "done" : "live"}>{it.shipped ? "Shipped" : "In progress"}</Badge>}
               >
-                {it.vision}
+                {it.shipped ? shippedSummary(items, it.number) : "Being built this week."}
               </Row>
             ))}
           </Rows>
@@ -68,7 +69,7 @@ export default async function Roadmap() {
                 .map((it) => (
                   <Row
                     key={it.id}
-                    meta={it.id}
+                    meta={pageName(it.route)}
                     title={it.title}
                     href={it.route ?? undefined}
                     aside={<Badge tone={stateOf(it).tone}>{stateOf(it).label}</Badge>}

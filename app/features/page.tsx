@@ -1,69 +1,80 @@
-import Link from "next/link";
-import { Reveal, Scene } from "@/design";
+import { Badge, Empty, Figure, Figures, PageHeader, Row, Rows, Section, type BadgeTone } from "@/design";
+import { getRoadmapItems } from "@/lib/spine";
 import { BackToStart } from "../components/BackToStart";
-import { NewPagesNav } from "../components/NewPagesNav";
-import { PLAN } from "../components/plan";
+import { pageName, pagesOf } from "../components/shipped";
 
-// The features page: every feature in this sprint's plan with its title, its
-// route and its priority, and the tickets with their size, in planned order.
-export default function Features() {
+export const dynamic = "force-dynamic";
+
+const STATE: Record<string, { label: string; tone: BadgeTone }> = {
+  built: { label: "In review", tone: "live" },
+  carried: { label: "Carried forward", tone: "warn" },
+  planned: { label: "Planned", tone: "quiet" },
+};
+
+// The features page: every feature that has shipped, read live from the
+// roadmap, with the page it lives on and the sprint it shipped in. Beneath it,
+// the features still being built.
+export default async function Features() {
+  const items = await getRoadmapItems();
+  const byPlan = [...items].sort(
+    (a, b) => a.sprint_planned - b.sprint_planned || a.id.localeCompare(b.id, "en", { numeric: true }),
+  );
+  const shipped = byPlan.filter((it) => it.state === "shipped");
+  const open = byPlan.filter((it) => it.state !== "shipped");
+
   return (
     <main className="pad" data-element="features.page">
-      <NewPagesNav current="/features" page="features" />
-      <Scene>
-        <Reveal>
-          <h1 className="heading" style={{ margin: 0, color: "var(--era-ink)" }}>
-            Features
-          </h1>
-          <ul
-            data-element="features.list"
-            style={{ listStyle: "none", padding: 0, margin: "var(--space) 0 0", display: "grid", rowGap: "calc(var(--space) * 0.75)" }}
-          >
-            {PLAN.map((f) => (
-              <li
+      <PageHeader
+        eyebrow="Features"
+        title="Everything the product does."
+        lede="Every feature that has shipped, and the page it lives on. Each one is on the roadmap from the day it is planned."
+      />
+      <Section aria-label="Features in figures">
+        <Figures>
+          <Figure value={shipped.length} label="Features shipped" />
+          <Figure value={pagesOf(shipped).length} label="Pages with features" />
+          <Figure value={open.length} label="In progress" />
+        </Figures>
+      </Section>
+      <Section title="Shipped" lede="Newest work last, in the order it was planned.">
+        {shipped.length ? (
+          <Rows data-element="features.list">
+            {shipped.map((f) => (
+              <Row
                 key={f.id}
                 data-element={`features.feature.${f.id}`}
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr) max-content",
-                  columnGap: "1.5rem",
-                  alignItems: "baseline",
-                  margin: 0,
-                  color: "var(--era-ink)",
-                }}
-              >
-                <span>{f.title}</span>
-                <Link href={f.route} style={{ color: "var(--era-ink)" }}>
-                  {f.route}
-                </Link>
-                <span className="label">{f.priority}</span>
-              </li>
+                meta={pageName(f.route)}
+                title={f.title}
+                href={f.route ?? undefined}
+                aside={<Badge tone="done">{`Sprint ${f.state_sprint}`}</Badge>}
+              />
             ))}
-          </ul>
-          {/* The tickets in planned order, each with its size beside its title. */}
-          <section data-element="features.tickets" aria-labelledby="features-tickets-heading" style={{ margin: "var(--space) 0 0" }}>
-            <h2 id="features-tickets-heading" className="label" style={{ margin: 0, color: "var(--era-ink)" }}>
-              Tickets
-            </h2>
-            <ol
-              style={{ listStyle: "none", padding: 0, margin: "0.75rem 0 0", display: "grid", rowGap: "calc(var(--space) * 0.5)" }}
-            >
-              {PLAN.map((t) => (
-                <li
-                  key={t.id}
-                  data-element={`features.ticket.${t.id}`}
-                  style={{ display: "flex", gap: "1rem", alignItems: "baseline", color: "var(--era-ink)" }}
-                >
-                  <span>{t.title}</span>
-                  <span data-estimate={t.estimate} style={{ color: "var(--era-ink)" }}>
-                    {t.estimate}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        </Reveal>
-      </Scene>
+          </Rows>
+        ) : (
+          <Empty data-element="features.list" title="The first features are on their way">
+            They are listed here as soon as they ship.
+          </Empty>
+        )}
+      </Section>
+      <Section data-element="features.tickets" title="In progress" lede="What is planned and being built now.">
+        {open.length ? (
+          <Rows>
+            {open.map((t) => (
+              <Row
+                key={t.id}
+                data-element={`features.ticket.${t.id}`}
+                meta={pageName(t.route)}
+                title={t.title}
+                aside={<Badge tone={(STATE[t.state] ?? STATE.planned).tone}>{(STATE[t.state] ?? STATE.planned).label}</Badge>}
+              >
+                {`Planned for Sprint ${t.sprint_planned}.`}
+              </Row>
+            ))}
+          </Rows>
+        ) : (
+          <Empty title="Nothing in progress right now">The next sprint&apos;s plan adds the next features.</Empty>
+        )}
+      </Section>
       <BackToStart page="features" />
     </main>
   );
