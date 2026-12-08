@@ -52,6 +52,14 @@ describe("the guide to the press", () => {
     expect(html).toContain('id="count"');
   });
 
+  it("names each step for where it goes, the last one on to the reading order", async () => {
+    const html = renderToStaticMarkup(await Guide());
+    expect(html).toContain(">Go to the press</a>");
+    expect(html).toContain(">What the count means</a>");
+    const next = html.match(/<a[^>]*>Where to read next<\/a>/)?.[0] ?? "";
+    expect(next).toContain('href="/reading-order"');
+  });
+
   it("links back to the product", async () => {
     const html = renderToStaticMarkup(await Guide());
     expect(html).toContain('href="/"');

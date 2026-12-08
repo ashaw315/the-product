@@ -7,8 +7,8 @@ export const dynamic = "force-dynamic";
 
 // The guide to the press: what the press is, what it records, and the count so
 // far. It is reached from the press section on the homepage and returns there,
-// with three steps set as the product's buttons: Press first and solid, the
-// other two quiet.
+// with three steps set as the product's buttons, each named for where it goes:
+// the press first and solid, the other two quiet.
 export default async function Guide() {
   const press = await readTally("press-count");
 
@@ -29,17 +29,17 @@ export default async function Guide() {
         <ol data-element="guide.path" className="actions">
           <li data-element="guide.path.1">
             <Link href="/#press" className="button">
-              Press
+              Go to the press
             </Link>
           </li>
           <li data-element="guide.path.2">
             <Link href="#count" className="button button-quiet">
-              Explain
+              What the count means
             </Link>
           </li>
           <li data-element="guide.path.3">
-            <Link href="/" className="button button-quiet">
-              Home
+            <Link href="/reading-order" className="button button-quiet">
+              Where to read next
             </Link>
           </li>
         </ol>

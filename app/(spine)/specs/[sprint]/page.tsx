@@ -2,7 +2,7 @@ import { Badge, PageHeader, Row, Rows, Section } from "@/design";
 import { getSpec } from "@/lib/spine";
 import { notFound } from "next/navigation";
 import Mermaid from "../../_components/Mermaid";
-import { plainLines, plainMeasures, plainTicket, ticketNumber, ticketSize } from "../../../components/plain";
+import { plainLines, plainText, plainTicket, ticketCount, ticketNumber, ticketSize } from "../../../components/plain";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +24,7 @@ type Ticket = {
   acceptance_criteria: string[] | null;
   priority: string | null;
   estimate: string | null;
+  kind?: string | null;
 };
 
 // One sprint's plan: the problem, what the sprint builds, how it will be
@@ -50,12 +51,12 @@ export default async function Spec({ params }: { params: Promise<{ sprint: strin
       />
       {prd.problem_statement ? (
         <Section title="The problem">
-          <p className="prose">{plainMeasures(prd.problem_statement)}</p>
+          <p className="prose">{plainText(prd.problem_statement)}</p>
         </Section>
       ) : null}
       {prd.proposed_solution ? (
         <Section title="What this sprint builds">
-          <p className="prose">{plainMeasures(prd.proposed_solution)}</p>
+          <p className="prose">{plainText(prd.proposed_solution)}</p>
         </Section>
       ) : null}
       {metrics.length ? (
@@ -76,19 +77,16 @@ export default async function Spec({ params }: { params: Promise<{ sprint: strin
           </div>
         </Section>
       ) : null}
-      {prd.diagram ? (
-        <Section title="How it fits together">
-          {/* The caption shows only once the diagram has drawn. */}
-          <Mermaid chart={prd.diagram} caption={prd.diagram_caption} />
-        </Section>
-      ) : null}
+      {/* The section, its heading and its caption show only once the diagram
+          has drawn, so a diagram that fails never leaves an empty heading. */}
+      {prd.diagram ? <Mermaid title="How it fits together" chart={prd.diagram} caption={prd.diagram_caption} /> : null}
       {tickets.length ? (
-        <Section title="Tickets" lede={`${tickets.length} ${tickets.length === 1 ? "ticket" : "tickets"}, in order.`}>
+        <Section title="Tickets" lede={`${ticketCount(tickets)}, in order.`}>
           <Rows>
             {tickets.map((t) => (
               <Row
                 key={t.id}
-                meta={`Ticket ${ticketNumber(t.id)}`}
+                meta={t.kind === "update" ? `Ticket ${ticketNumber(t.id)} · Update` : `Ticket ${ticketNumber(t.id)}`}
                 title={t.title}
                 aside={<Badge>{ticketSize(t.priority, t.estimate)}</Badge>}
               >

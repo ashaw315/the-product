@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { getSprintCount } from "@/lib/product-metrics";
 import { hasAnnouncements } from "@/lib/spine";
 import { MotionRoot, NavLinks, SITE_MAP, eraForSprint, eraVars, versionForSprint } from "@/design";
+import { CountVisit } from "./components/CountVisit";
 import "./globals.css";
 
 // The faces are kept in the repository (app/fonts, licenses in licenses/), so
@@ -63,6 +64,7 @@ export default async function RootLayout({
         style={eraVars(era) as React.CSSProperties}
         data-era={era.n}
       >
+        <CountVisit />
         <MotionRoot era={era.n}>
           <div className="frame">
             {/* The record pages (/evolution, /archive, /eras) stay live and are
