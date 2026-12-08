@@ -1,14 +1,12 @@
 // The site's links: the main links in the nav bar and the full map in the
 // footer. Kept apart from the nav's client component, so the layout can read
-// them on the server.
+// them on the server. The app itself is reached by the nav's one button,
+// "Open the app", which the layout sets beside these links.
 export const NAV_LINKS = [
-  { href: "/features", label: "Features" },
-  { href: "/numbers", label: "Numbers" },
+  { href: "/", label: "Product" },
+  { href: "/pricing", label: "Pricing" },
   { href: "/changelog", label: "Changelog" },
-  { href: "/roadmap", label: "Roadmap" },
-  { href: "/research", label: "Research" },
   { href: "/org", label: "Company" },
-  { href: "/status", label: "Status" },
 ];
 
 export const SITE_MAP: { title: string; links: { href: string; label: string }[] }[] = [
@@ -16,28 +14,25 @@ export const SITE_MAP: { title: string; links: { href: string; label: string }[]
     title: "Product",
     links: [
       { href: "/", label: "Overview" },
-      { href: "/features", label: "Features" },
-      { href: "/numbers", label: "Numbers" },
+      { href: "/app", label: "Open the app" },
+      { href: "/pricing", label: "Pricing" },
       { href: "/changelog", label: "Changelog" },
       { href: "/roadmap", label: "Roadmap" },
     ],
   },
   {
-    title: "Get started",
+    title: "Company",
     links: [
-      { href: "/first-visit", label: "First visit" },
-      { href: "/reading-order", label: "Reading order" },
-      { href: "/guide", label: "Guide" },
-      { href: "/glossary", label: "Glossary" },
-      { href: "/stamps", label: "Stamps" },
+      { href: "/org", label: "About" },
+      { href: "/research", label: "Research" },
+      { href: "/status", label: "Status" },
     ],
   },
   {
-    title: "Company",
+    title: "Legal",
     links: [
-      { href: "/org", label: "Company" },
-      { href: "/research", label: "Research" },
-      { href: "/status", label: "Status" },
+      { href: "/privacy", label: "Privacy" },
+      { href: "/terms", label: "Terms" },
     ],
   },
 ];

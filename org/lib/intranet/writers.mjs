@@ -30,17 +30,17 @@ export const PANEL = [
   {
     name: "Ines",
     about:
-      "You open the product most mornings on your phone, on the train. You want to see what changed since yesterday, quickly, and you notice when something takes longer to find than it used to.",
+      "You are a product manager at a mid-sized software company whose team is always behind. You open the product most mornings on your phone, on the train, to see what it shipped since yesterday, and you notice when something takes longer to find than it used to.",
   },
   {
     name: "Theo",
     about:
-      "You are a graphic design student. You found the product through a link a classmate shared, and you come back to see how it looks. You notice type, spacing and color before anything else.",
+      "You are a product designer at a small startup. You come back to see how the product looks and moves, and you notice type, spacing and color before anything else.",
   },
   {
     name: "Marguerite",
     about:
-      "You are a retired schoolteacher. You read every word on a page, slowly, and you want things explained plainly. When a label means nothing to you, you say so, politely.",
+      "You run operations at a small nonprofit that has never had a software team. You read every word on a page, slowly, and you want things explained plainly. When a label means nothing to you, you say so, politely.",
   },
 ];
 

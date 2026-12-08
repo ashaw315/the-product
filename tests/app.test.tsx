@@ -1,0 +1,109 @@
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+
+// The app: the product at work, with a view for this week's run, every
+// sprint, each sprint's tasks and the releases. The database is mocked
+// through lib/spine.
+
+const spine = {
+  getRoadmapItems: vi.fn(),
+  getRuns: vi.fn(),
+  getSpec: vi.fn(),
+};
+vi.mock("@/lib/spine", () => ({
+  getRoadmapItems: () => spine.getRoadmapItems(),
+  getRuns: () => spine.getRuns(),
+  getSpec: (n: number) => spine.getSpec(n),
+}));
+
+import App from "../app/app/page";
+import { viewOf } from "../app/components/Workspace";
+
+const render = async (params: Record<string, string> = {}) =>
+  renderToStaticMarkup(await App({ searchParams: Promise.resolve(params) }));
+
+const run = (over: Record<string, unknown>) => ({
+  number: 3,
+  title: "Find anything",
+  department: "Essence",
+  lead: "E. Muller",
+  planned_at: "2026-12-14T09:00:00Z",
+  built_at: null,
+  shipped_at: null,
+  researched: true,
+  tasks: 2,
+  release_notes: null,
+  ...over,
+});
+
+beforeEach(() => {
+  spine.getRoadmapItems.mockResolvedValue([
+    { id: "R-0024", title: "Search", description: null, department: "Essence", sprint_planned: 3, route: "/app", state: "planned", state_sprint: 3 },
+    { id: "R-0003", title: "Release list", description: null, department: "Brand", sprint_planned: 2, route: "/app", state: "shipped", state_sprint: 2 },
+  ]);
+  spine.getRuns.mockResolvedValue([
+    run({}),
+    run({
+      number: 2,
+      title: "Sprints you can open",
+      department: "Growth",
+      built_at: "2026-12-08T16:47:00Z",
+      shipped_at: "2026-12-08T17:38:00Z",
+      release_notes: "The release list shipped on the homepage.",
+    }),
+  ]);
+  spine.getSpec.mockImplementation(async (n: number) => ({
+    number: n,
+    tickets: [
+      { id: `PM-${n}-10`, title: "Second task", priority: "P1", estimate: "S", kind: null },
+      { id: `PM-${n}-2`, title: "First task", priority: "P0", estimate: "M", kind: "update" },
+    ],
+  }));
+});
+
+describe("the app", () => {
+  it("opens on this week's run, stage by stage, with what is under way now", async () => {
+    const html = await render();
+    expect(html).toContain('data-element="app.workspace"');
+    expect(html).toContain('data-element="app.week"');
+    for (const stage of ["Research", "Plan", "Build", "Ship"]) expect(html).toContain(stage);
+    expect(html).toContain("Planned 2 tasks, led by Essence.");
+    expect(html).toContain("Building the week&#x27;s tasks");
+    expect(html).toContain("Now");
+    expect(html).toContain("First task");
+    expect(html).not.toMatch(/aria-label="Planned"|board/);
+    expect(html).toMatch(/href="\/app\?view=week"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/app\?view=week"/);
+  });
+
+  it("lists the sprints, newest first, with what each shipped", async () => {
+    const html = await render({ view: "sprints" });
+    expect(html).toContain('data-element="app.sprints"');
+    expect(html.indexOf("Find anything")).toBeLessThan(html.indexOf("Sprints you can open"));
+    expect(html).toContain("In progress");
+    expect(html).toContain("Shipped December 8, 2026");
+  });
+
+  it("lists a sprint's tasks in plan order, the latest sprint first", async () => {
+    const html = await render({ view: "tasks" });
+    expect(spine.getSpec).toHaveBeenCalledWith(3);
+    expect(html.indexOf("First task")).toBeLessThan(html.indexOf("Second task"));
+    expect(html).toContain("Urgent");
+    await render({ view: "tasks", sprint: "2" });
+    expect(spine.getSpec).toHaveBeenLastCalledWith(2);
+  });
+
+  it("lists the releases with their notes in plain words", async () => {
+    const html = await render({ view: "releases" });
+    expect(html).toContain('data-element="app.releases"');
+    expect(html).toContain("The release list shipped on the homepage.");
+  });
+
+  it("falls back to this week for an unknown view, and stays up without the database", async () => {
+    expect(viewOf("nonsense")).toBe("week");
+    expect(viewOf("roadmap")).toBe("week");
+    spine.getRoadmapItems.mockRejectedValue(new Error("down"));
+    spine.getRuns.mockRejectedValue(new Error("down"));
+    expect(await render({ view: "sprints" })).toContain("No sprints yet");
+    expect(await render()).toContain("No run yet");
+  });
+});

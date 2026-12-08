@@ -9,6 +9,13 @@ const nextConfig = {
       { source: "/archive/:sprint(sprint-\\d{4})/:path*", destination: "/archive/:sprint/:path*/index.html" },
     ];
   },
+  // Pages the founders retired before the product's restart. Their frozen
+  // copies stay in the archive; a link to one lands on the homepage.
+  async redirects() {
+    return ["/guide", "/glossary", "/stamps", "/reading-order", "/first-visit", "/numbers", "/features"].map(
+      (source) => ({ source, destination: "/", permanent: false }),
+    );
+  },
   async headers() {
     return [{ source: "/archive/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] }];
   },

@@ -28,9 +28,15 @@ design pass.
 
 ## The frame
 
-The product presents itself as a software company presenting its product:
-a navigation bar, a hero with the line, product panels with live figures, a
-changelog, a roadmap, research, a company page and a status page. The footer
+The product presents itself as a software company presenting its product,
+an autonomous product team: a navigation bar with one button, "Open the
+app"; a hero with the line, what the product is and the way in; the app
+itself, live, in a window, showing this week's run; how it works, a stage at a
+time; a changelog, pricing, a company page and a status page. The app at
+`/app` is a workspace: a sidebar of views and teams beside the view it shows,
+in solid tiles. The
+homepage shows real things only: no invented customers, logos, quotes or
+figures, and no internal measures. The footer
 gives the release: "Version 2.2 · Refinement". The
 copy is plain, confident and specific, in the voice of a company that ships
 every week. Copy speaks to the customer about the product. It never describes
@@ -175,6 +181,10 @@ never restyle them.
 | `.actions` | A row of buttons: the one main action, then its quiet companions. |
 | `.key-terms` | A list of terms and their plain definitions, on hairlines. |
 | `.subnav` | A section's own pages as one quiet segmented control above the page head. |
+| `<Workspace>`, `<RunView>`, `<SprintList>`, `<TaskList>`, `<ReleaseList>` | The app's own pieces (`app/components/Workspace.tsx`): the workspace frame and its views. The homepage shows them live; new views of the app are built beside them. |
+| `.window` | The app shown on a page: a solid frame with soft corners and three quiet dots. |
+| `.feature` | A feature on the homepage: what it does at the left, the view that does it at the right. |
+| `.closing` | The page's last call: one line and the way in, centered. |
 
 Every page except the homepage, the eras and the evolution opens with the
 `PageHeader` and sets no inline style. The guard holds each changed page to

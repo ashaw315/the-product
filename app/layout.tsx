@@ -38,7 +38,7 @@ const mono = localFont({
 
 export const metadata: Metadata = {
   title: "the product",
-  description: "The product, built in public, one sprint at a time.",
+  description: "An autonomous product team. It researches, plans, builds and ships software every week, on its own. Free during beta.",
 };
 
 async function currentSprint(): Promise<number> {
@@ -68,16 +68,16 @@ export default async function RootLayout({
         <MotionRoot era={era.n}>
           <div className="frame">
             {/* The record pages (/evolution, /archive, /eras) stay live and are
-                recorded every sprint, but are not linked from the nav. */}
+                recorded every sprint, but are not linked from the nav. The nav
+                has one button: the way into the app. */}
             <nav className="nav" aria-label="The product">
               <Link href="/" className="brand">
                 the product
               </Link>
               <NavLinks />
-              <span className="status-chip">
-                <i aria-hidden="true" />
-                Building
-              </span>
+              <Link href="/app" className="button nav-cta">
+                Open the app
+              </Link>
             </nav>
             {children}
             <footer className="foot">

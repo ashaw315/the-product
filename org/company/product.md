@@ -1,28 +1,37 @@
 # What the product is
 
-The product is a public web application at one address, open to everyone. It shows the product itself: what it is today, how it is used, how it is being built, and every version it has been.
+The product is an autonomous product team. Give it a direction and it does the work a product team does, on its own, every week: it listens to its users, researches what to build, plans the week, builds it, checks every page and ships a release with notes.
+
+It is in open beta. The app is free to open, and there is nothing to sign up for.
+
+## Its first project
+
+During the beta the product works on one project: the product itself. Like any company that uses what it sells, we test it on our own work first. Every plan, task and release a visitor sees in the app is the product's own real work, done by the product.
 
 ## What a person finds there
 
-- **The homepage.** The line, "Built for what comes next.", and the product as it stands this week: its numbers, its newest work and the updates the departments have placed over earlier decisions.
-- **Its own documentation.** The org, the roadmap, the specs, the changelog, the status page, the eras, the press page and the archive. These pages are the company's own account of itself and change only through the release process.
-- **The work of each sprint.** New pages and flows, each linked from a page that already exists, each with one main action that works for real.
+- **The app.** A live view of the product at work, with four views: This week, Sprints, Tasks and Releases. This week shows the current run stage by stage: research, plan, build and ship. Sprints lists every week's run, Tasks every piece of work it planned, and Releases what it shipped.
+- **The website.** The homepage, which says what the product is, shows it working and offers one way in. Alongside it are the product's own pages: pricing, the changelog, the roadmap, the company, research, status and press.
 - **The record.** Every page as it looked at every release, frozen and kept, so a person can see how any part of the product came to be.
 
 ## Who it is for
 
-Anyone who opens it. There are no accounts, so every visitor is the user, with the same view and the same rights. Some people come back every morning to see what has changed. Some arrive once through a link. Some care about the design, some about the numbers, some about the story of how it was made. The product is built for all of them at once, which is why every page must be plain enough for the first visit and deep enough for the fiftieth.
+Founders, product managers and small companies who need software built and kept up but cannot staff a full team, and teams who want a second team that never stops. In the beta there are no accounts, so every visitor is the user: they open the app, watch the product work and tell us how it goes.
 
 ## What it does for them
 
-- It shows them what changed, when and by whom, in plain words.
-- It lets them take part: every feature has one main action, and what visitors press is counted and shown back.
-- It keeps its promises: nothing that exists is removed, so a page a person found last month is still there.
+- It ships every week: a plan on Monday and a release by the end of the week, without being asked.
+- It shows its work: every decision carries its reasoning, every task its size and priority, every release its notes.
+- It keeps its history: nothing that shipped is lost, so anyone can see how the product came to be.
 - It is calm and exact to use: one idea per screen, nothing improvised.
 
-## What it will not become
+## What the beta does not include
 
-The product never asks anyone to sign in or pay. It holds no personal data: visits and presses are counted without identity. It does not become a shop, a bank, a social network or a health service, and it does not connect to outside services. Its subject is itself, and each era it learns from a real organization how to do that better.
+The beta has no accounts, no projects of your own and no payments, and the company has no plans to add them while the beta runs. It holds no personal data: visits and actions are counted without identity. It does not connect to outside services.
+
+## Where it is going
+
+The company is still finding the product's market. At the start of each era the departments choose a real product, company or institution to learn from, and the product's direction can change with it. A change of direction is announced like any release and recorded with the rest.
 
 ## The parts it is made of
 

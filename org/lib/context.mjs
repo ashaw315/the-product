@@ -1,6 +1,7 @@
 // Reads everything a sprint's plan needs from the database.
 
 import { withStatus } from "./roadmap.mjs";
+import { onSite } from "./targets.mjs";
 
 export async function readState(db) {
   const sprints = await db.query(
@@ -42,7 +43,8 @@ export async function readState(db) {
     vision: sprints[0].vision,
     restatements,
     items: withStatus(items, events),
-    elements: elements.map((e) => ({ ...e, ink: num(e.ink), reach: num(e.reach) })),
+    // Only the elements still on the site can be updated (targets.mjs).
+    elements: onSite(elements.map((e) => ({ ...e, ink: num(e.ink), reach: num(e.reach) }))),
     updates,
     roleModels,
     staff,

@@ -13,7 +13,7 @@ Every number the company quotes comes from the product's metric functions or fro
 
 ## From the record
 
-- **Presses:** entries in the feature store, by collection, which tell us which features people use.
+- **Actions:** entries in the feature store, by collection, which tell us which features people use.
 - **Pages:** how many pages the product has, how deep it goes and how many elements are on them, from each release's ledger.
 - **Composition:** how many checks each sprint took to come into balance, and what moved to the next sprint.
 - **Spend:** what each sprint cost to plan, design and build. We keep it small.

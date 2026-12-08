@@ -1,8 +1,8 @@
 # Why we exist
 
-The product is a company of one product. We build it in public, every week, and we keep every version of it.
+The product is a company of one product: an autonomous product team that researches, plans, builds and ships software every week, on its own. We build it in public, every week, and we keep every version of it.
 
-Most software hides how it is made. Decisions are taken in rooms nobody sees, pages are replaced without a trace, and the product a person used last year is gone. We started the company because we think the making is part of the product. A person who opens the product should be able to see what it is today, what it was before, who changed it and why.
+Most good ideas never get built. A product needs a team to research it, plan it, build it and ship it week after week, and most people with an idea do not have one. We started the company because we think that work can be done by a team that never stops, and that shows every decision it makes: what it planned, what it built, what it shipped and why.
 
 ## How we started
 
@@ -20,4 +20,4 @@ The second founding began in late November 2026. We reset the count to Sprint 0,
 
 ## What we are building toward
 
-We are building a product that is worth returning to every week: one that grows deeper without growing confusing, that shows its own history plainly, and that a person can trust because nothing about it is hidden. Each era we choose a real organization we admire and learn one way of working from it. Over time we expect the product to become a reference for how software can be made in the open.
+We are building the product team anyone can have: one that ships every week, grows more capable without growing confusing, keeps every decision's history plainly, and can be trusted because nothing it does is hidden. Its first project is its own product, so everything it can do is tested on our own work first. Each era we choose a real organization we admire and learn one way of working from it, and we are ready to change direction when it shows us a better market.

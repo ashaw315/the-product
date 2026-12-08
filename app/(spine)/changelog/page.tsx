@@ -1,5 +1,7 @@
-import { Badge, Empty, PageHeader, Row, Rows, Section, longDate } from "@/design";
-import { getReleaseNotes, getRoadmapItems } from "@/lib/spine";
+import { Badge, Empty, PageHeader, Reversal, Row, Rows, Section, longDate } from "@/design";
+import type { Department } from "@/design";
+import { getReleaseNotes, getRoadmapItems, getUpdates } from "@/lib/spine";
+import type { Update } from "@/lib/spine";
 import { pageName, shippedIn, shippedSummary } from "../../components/shipped";
 
 export const dynamic = "force-dynamic";
@@ -13,13 +15,19 @@ type Release = {
   release_notes: string | null;
 };
 
+// The words an update placed, from its ticket: "The update reads: "…"".
+function updateWords(u: Update): string | null {
+  return u.description?.match(/The update reads: "([^"]+)"/)?.[1] ?? null;
+}
+
 // The changelog: every release, newest first. A release's notes are written
 // with the next sprint's plan; until they are, the release is described by
 // what it shipped, read from the roadmap.
 export default async function Changelog() {
-  const [notes, items] = await Promise.all([
+  const [notes, items, updates] = await Promise.all([
     (getReleaseNotes() as Promise<Release[]>).catch(() => [] as Release[]),
     getRoadmapItems(),
+    getUpdates(),
   ]);
   const [latest, ...earlier] = notes;
   const about = (r: Release) => r.release_notes ?? shippedSummary(items, r.number);
@@ -75,6 +83,25 @@ export default async function Changelog() {
           ) : null}
         </>
       )}
+      {updates.length ? (
+        <Section
+          data-element="changelog.updates"
+          title="Changes to earlier work"
+          lede="Each release can place an update over something already built. The update is kept here with the release that placed it."
+        >
+          <Rows>
+            {updates.map((u) => (
+              <Row key={`${u.sprint_number}-${u.element_id}`} meta={`Sprint ${u.sprint_number}`} title={u.title ?? "An update"}>
+                {updateWords(u) ? (
+                  <Reversal sprint={u.sprint_number} department={u.department as Department}>
+                    <p>{updateWords(u)}</p>
+                  </Reversal>
+                ) : null}
+              </Row>
+            ))}
+          </Rows>
+        </Section>
+      ) : null}
     </main>
   );
 }

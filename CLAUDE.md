@@ -4,6 +4,15 @@ You are a senior engineer implementing weekly sprints for **the product**, a pub
 Next.js (App Router, TypeScript) application. Each run you are given one sprint's
 tickets and you implement them. These rules apply to every build.
 
+## The product
+The product is an autonomous product team, in open beta: free to open,
+nothing to sign up for. Given a direction, it researches, plans, builds and
+ships software every week, on its own. The homepage at `/` says what it is and
+offers one way in, "Open the app". The app lives under `/app`: a live view of
+the product at work on its first project, its own product, with views of this
+week's run, its sprints, its tasks and its releases. New views and features of
+the app are built under `/app`. `org/company/product.md` is the full definition.
+
 ## Source of truth
 The tickets you are given are the source of truth. Implement them exactly, against
 their acceptance criteria, and build what the tickets concretely specify. The
@@ -61,8 +70,8 @@ already in a file; the guard fails a PR that removes or reorders them.
 ## Features
 Features work. A feature that needs shared data uses the feature store in
 `lib/store.ts` and never stores anything else:
-- Declare its collection in `app/collections.json`: a `count` (each press or
-  vote counts one), a `choice` (one of its listed `choices`) or a `number`
+- Declare its collection in `app/collections.json`: a `count` (each action
+  counts one), a `choice` (one of its listed `choices`) or a `number`
   (between its `min` and `max`). Never change or remove a collection once it has
   shipped.
 - On the server, `await tally("name")` gives the totals. In the browser, `send`
@@ -101,7 +110,7 @@ want isn't exposed, derive it in your own component from what exists — do not 
   or the build is turned away. A row of buttons is an `<ol className="actions">`;
   a list of terms is a `<dl className="key-terms">`.
 - Words on pages: a visitor never reads the plan's codes. Name a page by its
-  name ("Reading order", not `/reading-order`), a measure by its name ("North
+  name ("Roadmap", not `/roadmap`), a measure by its name ("North
   star", not `getNorthStar()`), and a feature by its title, never its ticket or
   roadmap code.
 - Motion: build every scene from the toolbox in `@/design` (`Scene`, `Pin`, `Layer`,

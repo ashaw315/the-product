@@ -142,6 +142,36 @@ export async function getRoleModels(): Promise<RoleModel[]> {
   }
 }
 
+// /app: every sprint as a run of the product's work, newest first: when it was
+// planned, built and shipped, how many tasks it planned and its release notes
+// (written by the next sprint's plan, so read from number + 1).
+export type Run = {
+  number: number;
+  title: string | null;
+  department: string | null;
+  lead: string | null;
+  planned_at: string | Date | null;
+  built_at: string | Date | null;
+  shipped_at: string | Date | null;
+  researched: boolean;
+  tasks: number;
+  release_notes: string | null;
+};
+
+export async function getRuns(): Promise<Run[]> {
+  return (await sql`
+    select s.number, s.prd->>'title' as title, s.department, s.pm_name as lead,
+           s.created_at as planned_at, s.built_at, s.shipped_at,
+           (s.user_research is not null) as researched,
+           (select count(*)::int from tickets t where t.sprint_number = s.number) as tasks,
+           n.release_notes
+    from sprints s
+    left join sprints n on n.number = s.number + 1
+    where s.number > 0
+    order by s.number desc
+  `) as Run[];
+}
+
 // /specs and /specs/[sprint]
 export async function getSprintList() {
   return sql`
@@ -235,5 +265,28 @@ export async function hasAnnouncements(): Promise<boolean> {
     return rows.length > 0;
   } catch {
     return false;
+  }
+}
+
+// /changelog — every update placed over earlier work, newest first, with the
+// ticket that placed it. Empty if the tables don't exist yet.
+export type Update = {
+  sprint_number: number;
+  element_id: string;
+  department: string;
+  title: string | null;
+  description: string | null;
+};
+
+export async function getUpdates(): Promise<Update[]> {
+  try {
+    return (await sql`
+      select r.sprint_number, r.element_id, r.department, t.title, t.description
+      from reversals r
+      left join tickets t on t.id = r.ticket_id
+      order by r.sprint_number desc, r.element_id
+    `) as Update[];
+  } catch {
+    return [];
   }
 }
