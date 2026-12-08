@@ -42,6 +42,13 @@ describe("the numbers page", () => {
     expect(html).toContain("A sprint is one week of planned and shipped work.");
   });
 
+  it("shows the users so far from getUser(), with the sentence that every visitor is the user", async () => {
+    const html = renderToStaticMarkup(await Numbers());
+    expect(html).toContain('data-element="numbers.users"');
+    expect(html).toMatch(/id="numbers-users-count"[^>]*>1<\/p>/);
+    expect(html).toContain("Every visitor is counted as the user, and no account is needed.");
+  });
+
   it("shows the north star, engagement, velocity, feature count and tests passing, each labelled", async () => {
     const html = renderToStaticMarkup(await Numbers());
     for (const label of ["North star", "Engagement", "Velocity", "Feature count", "Tests passing"]) {

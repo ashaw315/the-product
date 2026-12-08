@@ -4,6 +4,7 @@ import {
   getNorthStar,
   getSprintCount,
   getTestsPassing,
+  getUser,
   getVelocity,
 } from "@/lib/product-metrics";
 import { Reveal, Scene } from "@/design";
@@ -32,6 +33,8 @@ export default async function Numbers() {
     measure(getSprintCount),
   ]);
 
+  const users = getUser() ? 1 : 0;
+
   const rows = [
     { key: "north-star", label: "North star", value: `${northStar}` },
     { key: "engagement", label: "Engagement", value: `${engagement}` },
@@ -59,6 +62,23 @@ export default async function Numbers() {
             </p>
             <p className="label" style={{ margin: 0, color: "var(--era-ink)" }}>
               A sprint is one week of planned and shipped work.
+            </p>
+          </section>
+          {/* Every visitor is counted as the one user, so the count is the
+              number of users getUser() returns: one. No visitor is identified. */}
+          <section
+            data-element="numbers.users"
+            aria-labelledby="numbers-users-count"
+            style={{ margin: "var(--space) 0 0", display: "grid", rowGap: "0.5rem" }}
+          >
+            <p className="label" style={{ margin: 0, color: "var(--era-ink)" }}>
+              Users so far
+            </p>
+            <p id="numbers-users-count" style={{ margin: 0, color: "var(--era-ink)" }}>
+              {`${users}`}
+            </p>
+            <p style={{ margin: 0, color: "var(--era-ink)" }}>
+              Every visitor is counted as the user, and no account is needed.
             </p>
           </section>
           <dl
