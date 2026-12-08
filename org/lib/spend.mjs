@@ -28,13 +28,17 @@ export const PRICES = {
 // early rather than late.
 export const UNKNOWN_PRICE = { input: 5, output: 25 };
 
+// Dollars per web search: $10 per thousand, on top of the tokens its results add.
+export const SEARCH_PRICE = 0.01;
+
 // The cost of one call, from the model asked for and the response's usage.
 export function callCost(model, usage = {}) {
   const price = PRICES[model] ?? UNKNOWN_PRICE;
   const input =
     (usage.input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0);
   const rate = price.long && input > price.long.after ? price.long : price;
-  return (input * rate.input + (usage.output_tokens ?? 0) * rate.output) / 1e6;
+  const searches = usage.server_tool_use?.web_search_requests ?? 0;
+  return (input * rate.input + (usage.output_tokens ?? 0) * rate.output) / 1e6 + searches * SEARCH_PRICE;
 }
 
 // The cost a build reported, from the engineer's execution file (JSON, or

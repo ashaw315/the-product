@@ -242,6 +242,10 @@ with the sprints.
 `007_spend.sql` adds `loop.spend`, every dollar the run has spent, by sprint
 and stage. Append-only, and kept through a reset.
 
+`008_identity.sql` adds `role_models` (the organization each era learns from,
+with its mission, practices and the three nominations) and `staff` (everyone
+the departments have hired). Both are append-only: nobody leaves.
+
 `migrate.mjs` applies every migration to a database, and the
 loop runs it before each plan, so a migration added after the last reset is in
 place before anything needs it.

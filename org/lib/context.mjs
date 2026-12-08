@@ -12,7 +12,7 @@ export async function readState(db) {
     throw new Error("Sprint 0 is missing. Seed it with db/seed-sprint-0.sql first.");
   }
 
-  const [restatements, items, events, elements, updates] = await Promise.all([
+  const [restatements, items, events, elements, updates, roleModels, staff] = await Promise.all([
     db.query(`select sprint_number, department, statement, name, same_product
                 from restatements order by sprint_number`),
     db.query(`select id, title, description, department, sprint_planned, route, builds_on
@@ -31,6 +31,8 @@ export async function readState(db) {
         order by e.id`,
     ),
     db.query(`select sprint_number, element_id from reversals order by sprint_number`),
+    db.query(`select era, sprint_number, name, mission, practices, places from role_models order by era`),
+    db.query(`select name, department, title, bio, joined_sprint from staff order by joined_sprint, name`),
   ]);
 
   const last = sprints.at(-1);
@@ -42,6 +44,8 @@ export async function readState(db) {
     items: withStatus(items, events),
     elements: elements.map((e) => ({ ...e, ink: num(e.ink), reach: num(e.reach) })),
     updates,
+    roleModels,
+    staff,
   };
 }
 

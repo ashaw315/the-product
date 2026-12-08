@@ -1,5 +1,7 @@
 // Plans one sprint.
 //
+// 0. At the first plan of each era, the departments choose the company's role
+//    model for the era and hire for it (org/lib/identity.mjs).
 // 1. The user looks at the product and says how it is going.
 // 2. The department holding the pen reads the roadmap and the record, then
 //    writes the PRD, picks the element it updates, plans new features and
@@ -17,6 +19,7 @@
 
 import { penFor, reviewersFor, DEPARTMENTS } from "./departments.mjs";
 import { pickLead } from "./roster.mjs";
+import { chooseRoleModel, roleModelFor } from "./identity.mjs";
 import { checkRestatement, brandAnswer } from "./restatement.mjs";
 import { candidatesFor, confirmPick } from "./targets.mjs";
 import { requiredNewFeatures, roadmapForPlan, knownRoutes, checkFeatures, formatId } from "./roadmap.mjs";
@@ -41,10 +44,20 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
   const n = last.number + 1;
   const pen = penFor(n);
   const history = state.sprints.filter((s) => s.number > 0);
-  const lead = pickLead(n, pen, history);
-  const previousLead = last.number > 0 ? last.pm_name : null;
   const said = (department) => state.restatements.filter((r) => r.department === department);
   const brandSaysYes = brandAnswer(said("Brand"));
+
+  // 0. Who the company wants to be this era, and who joins it.
+  let identity = null;
+  let roleModel = roleModelFor(n, state.roleModels);
+  if (!roleModel) {
+    identity = await chooseRoleModel({ sprintNumber: n, pen, state, routes: knownRoutes(state.items), model, log });
+    roleModel = identity;
+  }
+  const hires = identity?.hires ?? [];
+  const staff = [...(state.staff ?? []), ...hires];
+  const lead = pickLead(n, pen, history, { staff, places: roleModel.places });
+  const previousLead = last.number > 0 ? last.pm_name : null;
 
   // 1. The user.
   const research = await model.call({
@@ -65,6 +78,8 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
     department: pen,
     lead,
     previousLead,
+    hires,
+    roleModel,
     vision: state.vision,
     restatements: said(pen),
     brandSaysYes,
@@ -173,7 +188,7 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
   const forReview = tickets.map(({ id, kind, element_id, title, description }) => ({ id, kind, element_id, title, description }));
 
   for (const department of reviewersFor(n)) {
-    const rctx = { sprintNumber: n, department, vision: state.vision, restatements: said(department), brandSaysYes, tickets: forReview };
+    const rctx = { sprintNumber: n, department, vision: state.vision, restatements: said(department), brandSaysYes, roleModel, tickets: forReview };
     const review = await withOneRetry(
       (feedback) =>
         model.call({
@@ -257,6 +272,7 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
     carried: open.map((i) => i.id),
     update,
     announcement,
+    identity,
   };
 }
 

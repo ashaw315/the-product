@@ -1,7 +1,7 @@
 // The review prompt: a department that does not hold the pen reads the
 // sprint's tickets and adds its requirement to each one.
 
-import { COMPANY, persona } from "./company.mjs";
+import { COMPANY, persona, roleModelBlock } from "./company.mjs";
 import { DEPARTMENTS, PROPERTIES } from "../departments.mjs";
 import { restatementRule } from "./plan.mjs";
 
@@ -31,7 +31,7 @@ ${restatementRule(ctx.department, ctx.sprintNumber, ctx.brandSaysYes)}
 ${d.name}'s earlier statements, oldest first:
 ${ctx.restatements.length ? ctx.restatements.map((r) => `- Sprint ${r.sprint_number}: "${r.statement}"${r.name ? ` (name: ${r.name})` : ""}`).join("\n") : "(none yet)"}
 
-Tickets:
+${ctx.roleModel ? `${roleModelBlock(ctx.roleModel)}\nWhere it serves the ticket, let your requirement follow the era's practices.\n\n` : ""}Tickets:
 ${ctx.tickets.map((t) => `- ${t.id} [${t.kind}, element ${t.element_id}]: ${t.title}. ${t.description}`).join("\n")}
 
 Return one requirement for each ticket, and your restatement.`;

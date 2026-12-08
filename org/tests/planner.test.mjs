@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import { planSprint } from "../lib/planner.mjs";
 import { rehearsalModel } from "../lib/model.mjs";
+import { rehearse } from "../lib/rehearsal.mjs";
 import { BUILD_OUT_FEATURES, withStatus } from "../lib/roadmap.mjs";
 import { planSchema } from "../lib/schemas.mjs";
 import { releaseStore, tagFor, slugFor } from "../lib/release.mjs";
@@ -65,6 +66,7 @@ test("an answer that breaks a rule is sent back once, then the sprint is not pla
     usage: {},
     async call({ task, ctx }) {
       if (task === "research") return "It's fine.";
+      if (task === "nominate" || task === "identity") return rehearse(task, ctx);
       calls += 1;
       return { prd: {}, restatement: { statement: "" }, features: [], update: { element_id: ctx.candidates[0].id } };
     },

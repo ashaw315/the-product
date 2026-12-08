@@ -10,7 +10,8 @@
 truncate table sprints, tickets, features, hits, tests, captures restart identity cascade;
 
 -- The loop's status lines, its posts, the design director's eras, moves and
--- composition checks, and the feature store, where they exist,
+-- composition checks, the role models, the staff and the feature store, where
+-- they exist,
 -- start again too; the posting tokens are kept. (The ledger and the press releases go
 -- with the sprints they reference.)
 do $$
@@ -23,6 +24,9 @@ begin
   end if;
   if to_regclass('public.compositions') is not null then
     truncate table compositions, design_moves, design_eras restart identity;
+  end if;
+  if to_regclass('public.role_models') is not null then
+    truncate table role_models, staff;
   end if;
   if to_regclass('store.entries') is not null then
     truncate table store.entries, store.collections restart identity;
