@@ -1,10 +1,12 @@
 import { Reveal, Scene } from "@/design";
 import { NewPagesNav } from "../components/NewPagesNav";
+import { ReachTable } from "../components/ReachTable";
 import { STAMPS } from "../components/stamps";
 
 // The stamps legend: each stamp the product wears, its name, what it means and
-// the page it appears on. Each entry sits on one fixed row, in three columns.
-export default function Stamps() {
+// the page it appears on. Each entry sits on one fixed row, in three columns,
+// with the reach of each stamp in a table beneath.
+export default async function Stamps() {
   return (
     <main className="pad" data-element="stamps.page">
       <NewPagesNav current="/stamps" page="stamps" />
@@ -33,6 +35,7 @@ export default function Stamps() {
               </div>
             ))}
           </dl>
+          {await ReachTable()}
         </Reveal>
       </Scene>
     </main>
