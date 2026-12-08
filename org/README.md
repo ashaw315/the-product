@@ -243,6 +243,41 @@ Save the database's data first. The reset runs in one transaction: the schema,
 `db/reset-sprint-0.sql`, the Sprint 0 seed, every migration and the foundation
 (`db/seed-foundation.sql`).
 
+## Closing the pilot
+
+The product opened on December 7, 2026 with a two-week pilot. On December 14
+the pilot closed and the count began again at Sprint 1. Closing it is done once:
+
+```sh
+node close-pilot.mjs database                            # print what would move
+node close-pilot.mjs database --confirm close-pilot      # close it
+node close-pilot.mjs github --sprints 2                  # print what would move
+node close-pilot.mjs github --sprints 2 --confirm close-pilot
+```
+
+or the `close-pilot` workflow, which runs both. Save the database's data first.
+
+The database step (`db/close-pilot.sql`, one transaction) copies every table to
+the `pilot` schema, append-only, so the pilot's weeks stay whole, and records the
+move in `pilot.about`. What the pilot built becomes Sprint 0: its roadmap,
+elements, staff, role models, latest readings, test results, captures and the
+last of its documents. Its sprints, tickets, reviews, design checks, status
+lines and posts leave the live tables; the launch release stays as Sprint 0's.
+The pilot's spend carries into the ledger as Sprint 0's, so the spend stop
+still counts it.
+
+The GitHub step moves each pilot week's release, with all its files, from
+`sprint-NNNN` to `pilot-NN` ("Pilot, week N"), renames its branch to
+`pilot-NN-build`, and renames and closes the board's project, so the next sync
+starts a new one. The repository's own copies are `ledger/pilot-NN.json` and
+`public/archive/pilot-NN`, listed under `pilot` in the archive's manifest.
+
+After the pilot, Brand's release for Sprint 1 announces the launch after the
+pilot, and Sprint 1 plans the steady number of features.
+
+`node rehearse.mjs --pilot 2 --sprints 5` rehearses two pilot weeks, the close
+and five sprints after it.
+
 ## The database
 
 `db/schema.sql` creates the base tables and `db/seed-sprint-0.sql` writes
@@ -291,6 +326,7 @@ place before anything needs it.
 | `company/` | The founding set |
 | `rehearse.mjs` | Rehearses several sprints on an empty local database |
 | `reset.mjs` | Resets a database to Sprint 0 |
+| `close-pilot.mjs`, `db/close-pilot.sql` | Closes the pilot and carries what it built into Sprint 0 |
 | `migrate.mjs` | Applies every migration to a database |
 | `lib/announcement.mjs`, `lib/prompts/announce.mjs` | Brand's launch release and the launch post |
 | `loop/` | The daily loop's steps |

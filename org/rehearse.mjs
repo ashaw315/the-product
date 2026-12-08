@@ -17,6 +17,12 @@
 // Each sprint the intranet writes its documents (org/intranet.mjs), and the
 // next sprint's plan reads them.
 //
+//   node rehearse.mjs --pilot 2 --sprints 3
+//
+// Runs two sprints first, closes them as the pilot (close-pilot.mjs), then runs
+// the given number of sprints from Sprint 1 again, and checks the new count
+// alone.
+//
 // Runs only against a local database (localhost or 127.0.0.1).
 
 import { execFileSync } from "node:child_process";
@@ -34,7 +40,7 @@ import { savePlan } from "./lib/persist.mjs";
 import { readIntranet } from "./lib/intranet/digest.mjs";
 import { eraEndingAt } from "./lib/intranet/writers.mjs";
 
-const { values: args } = parseArgs({ options: { sprints: { type: "string", default: "3" } } });
+const { values: args } = parseArgs({ options: { sprints: { type: "string", default: "3" }, pilot: { type: "string", default: "0" } } });
 const url = process.env.DATABASE_URL ?? "";
 if (!/@(localhost|127\.0\.0\.1)(:\d+)?\//.test(url)) {
   console.error("The rehearsal runs only against a local database. Set DATABASE_URL to one on localhost.");
@@ -54,8 +60,8 @@ const tag = (n) => `sprint-${String(n).padStart(4, "0")}`;
 
 // A stand-in for the record job's output: a ledger with a first-screen view of
 // the homepage and of each page the sprint planned.
-function standInRecord(n, routes) {
-  const dir = join(work, `record-${n}`);
+function standInRecord(n, routes, phase = "") {
+  const dir = join(work, `${phase}record-${n}`);
   mkdirSync(join(dir, tag(n)), { recursive: true });
   const pages = ["/", ...routes].map((route) => {
     const name = `${tag(n)}-${route === "/" ? "home" : route.slice(1).replace(/\//g, "_")}-view.jpg`;
@@ -76,7 +82,12 @@ try {
   console.log(`Database ready: ${setup.map((s) => s.label).join(", ")}, each applied twice.`);
 
   const model = rehearsalModel();
-  for (let i = 0; i < Number(args.sprints); i++) {
+  const pilotWeeks = Number(args.pilot);
+  for (let i = 0; i < pilotWeeks + Number(args.sprints); i++) {
+    if (pilotWeeks && i === pilotWeeks) {
+      process.stdout.write(step("./close-pilot.mjs", "database", "--confirm", "close-pilot"));
+    }
+    const phase = i < pilotWeeks ? "pilot-" : "";
     const state = await readState(db);
     const n = state.last.number + 1;
     const open = state.items.filter((item) => !item.built).map((item) => item.id);
@@ -89,14 +100,14 @@ try {
     });
     await savePlan(db, plan);
 
-    const designFile = join(work, `design-${n}.json`);
+    const designFile = join(work, `${phase}design-${n}.json`);
     step("./loop/design.mjs", "plan", String(n), "--rehearsal", "--out", designFile);
     step("./loop/design.mjs", "save", designFile);
     const designed = JSON.parse(readFileSync(designFile, "utf8"));
     const eraText = step("./loop/design.mjs", "era-file", String(n), "--file", join(work, "eras-designed.json"));
 
     // The intranet, as its own job runs it beside the build.
-    const intranetFile = join(work, `intranet-${n}.json`);
+    const intranetFile = join(work, `${phase}intranet-${n}.json`);
     step("./intranet.mjs", "write", String(n), "--rehearsal", "--out", intranetFile);
     step("./intranet.mjs", "save", intranetFile);
     const docs = JSON.parse(readFileSync(intranetFile, "utf8"));
@@ -104,8 +115,8 @@ try {
     const built = plan.tickets.map((t) => t.id).join(",");
     step("./loop/finish-build.mjs", String(n), "--built", built, "--pr", String(100 + n));
 
-    const record = standInRecord(n, plan.newItems.map((i) => i.route));
-    if (n === FALLBACK_SPRINT) {
+    const record = standInRecord(n, plan.newItems.map((i) => i.route), phase);
+    if (n === FALLBACK_SPRINT && !phase) {
       for (let check = 1; check <= 3; check++) stepWith({ REHEARSAL_JUDGE: "unbalanced" }, "./loop/design.mjs", "compose", String(n), "--dir", record, "--rehearsal");
       const features = plan.tickets.filter((t) => t.kind === "feature").map((t) => t.id).join(",");
       step("./loop/design.mjs", "carry", String(n), "--tickets", features);
@@ -116,7 +127,7 @@ try {
     step("./loop/ship.mjs", String(n), "--pr", String(100 + n));
     step("./loop/status.mjs", "--sprint", String(n), "--action", "ship", "--outcome", "success", "--note", "rehearsal");
     console.log(
-      `Sprint ${n}: ${plan.department}, ${plan.tickets.length} tickets ` +
+      `${phase ? "Pilot week" : "Sprint"} ${n}: ${plan.department}, ${plan.tickets.length} tickets ` +
         `(${plan.carried.length} carried, ${plan.update ? 1 : 0} update, ${plan.newItems.length} new), ` +
         `${plan.requirements.length} requirements.`,
     );
@@ -144,11 +155,11 @@ try {
       (select count(*)::int from design_eras) as eras,
       (select count(*)::int from roadmap_events c join roadmap_events s on s.item_id = c.item_id and s.event = 'shipped' and s.sprint_number = c.sprint_number
         where c.event = 'carried' and c.sprint_number = ${FALLBACK_SPRINT}) as carried_but_shipped,
-      (select count(*)::int from intranet_docs) as documents,
-      (select count(*)::int from intranet_docs where status = 'flagged') as flagged,
-      (select count(*)::int from intranet_docs where kind = 'goals') as goals,
-      (select count(*)::int from role_models) as role_models,
-      (select count(*)::int from intranet_docs where kind = 'retro') as retros,
+      (select count(*)::int from intranet_docs where sprint_number > 0) as documents,
+      (select count(*)::int from intranet_docs where sprint_number > 0 and status = 'flagged') as flagged,
+      (select count(*)::int from intranet_docs where sprint_number > 0 and kind = 'goals') as goals,
+      (select count(*)::int from role_models where sprint_number > 0) as role_models,
+      (select count(*)::int from intranet_docs where sprint_number > 0 and kind = 'retro') as retros,
       (select count(*)::int from roadmap_events where event = 'carried' and sprint_number = ${FALLBACK_SPRINT + 1}) as carried_on`);
   const c = checks[0];
   const expected = Number(args.sprints);

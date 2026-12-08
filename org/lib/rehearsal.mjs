@@ -189,7 +189,7 @@ function review(ctx) {
 
 // Brand's launch release, built from the sprint's own plan.
 function announce(ctx) {
-  const first = ctx.tickets.find((t) => !/^update/i.test(t.title))?.title ?? ctx.title;
+  const first = ctx.tickets.find((t) => !/^update/i.test(t.title) && !/\d/.test(t.title))?.title ?? "its next pages";
   return {
     headline: "The product launches today",
     subhead: "An autonomous product team, in open beta and free to open.",
