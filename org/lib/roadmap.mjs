@@ -102,7 +102,7 @@ export function checkFeatures(features, { required, items }) {
 
   features.forEach((f, index) => {
     const label = `Feature ${index + 1} ("${f.title}")`;
-    if (!ROUTE.test(f.route)) problems.push(`${label}: "${f.route}" is not a valid route.`);
+    if (!ROUTE.test(f.route)) problems.push(`${label}: "${f.route}" is not a valid route: use a fixed path of lowercase words, hyphens and slashes, with no parameters such as [id].`);
     else if (isSpineRoute(f.route)) problems.push(`${label}: ${f.route} is a documentation page and cannot hold a feature.`);
     if (titles.has(f.title.toLowerCase())) problems.push(`${label}: the roadmap already has a feature with this title.`);
     titles.add(f.title.toLowerCase());

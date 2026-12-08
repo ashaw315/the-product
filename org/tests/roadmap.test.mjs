@@ -67,6 +67,24 @@ test("new features need the right count, real routes and something to build on",
   assert.equal(isSpineRoute("/specsheet"), false);
 });
 
+test("a route with a parameter is refused, and the planner is told why", async () => {
+  const items = [item("R-0001", 1)];
+  const problems = checkFeatures(
+    [
+      { title: "Sprint detail", route: "/sprints/[number]", builds_on: "/" },
+      { title: "Feature detail", route: "/features/:id", builds_on: "/" },
+    ],
+    { required: 2, items },
+  );
+  assert.equal(problems.length, 2);
+  for (const p of problems) assert.match(p, /no parameters such as \[id\]/);
+
+  const { planSystem } = await import("../lib/prompts/plan.mjs");
+  const system = planSystem("Essence");
+  assert.match(system, /A route is a fixed path/);
+  assert.match(system, /no parameters such as \/items\/\[id\]/);
+});
+
 const el = (id, extra = {}) => ({
   id, route: "/", label: id, department: null, made_sprint: 0, first_screen: false, locked: false,
   ink: 0.2, reach: 0.2, era: 1, update_count: 0, last_updated: null, ...extra,
