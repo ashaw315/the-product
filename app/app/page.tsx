@@ -26,7 +26,7 @@ export default async function App({ searchParams }: { searchParams?: Promise<Par
         className="app-head"
         eyebrow="Open beta"
         title="The product"
-        lede="The product at work, live. Its first project is its own product. Free during beta, with nothing to sign up for."
+        lede="The product team for founders building alone, at work, live. Its first project is its own product. Free during beta, with nothing to sign up for."
       />
       <Workspace data-element="app.workspace" sideElement="app.side" view={view} items={items}>
         {view === "week" ? (

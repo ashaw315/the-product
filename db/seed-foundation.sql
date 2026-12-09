@@ -12,6 +12,7 @@ insert into elements (id, route, label, department, made_sprint, first_screen, l
   ('home.lede',            '/',          'Opening paragraph',        null, 0, true,  false),
   ('home.actions',         '/',          'Calls to action',          null, 0, true,  false),
   ('home.preview',         '/',          'Product preview',          null, 0, false, false),
+  ('home.customer',        '/',          'Who it is for',            null, 0, false, false),
   ('home.pillars',         '/',          'Pillars',                  null, 0, false, false),
   ('home.pillar.plan',     '/',          'Pillar: plan',             null, 0, false, false),
   ('home.pillar.research', '/',          'Pillar: research',         null, 0, false, false),
