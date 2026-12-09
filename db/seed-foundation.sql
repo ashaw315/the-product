@@ -35,6 +35,8 @@ insert into elements (id, route, label, department, made_sprint, first_screen, l
   ('pricing.plans',        '/pricing',   'Plans',                    null, 0, true,  false),
   ('pricing.plan.beta',    '/pricing',   'Plan: beta',               null, 0, true,  false),
   ('pricing.questions',    '/pricing',   'Questions',                null, 0, false, false),
+  ('partners.head',        '/partners',  'Partners header',          null, 0, true,  false),
+  ('partners.list',        '/partners',  'Partners',                 null, 0, true,  false),
   ('privacy.head',         '/privacy',   'Privacy header',           null, 0, true,  false),
   ('privacy.terms',        '/privacy',   'Privacy policy',           null, 0, true,  false),
   ('terms.head',           '/terms',     'Terms header',             null, 0, true,  false),

@@ -24,8 +24,12 @@ npm run dev
 ```
 
 The homepage is at `/`: the line, and the product as it is being built. The
-spine is at `/changelog`, `/roadmap`, `/org`, `/status`, `/specs/0`, `/press` and
-`/archive`. With only Sprint 0 seeded, the spine shows its empty states.
+spine is at `/changelog`, `/roadmap`, `/org`, `/status`, `/specs/0`, `/press`,
+`/evidence`, `/campaigns`, `/partners` and `/archive`. `/evidence/[sprint]` is
+each sprint's evidence, read from the record: what it shipped, the screens it
+captured, the checks it ran and the log of its run. `/campaigns/[era]` is each
+era's category and poster. `/partners` lists the platforms the product runs
+on (`lib/partners.ts`). With only Sprint 0 seeded, the spine shows its empty states.
 
 ## Features and the feature store
 

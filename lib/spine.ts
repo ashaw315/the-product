@@ -315,3 +315,82 @@ export async function getUpdates(): Promise<Update[]> {
     return [];
   }
 }
+
+// /campaigns and the homepage: each era's campaign, oldest first. Brand names
+// the product's category at the start of every era and writes the era's
+// out-of-home poster. Empty before the first is written, or while the table
+// does not exist.
+export type Campaign = {
+  era: number;
+  sprint_number: number;
+  category: string;
+  category_reason: string;
+  headline: string;
+  line: string;
+  placement: string;
+  url: string;
+  created_at: string | Date;
+};
+
+export async function getCampaigns(): Promise<Campaign[]> {
+  try {
+    return (await sql`
+      select era, sprint_number, category, category_reason, headline, line, placement, url, created_at
+      from campaigns
+      order by era
+    `) as Campaign[];
+  } catch {
+    return [];
+  }
+}
+
+// /evidence/[sprint]: what one sprint left on the record, as it was recorded:
+// the run (planned, built, shipped), the features it shipped, the site as the
+// recorder measured it, the screens it captured, the checks it ran and the
+// loop's own log lines. Null when the sprint does not exist.
+export type Evidence = {
+  run: Run;
+  shipped: { id: string; title: string; route: string }[];
+  site: { routes: number; depth: number; elements: number; features: number; flows: number } | null;
+  captures: { page: string; image_url: string }[];
+  checks: { name: string; passing: boolean }[];
+  log: { action: string; outcome: string; line: string; run_url: string | null; created_at: string | Date }[];
+};
+
+async function rows<T>(query: () => Promise<unknown>): Promise<T[]> {
+  try {
+    return (await query()) as T[];
+  } catch {
+    return [];
+  }
+}
+
+export async function getEvidence(n: number): Promise<Evidence | null> {
+  const run = (await getRuns()).find((r) => r.number === n);
+  if (!run) return null;
+  const [shipped, site, captures, checks, log] = await Promise.all([
+    rows<Evidence["shipped"][number]>(() => sql`
+      select i.id, i.title, i.route
+      from roadmap_events e join roadmap_items i on i.id = e.item_id
+      where e.event = 'shipped' and e.sprint_number = ${n}
+      order by i.id
+    `),
+    rows<NonNullable<Evidence["site"]>>(() => sql`
+      select routes, depth, elements, features, flows from ledger where sprint_number = ${n}
+    `),
+    rows<Evidence["captures"][number]>(() => sql`
+      select page, image_url from captures
+      where sprint_number = ${n} and kind = 'png'
+      order by page
+    `),
+    rows<Evidence["checks"][number]>(() => sql`
+      select name, passing from tests where sprint_number = ${n} order by id
+    `),
+    rows<Evidence["log"][number]>(() => sql`
+      select action, outcome, line, run_url, created_at from loop_status
+      where sprint_number = ${n}
+      order by created_at, id
+    `),
+  ]);
+  return { run, shipped, site: site[0] ?? null, captures, checks, log };
+}

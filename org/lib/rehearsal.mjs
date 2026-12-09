@@ -109,6 +109,7 @@ export function rehearse(task, ctx) {
   if (task === "moves") return moves(ctx);
   if (task === "judge") return judge(ctx);
   if (task === "announce") return announce(ctx);
+  if (task === "campaign") return campaign(ctx);
   if (task === "social") return social(ctx);
   if (task.startsWith("intranet-")) return intranet(task.slice("intranet-".length), ctx);
   throw new Error(`Unknown task ${task}`);
@@ -225,6 +226,37 @@ function announce(ctx) {
     ],
     quote: `${ctx.line} The product builds the product, and every week it gets better at building.`,
     about: "The product is an autonomous product team that ships software every week, built by its own company, with departments for Essence, Growth and Brand. It is in open beta.",
+  };
+}
+
+// Brand's campaign: a new category and poster for each era.
+const CATEGORIES = [
+  "autonomous product teams",
+  "continuous product delivery",
+  "self-directed software studios",
+  "product operations infrastructure",
+  "always-on product development",
+  "autonomous release engineering",
+  "product teams as a service",
+  "self-running software companies",
+  "agentic product infrastructure",
+  "continuous product research",
+  "autonomous roadmap execution",
+  "software that builds itself",
+  "the autonomous product stack",
+];
+const HEADLINES = ["Ships every week.", "No team required.", "The roadmap, already moving.", "Built while you sell.", "Every week, a release.", "Planned. Built. Shipped.", "Your product team, on call.", "It keeps building.", "Software, kept up.", "From idea to release.", "Nothing waits.", "Always shipping.", "The work continues."];
+
+function campaign(ctx) {
+  const used = new Set((ctx.campaigns ?? []).map((c) => c.category.toLowerCase()));
+  const usedHeadlines = new Set((ctx.campaigns ?? []).map((c) => c.headline.toLowerCase().replace(/[.]$/, "")));
+  const category = CATEGORIES.slice(ctx.era - 1).concat(CATEGORIES).find((c) => !used.has(c)) ?? "autonomous product delivery";
+  const headline = HEADLINES.slice(ctx.era - 1).concat(HEADLINES).find((h) => !usedHeadlines.has(h.toLowerCase().replace(/[.]$/, ""))) ?? "The product, every week.";
+  return {
+    category,
+    category_reason: `It names what the product does for ${ctx.customer?.segment?.toLowerCase() ?? "its customer"} this era, in the words of the market it leads.`,
+    headline,
+    line: "An autonomous product team that researches, plans, builds and ships software, on its own.",
   };
 }
 

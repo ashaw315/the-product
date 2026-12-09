@@ -6,6 +6,17 @@ notes for the sprint before. The builder reads what it writes and builds it.
 
 ## How a sprint is planned
 
+0. **Brand names the era's category and writes its poster.** At the first plan
+   of each era, after the departments choose the role model and set the
+   customer, Brand names the product's category, the market the company says
+   the product leads, in two to five words, and writes the era's out-of-home
+   poster: a headline and one line. Code checks them (a new category and a new
+   headline every era, no figures, no addresses, within their lengths), adds
+   the address the poster's QR code opens, with the campaign's tags, and saves
+   the campaign with the plan (`lib/campaign.mjs`). The category leads the
+   homepage's hero from then on; the plans and reviews read every category
+   named so far. The poster is shown in its setting at `/campaigns`, one page
+   per era, which the book keeps. The loop buys no media.
 1. **The user looks at the product.** The latest captures of the homepage go to
    the user, who says in a few sentences how it is going.
 2. **One department holds the pen.** Essence, Growth and Brand take turns, in
@@ -327,6 +338,11 @@ the plans and reviews read them all.
 foundation: /app opens on its project, the product itself, with who it is
 built for this era and where its work stands.
 
+`012_campaigns.sql` adds `campaigns`: each era's category and poster, as
+Brand wrote them, with the setting the poster is shown in and the address its
+code opens. Append-only: every campaign is kept. It also adds the partners
+page's elements (`partners.head`, `partners.list`) to the foundation.
+
 `009_intranet.sql` adds `intranet_docs`, every document filed on the
 intranet, with whether the records review checked or flagged it. Append-only.
 
@@ -348,6 +364,7 @@ place before anything needs it.
 | `close-pilot.mjs`, `db/close-pilot.sql` | Closes the pilot and carries what it built into Sprint 0 |
 | `migrate.mjs` | Applies every migration to a database |
 | `lib/announcement.mjs`, `lib/prompts/announce.mjs` | Brand's launch release and the launch post |
+| `lib/campaign.mjs`, `lib/prompts/campaign.mjs` | Brand's campaign each era: the category and the poster |
 | `lib/social.mjs`, `lib/prompts/social.mjs` | Brand's social copywriter and the week's post |
 | `loop/` | The daily loop's steps |
 | `loop/design.mjs`, `lib/design-agent.mjs`, `lib/era-rules.mjs` | The design director |

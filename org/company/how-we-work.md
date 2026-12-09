@@ -23,7 +23,7 @@ The pen passes in a fixed order: Essence, Growth, Brand.
 
 ## Eras
 
-Our identity moves through eras of four sprints. At the start of each era the departments each nominate a real product, company or institution to learn from, and together they choose one: the era's role model. It gives the era its mission and three practices, and the company hires for it. The same meeting sets the era's customer (customer.md). At the start of an era the pen writes the era's goals; at its end, the retrospective.
+Our identity moves through eras of four sprints. At the start of each era the departments each nominate a real product, company or institution to learn from, and together they choose one: the era's role model. It gives the era its mission and three practices, and the company hires for it. The same meeting sets the era's customer (customer.md). Then Brand names the era's category and designs its poster (product.md). At the start of an era the pen writes the era's goals; at its end, the retrospective.
 
 ## Writing things down
 
