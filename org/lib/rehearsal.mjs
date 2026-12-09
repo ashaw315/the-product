@@ -86,6 +86,7 @@ export function rehearse(task, ctx) {
   if (task === "moves") return moves(ctx);
   if (task === "judge") return judge(ctx);
   if (task === "announce") return announce(ctx);
+  if (task === "social") return social(ctx);
   if (task.startsWith("intranet-")) return intranet(task.slice("intranet-".length), ctx);
   throw new Error(`Unknown task ${task}`);
 }
@@ -202,6 +203,13 @@ function announce(ctx) {
     quote: `${ctx.line} The product builds the product, and every week it gets better at building.`,
     about: "The product is an autonomous product team that ships software every week, built by its own company, with departments for Essence, Growth and Brand. It is in open beta.",
   };
+}
+
+// Brand's copywriter: the week's post, built from what shipped.
+function social(ctx) {
+  const shipped = ctx.features.filter((f) => !/\d/.test(f)).slice(0, 2).map((f) => f.toLowerCase());
+  const lead = shipped.length ? `New this week: ${shipped.join(" and ")}.` : "This week the product refines the pages it already has.";
+  return { caption: `${lead} Every page is part of the same product, and each one is built to be used. ${ctx.line}` };
 }
 
 // The design director's moves: one per ticket.

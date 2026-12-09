@@ -948,11 +948,14 @@ jobs:
       # note. It posts only when the POSTS_LIVE variable is "true"; until then
       # it writes the note and the picture and stops. A post that fails emails
       # the owner and never fails the ship.
+      # Brand's social copywriter writes the week's post on the build model; the
+      # post goes out only when POSTS_LIVE is true.
       - name: Post the release note
         if: needs.gate.outputs.action == 'ship'
         continue-on-error: true
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
           POSTS_LIVE: ${{ vars.POSTS_LIVE }}
           INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
