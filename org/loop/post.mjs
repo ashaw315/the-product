@@ -10,6 +10,12 @@
 // capture, made a JPEG (Instagram takes nothing else) and kept in the sprint's
 // release, whose address both networks fetch it from.
 //
+// Every other sprint's post is written by Brand's social copywriter
+// (lib/social.mjs) on the build model, from what the sprint shipped. When the
+// copywriter can't be reached, or its caption can't be accepted twice, the
+// post is the plain release note instead. With no ANTHROPIC_API_KEY, or with
+// --rehearsal, the copywriter's answer is the rehearsal one.
+//
 // The launch sprint's note is the launch post: Brand's headline, the line and
 // the press page, with the homepage. Until it has gone out on a network, it
 // waits there: the first run that posts to that network posts the launch
@@ -33,6 +39,9 @@ import { email } from "./status.mjs";
 import { arg } from "./lib.mjs";
 import { LAUNCH_SPRINT, launchPostFor } from "../lib/announcement.mjs";
 import { LINE } from "../lib/line.mjs";
+import { SOCIAL_MODEL, writePost } from "../lib/social.mjs";
+import { liveModel, rehearsalModel } from "../lib/model.mjs";
+import { recordSpend } from "../lib/spend.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const SITE = (process.env.SITE_URL || "https://the-product-red.vercel.app").replace(/\/$/, "");
@@ -186,7 +195,16 @@ async function main() {
           where e.event = 'shipped' and e.sprint_number = $1 order by i.id`,
         [n],
       );
-      text = noteFor({ sprint: n, title: sprint?.title, features: features.map((f) => f.title), route: page.route });
+      const note = { sprint: n, title: sprint?.title, features: features.map((f) => f.title), route: page.route };
+      const [previous] = await db.query(`select prd->>'title' as title from sprints where number = $1`, [n - 1]);
+      const model = process.argv.includes("--rehearsal") || !process.env.ANTHROPIC_API_KEY ? rehearsalModel() : await liveModel({ model: SOCIAL_MODEL });
+      const written = await writePost({
+        model,
+        site: SITE,
+        ctx: { sprintNumber: n, title: note.title ?? `Sprint ${n}`, line: LINE, features: note.features, route: page.route, previousTitle: previous?.title },
+      });
+      if (written?.usd) await recordSpend(db, { sprint: n, stage: "compose", usd: written.usd, note: "Social post" });
+      text = written?.text ?? noteFor(note);
     }
 
     const store = releaseStore({ repo: process.env.GITHUB_REPOSITORY, token: process.env.GITHUB_TOKEN });

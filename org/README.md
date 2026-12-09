@@ -129,10 +129,15 @@ and at ship `loop/ship-record.mjs` publishes the release and writes the ledger,
 the captures, and every new element and its reading to the database.
 
 At ship the loop also prints the pull request's GitHub page to PDFs
-(`loop/pr-pdf.mjs`) and writes a short release note with a picture of the
-newest page (`loop/post.mjs`). The note is posted to the product's Instagram
-and Threads accounts only when the `POSTS_LIVE` variable is `true`; a failed
-post emails the owner and never stops the ship.
+(`loop/pr-pdf.mjs`) and writes the week's post with a picture of the newest
+page (`loop/post.mjs`). Brand's social copywriter (`lib/social.mjs`) writes the
+post on the build model, from what the sprint shipped: a few calm sentences,
+then the page's address. A caption with a figure, an address, a hashtag, an
+emoji or an exclamation mark goes back once with the reasons; if it still can't
+be accepted, or the copywriter can't be reached, the post is the plain release
+note. Its cost is recorded under compose. The post goes out on the product's
+Instagram and Threads accounts only when the `POSTS_LIVE` variable is `true`; a
+failed post emails the owner and never stops the ship.
 
 Sprint 1's note is the launch post: Brand's headline, the line and the press
 page, with the homepage. It waits on each network until it has gone out there,
@@ -331,6 +336,7 @@ place before anything needs it.
 | `close-pilot.mjs`, `db/close-pilot.sql` | Closes the pilot and carries what it built into Sprint 0 |
 | `migrate.mjs` | Applies every migration to a database |
 | `lib/announcement.mjs`, `lib/prompts/announce.mjs` | Brand's launch release and the launch post |
+| `lib/social.mjs`, `lib/prompts/social.mjs` | Brand's social copywriter and the week's post |
 | `loop/` | The daily loop's steps |
 | `loop/design.mjs`, `lib/design-agent.mjs`, `lib/era-rules.mjs` | The design director |
 | `lib/setup.mjs` | The database's setup files, in order |
