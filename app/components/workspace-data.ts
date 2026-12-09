@@ -1,5 +1,5 @@
-import { getRoadmapItems, getRuns, getSpec } from "@/lib/spine";
-import type { RoadmapItem, Run } from "@/lib/spine";
+import { getCustomers, getRoadmapItems, getRuns, getSpec } from "@/lib/spine";
+import type { Customer, RoadmapItem, Run } from "@/lib/spine";
 import type { Task } from "./Workspace";
 
 // The app's data, read from the product's own work. A reading that can't be
@@ -33,4 +33,10 @@ export async function readTasks(sprint: number | null): Promise<Task[]> {
     estimate: t.estimate,
     kind: t.kind,
   }));
+}
+
+/** Who the product is built for now: the newest era's customer, or none yet. */
+export async function readCustomer(): Promise<Customer | null> {
+  const customers = await read(() => getCustomers(), [] as Customer[]);
+  return customers.length ? customers[customers.length - 1] : null;
 }

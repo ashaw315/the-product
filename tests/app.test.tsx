@@ -9,11 +9,13 @@ const spine = {
   getRoadmapItems: vi.fn(),
   getRuns: vi.fn(),
   getSpec: vi.fn(),
+  getCustomers: vi.fn(),
 };
 vi.mock("@/lib/spine", () => ({
   getRoadmapItems: () => spine.getRoadmapItems(),
   getRuns: () => spine.getRuns(),
   getSpec: (n: number) => spine.getSpec(n),
+  getCustomers: () => spine.getCustomers(),
 }));
 
 import App from "../app/app/page";
@@ -37,6 +39,7 @@ const run = (over: Record<string, unknown>) => ({
 });
 
 beforeEach(() => {
+  spine.getCustomers.mockResolvedValue([]);
   spine.getRoadmapItems.mockResolvedValue([
     { id: "R-0024", title: "Search", description: null, department: "Essence", sprint_planned: 3, route: "/app", state: "planned", state_sprint: 3 },
     { id: "R-0003", title: "Release list", description: null, department: "Brand", sprint_planned: 2, route: "/app", state: "shipped", state_sprint: 2 },
@@ -106,5 +109,40 @@ describe("the app", () => {
     spine.getRuns.mockRejectedValue(new Error("down"));
     expect(await render({ view: "sprints" })).toContain("No sprints yet");
     expect(await render()).toContain("No run yet");
+  });
+
+  it("opens on its project: the product itself, who it is built for and where it stands", async () => {
+    spine.getCustomers.mockResolvedValue([
+      { era: 1, sprint_number: 1, set_by: "founding", direction: "founding", segment: "Solo founders", name: "Nadia", role: "r", problem: "p" },
+      { era: 2, sprint_number: 5, set_by: "Growth", direction: "widen", segment: "Small agencies", name: "Theo", role: "r", problem: "p" },
+    ]);
+    const html = await render();
+    expect(html).toContain('data-element="app.project"');
+    expect(html).toContain("Our flagship project is our own product.");
+    expect(html).toContain("Small agencies");
+    expect(html).not.toContain("Solo founders");
+    expect(html).toContain("Sprint 3, in progress");
+    expect(html).toContain("1 shipped");
+  });
+
+  it("says what the first run will work on, and for whom, before there is one", async () => {
+    spine.getRuns.mockResolvedValue([]);
+    const html = await render();
+    expect(html).toContain("No run yet");
+    expect(html).toContain("Founders building alone");
+    expect(html).toContain("Sprint 1 starts Monday");
+    expect(html).toContain("None yet");
+    expect(html).toContain("researches what founders building alone need, then plans the first sprint of the product for them.");
+    spine.getCustomers.mockResolvedValue([
+      { era: 1, sprint_number: 1, set_by: "founding", direction: "founding", segment: "Solo founders", name: "Nadia", role: "r", problem: "p" },
+    ]);
+    expect(await render()).toContain("researches what solo founders need");
+  });
+
+  it("still opens when who it is for cannot be read", async () => {
+    spine.getCustomers.mockRejectedValue(new Error("no table"));
+    const html = await render();
+    expect(html).toContain('data-element="app.project"');
+    expect(html).toContain("Founders building alone");
   });
 });
