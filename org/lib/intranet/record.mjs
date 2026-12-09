@@ -36,6 +36,7 @@ const PARTS = {
              group by collection order by n desc, collection limit 6`,
   staff: `select name, department, title, joined_sprint from staff order by joined_sprint, name`,
   roleModels: `select era, sprint_number, name, mission, practices from role_models order by era`,
+  customers: `select era, sprint_number, set_by, direction, segment, name, role, problem from customers order by era`,
   restatements: `select sprint_number, department, statement, name from restatements order by sprint_number`,
 };
 
@@ -145,6 +146,20 @@ export function recordPages(r) {
           return `- Era ${m.era} (chosen in Sprint ${m.sprint_number}): ${m.name}. Mission: "${m.mission}" Practices: ${practices.join(" ")}`;
         })
         .join("\n"),
+    });
+  }
+
+  if (r.customers?.length) {
+    const how = { founding: "our founding customer", widen: "widened by Growth", reframe: "described anew by Brand", return: "returned to by Essence" };
+    const current = r.customers.at(-1);
+    pages.push({
+      title: "Who we build for",
+      text: [
+        `Our customer now: ${current.segment}, with ${current.name} standing for them (era ${current.era}). We still build for every customer before them.`,
+        ...r.customers.map(
+          (c) => `- Era ${c.era}, set in Sprint ${c.sprint_number}, ${how[c.direction] ?? c.set_by}: ${c.segment}. ${c.name}: ${c.role} ${c.problem}`,
+        ),
+      ].join("\n"),
     });
   }
 

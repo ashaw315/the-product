@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-export const FOUNDING_PAGES = ["founding.md", "product.md", "how-we-work.md", "departments.md", "users.md", "measures.md"];
+export const FOUNDING_PAGES = ["founding.md", "product.md", "customer.md", "how-we-work.md", "departments.md", "users.md", "measures.md"];
 
 const dir = fileURLToPath(new URL("../../company/", import.meta.url));
 

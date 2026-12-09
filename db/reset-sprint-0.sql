@@ -10,7 +10,7 @@
 truncate table sprints, tickets, features, hits, tests, captures restart identity cascade;
 
 -- The loop's status lines, its posts, the design director's eras, moves and
--- composition checks, the role models, the staff, the intranet's documents and the feature store, where
+-- composition checks, the role models, the staff, the customers, the intranet's documents and the feature store, where
 -- they exist,
 -- start again too; the posting tokens are kept. (The ledger and the press releases go
 -- with the sprints they reference.)
@@ -27,6 +27,9 @@ begin
   end if;
   if to_regclass('public.role_models') is not null then
     truncate table role_models, staff;
+  end if;
+  if to_regclass('public.customers') is not null then
+    truncate table customers;
   end if;
   if to_regclass('public.intranet_docs') is not null then
     truncate table intranet_docs restart identity;

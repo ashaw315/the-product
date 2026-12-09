@@ -10,12 +10,17 @@
 //
 // Nobody leaves: the hires join the org and wait their turn to lead their
 // department (org/lib/roster.mjs).
+//
+// The same meeting sets the era's customer (org/lib/customer.mjs): the first
+// era's is the founding customer; from the second era on, the department
+// holding the pen as the era begins moves it by its mandate.
 
 import { COMPANY, persona } from "./prompts/company.mjs";
 import { ORDER } from "./departments.mjs";
 import { eraOfSprint } from "./era-rules.mjs";
 import { hireNames } from "./roster.mjs";
 import { words } from "./restatement.mjs";
+import { CUSTOMER_SCHEMA, customerSystem, customerHistory, customerProblems, customerRecord, directionFor, setterFor } from "./customer.mjs";
 
 export const SEARCHES = 3; // the most web searches each nomination may make
 export const HIRES = 2; // each department's hires, each era
@@ -27,14 +32,19 @@ const str = { type: "string" };
 const object = (properties) => ({ type: "object", properties, required: Object.keys(properties), additionalProperties: false });
 const department = { type: "string", enum: ORDER };
 
-export const IDENTITY_SCHEMA = object({
+const IDENTITY_PROPERTIES = {
   nominations: { type: "array", items: object({ department, name: str, case: str }) },
   choice: object({ name: str, nominated_by: department, reason: str }),
   mission: str,
   practices: { type: "array", items: str },
   places: { type: "array", items: str },
   hires: { type: "array", items: object({ department, title: str, bio: str }) },
-});
+};
+
+export const IDENTITY_SCHEMA = object(IDENTITY_PROPERTIES);
+
+// From the second era on, the meeting also writes the era's customer.
+export const identitySchema = (era) => (era > 1 ? object({ ...IDENTITY_PROPERTIES, customer: CUSTOMER_SCHEMA }) : IDENTITY_SCHEMA);
 
 // The role model for a sprint's era, or null if the era has not chosen yet.
 export const roleModelFor = (sprintNumber, roleModels = []) =>
@@ -76,7 +86,8 @@ Pages the product has: ${ctx.routes.join(", ")}
 Search, then make your nomination.`;
 }
 
-export function identitySystem() {
+export function identitySystem(direction = "founding") {
+  const customer = customerSystem(direction);
   return `${COMPANY}
 
 # Choosing who to learn from
@@ -91,7 +102,7 @@ Write:
 - "places": exactly ${PLACES} places someone from the role model's world might have worked before joining, each a lowercase phrase beginning "a" or "an", such as "a public design archive". Name no real organization.
 - "hires": the company grows each era. Each department hires exactly ${HIRES} people for roles this role model suggests, within its own field (Essence: clarity and focus; Growth: reach; Brand: identity). Each has a title, as it would appear on a business card, and a bio of one sentence that begins "Previously at" and one of the places.
 
-Voice: "we", confident, specific and serious.`;
+Voice: "we", confident, specific and serious.${customer ? `\n\n${customer}` : ""}`;
 }
 
 export function identityMessage(ctx) {
@@ -99,16 +110,18 @@ export function identityMessage(ctx) {
 
 The vision, as written on the first day: "${ctx.vision}"
 Not eligible (chosen in earlier eras): ${ctx.taken.length ? ctx.taken.join(", ") : "none"}.
-
+${ctx.direction && ctx.direction !== "founding" ? `\n${customerHistory(ctx.customers)}\n${ctx.setter} sets the era's customer.\n` : ""}
 The nominations:
 ${ctx.nominations.map((n) => `## ${n.department}\n${n.text}`).join("\n\n")}
 
-Choose the era's role model.`;
+Choose the era's role model${ctx.direction && ctx.direction !== "founding" ? " and write the era's customer" : ""}.`;
 }
 
 // Code's checks on the departments' choice.
-export function identityProblems(answer, { nominations, taken }) {
+// customer: { direction, customers, taken } from the second era on.
+export function identityProblems(answer, { nominations, taken, customer = null }) {
   const p = [];
+  if (customer && customer.direction !== "founding") p.push(...customerProblems(answer?.customer, customer));
   const noms = answer?.nominations ?? [];
   for (const d of ORDER) {
     const count = noms.filter((n) => n.department === d).length;
@@ -146,7 +159,7 @@ export function identityProblems(answer, { nominations, taken }) {
 
 // The era's choice, ready to plan with and to save. history: earlier sprints;
 // staff: everyone hired so far.
-export function identityFor(answer, { era, sprintNumber, nominations, history, staff }) {
+export function identityFor(answer, { era, sprintNumber, nominations, history, staff, direction = directionFor(era) }) {
   const sentence = (t) => (/[.!?]$/.test(t.trim()) ? t.trim() : `${t.trim()}.`);
   const hires = ORDER.flatMap((d) => {
     const mine = answer.hires.filter((h) => h.department === d);
@@ -175,6 +188,7 @@ export function identityFor(answer, { era, sprintNumber, nominations, history, s
       return { department: d, name: listed.name.trim(), case: listed.case.trim(), sources: raw?.sources ?? [] };
     }),
     hires,
+    customer: customerRecord(answer.customer, { era, sprintNumber, direction }),
   };
 }
 
@@ -188,6 +202,9 @@ export async function chooseRoleModel({ sprintNumber, pen, state, routes, digest
   const previous = roleModels.filter((r) => r.era < era).at(-1) ?? null;
   const history = state.sprints.filter((s) => s.number > 0);
   const staff = state.staff ?? [];
+  const customers = (state.customers ?? []).filter((c) => c.era < era);
+  const direction = directionFor(era);
+  const customer = { direction, customers, taken: [...staff.map((s) => s.name), ...history.map((s) => s.pm_name).filter(Boolean)] };
 
   const nominations = [];
   for (const d of ORDER) {
@@ -204,7 +221,7 @@ export async function chooseRoleModel({ sprintNumber, pen, state, routes, digest
     log(`${d} nominates: ${text.split("\n")[0].slice(0, 120)}`);
   }
 
-  const ctx = { era, sprintNumber, pen, vision: state.vision, taken, nominations, digest };
+  const ctx = { era, sprintNumber, pen, vision: state.vision, taken, nominations, digest, direction, setter: setterFor(era), customers };
   let problems = [];
   for (let attempt = 0; attempt < 2; attempt++) {
     const feedback = problems.length
@@ -213,16 +230,17 @@ export async function chooseRoleModel({ sprintNumber, pen, state, routes, digest
     const answer = await model.call({
       task: "identity",
       ctx,
-      system: identitySystem(),
+      system: identitySystem(direction),
       content: identityMessage(ctx) + feedback,
-      schema: IDENTITY_SCHEMA,
+      schema: identitySchema(era),
       maxTokens: 6000,
     });
-    problems = identityProblems(answer, { nominations, taken });
+    problems = identityProblems(answer, { nominations, taken, customer });
     if (!problems.length) {
-      const identity = identityFor(answer, { era, sprintNumber, nominations, history, staff });
+      const identity = identityFor(answer, { era, sprintNumber, nominations, history, staff, direction });
       log(`Era ${era}'s role model: ${identity.name} (nominated by ${identity.nominated_by}). Mission: "${identity.mission}"`);
       log(`New hires: ${identity.hires.map((h) => `${h.name} (${h.department})`).join(", ")}.`);
+      log(`Era ${era}'s customer: ${identity.customer.segment}, with ${identity.customer.name} (set by ${identity.customer.set_by}).`);
       return identity;
     }
   }

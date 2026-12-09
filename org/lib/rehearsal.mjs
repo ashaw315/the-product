@@ -6,6 +6,7 @@
 
 import { DEPARTMENTS } from "./departments.mjs";
 import { essenceLimit, words } from "./restatement.mjs";
+import { FOUNDING_CUSTOMER } from "./customer.mjs";
 
 const RESEARCH = [
   "I opened it again this morning. It's mostly numbers, which is fine. I think I like that it's simple.",
@@ -57,6 +58,27 @@ const HIRE_TITLES = {
   Brand: ["Archivist", "Identity Designer"],
 };
 
+// Rehearsal customers: the segments Growth widens to, in turn, and the people
+// who stand for each era's customer.
+const WIDER = ["Small product teams", "Agencies and studios", "Growing companies", "Enterprise product organizations", "Public institutions", "Research laboratories", "Software platforms and their integrations"];
+const PEOPLE = ["Ravi", "Josephine", "Tomas", "Amara", "Lucien", "Keiko", "Bram", "Odile", "Femi", "Signe", "Paulo", "Wren", "Hana", "Matthias"];
+
+function customer(ctx) {
+  const all = [FOUNDING_CUSTOMER, ...(ctx.customers ?? [])];
+  const used = new Set(all.map((c) => c.segment.toLowerCase()));
+  const named = new Set(all.map((c) => c.name));
+  const name = PEOPLE.find((p) => !named.has(p)) ?? `Person${ctx.era}`;
+  const current = all.at(-1);
+  if (ctx.direction === "widen") {
+    const segment = WIDER.find((w) => !used.has(w.toLowerCase())) ?? `New segment ${ctx.era}`;
+    return { segment, name, role: `${name} runs product for one of the ${segment.toLowerCase()} we now serve.`, problem: "Their roadmap grows faster than any team they could hire to build it.", reason: "They are the largest segment we have not yet served." };
+  }
+  if (ctx.direction === "reframe") {
+    return { segment: `Builders among ${current.segment.toLowerCase()}`.split(" ").slice(0, 8).join(" "), name, role: `${name} is one of the ${current.segment.toLowerCase()} we served last era, seen as they see themselves.`, problem: current.problem, reason: "The same people, described in the language of this era." };
+  }
+  return { segment: "Founders working alone", name, role: `${name} founded a company alone and builds it in the evenings.`, problem: FOUNDING_CUSTOMER.problem, reason: "We were founded for solo founders, and we return to them." };
+}
+
 function identity(ctx) {
   const nominations = ctx.nominations.map((n) => ({ department: n.department, name: n.text.split(":")[0], case: n.text }));
   const chosen = nominations.find((n) => n.department === ctx.pen) ?? nominations[0];
@@ -70,6 +92,7 @@ function identity(ctx) {
     hires: Object.entries(HIRE_TITLES).flatMap(([department, titles]) =>
       titles.map((title, i) => ({ department, title, bio: `Previously at ${places[(i + department.length) % places.length]}.` })),
     ),
+    ...(ctx.direction && ctx.direction !== "founding" ? { customer: customer(ctx) } : {}),
   };
 }
 

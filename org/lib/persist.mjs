@@ -87,6 +87,14 @@ export async function savePlan(db, plan) {
           [h.name, h.department, h.title, h.bio, n, r.era],
         );
       }
+      if (r.customer) {
+        const c = r.customer;
+        await tx.query(
+          `insert into customers (era, sprint_number, set_by, direction, segment, name, role, problem, reason)
+           values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+          [c.era, n, c.set_by, c.direction, c.segment, c.name, c.role, c.problem, c.reason],
+        );
+      }
     }
 
     if (plan.announcement) {
