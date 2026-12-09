@@ -23,6 +23,7 @@ insert into elements (id, route, label, department, made_sprint, first_screen, l
   ('home.note',            '/',          'Closing note',             null, 0, false, false),
   ('home.cta',             '/',          'Closing call to action',   null, 0, false, false),
   ('app.head',             '/app',       'App header',               null, 0, true,  false),
+  ('app.project',          '/app',       'Project',                  null, 0, true,  false),
   ('app.workspace',        '/app',       'Workspace',                null, 0, true,  false),
   ('app.side',             '/app',       'Workspace sidebar',        null, 0, true,  false),
   ('app.week',             '/app',       'This week',                null, 0, false, false),

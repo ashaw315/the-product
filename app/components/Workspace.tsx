@@ -79,6 +79,53 @@ export function Workspace({
   );
 }
 
+/** Who a customer segment is, in a sentence: "solo founders". */
+export function audienceOf(segment: string | null | undefined): string {
+  const s = segment?.trim();
+  if (!s) return "founders building alone";
+  return /^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
+}
+
+/** The project the workspace is open on: the product itself, who it is built
+ * for this era, and where its work stands. */
+export function ProjectHead({
+  runs,
+  segment,
+  ...rest
+}: {
+  runs: Run[];
+  segment: string | null;
+  "data-element"?: string;
+}) {
+  const latest = runs[0] ?? null;
+  const shipped = runs.filter((r) => r.shipped_at).length;
+  const facts: [string, string][] = [
+    ["Built for", segment ?? "Founders building alone"],
+    ["Now", latest ? `Sprint ${latest.number}, ${latest.shipped_at ? "shipped" : "in progress"}` : "Sprint 1 starts Monday"],
+    ["Releases", shipped ? (shipped === 1 ? "1 shipped" : `${shipped} shipped`) : "None yet"],
+  ];
+  return (
+    <section className="project" aria-label="Project" {...rest}>
+      <div className="project-head">
+        <p className="eyebrow">Project</p>
+        <h2 className="project-title">The product</h2>
+        <p className="project-lede">
+          Our flagship project is our own product. The team builds it the way it builds everything: researched, planned,
+          built and shipped every week, with every decision written down.
+        </p>
+      </div>
+      <dl className="project-facts">
+        {facts.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 /** The head of a view: its name and one line about what it holds. */
 export function ViewHead({ title, meta }: { title: string; meta?: ReactNode }) {
   return (
@@ -131,16 +178,19 @@ export function stagesOf(run: Run, items: RoadmapItem[]): Stage[] {
 export function RunView({
   run,
   items,
+  first,
   ...rest
 }: {
   run: Run | null;
   items: RoadmapItem[];
+  /** What the first run will do, shown before there is one. */
+  first?: ReactNode;
   "data-element"?: string;
 }) {
   if (!run) {
     return (
       <Empty title="No run yet" {...rest}>
-        The first run starts on Monday.
+        {first ?? "The first run starts on Monday."}
       </Empty>
     );
   }

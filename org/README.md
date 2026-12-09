@@ -323,6 +323,10 @@ not served before, Brand describes it anew, Essence returns it to solo
 founders; `org/lib/customer.mjs`). Append-only: every profile is kept, and
 the plans and reviews read them all.
 
+`011_app_project.sql` adds the app's project header (`app.project`) to the
+foundation: /app opens on its project, the product itself, with who it is
+built for this era and where its work stands.
+
 `009_intranet.sql` adds `intranet_docs`, every document filed on the
 intranet, with whether the records review checked or flagged it. Append-only.
 

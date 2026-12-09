@@ -1404,3 +1404,61 @@ a.app-row-title:hover {
 .run + .view-head {
   margin-top: 2.5rem;
 }
+
+/* The project the app is open on: its name, what it is, who it is built for
+   this era and where its work stands. */
+.project {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: calc(var(--space) * 0.6) calc(var(--space) * 1.25);
+  align-items: end;
+  margin-bottom: calc(var(--space) * 0.9);
+  padding-bottom: calc(var(--space) * 0.9);
+  border-bottom: 1px solid var(--era-second);
+}
+.project-head {
+  display: grid;
+  gap: 0.4rem;
+}
+.project-title {
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--era-ink);
+}
+.project-lede {
+  max-width: 54ch;
+  color: var(--ink-30);
+  line-height: 1.5;
+}
+.project-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.project-facts > div {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.8rem 0.9rem;
+  background: var(--era-fill);
+  border-radius: calc(var(--era-radius) * 2);
+}
+.project-facts dt {
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-30);
+}
+.project-facts dd {
+  font-weight: 500;
+  color: var(--era-ink);
+}
+@media (max-width: 860px) {
+  .project {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .project-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

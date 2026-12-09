@@ -1,18 +1,19 @@
 import { PageHeader } from "@/design";
-import { ReleaseList, RunView, SprintList, TaskList, ViewHead, Workspace, viewOf } from "../components/Workspace";
-import { readTasks, readWorkspace } from "../components/workspace-data";
+import { ProjectHead, ReleaseList, RunView, SprintList, TaskList, ViewHead, Workspace, audienceOf, viewOf } from "../components/Workspace";
+import { readCustomer, readTasks, readWorkspace } from "../components/workspace-data";
 
 export const dynamic = "force-dynamic";
 
 type Params = { view?: string; sprint?: string };
 
-// The app: the product at work on its first project, its own product, open to
-// everyone during the beta. The view and the sprint come from the address, so
-// every view has its own link.
+// The app: the product at work on its flagship project, its own product, open
+// to everyone during the beta. It opens on the project (who it is built for
+// this era and where its work stands), then the view. The view and the sprint
+// come from the address, so every view has its own link.
 export default async function App({ searchParams }: { searchParams?: Promise<Params> }) {
   const params = (await searchParams) ?? {};
   const view = viewOf(params.view);
-  const { items, runs } = await readWorkspace();
+  const [{ items, runs }, customer] = await Promise.all([readWorkspace(), readCustomer()]);
   const latest = runs[0] ?? null;
   const asked = Number(params.sprint);
   const sprint = runs.some((r) => r.number === asked) ? asked : (latest?.number ?? null);
@@ -26,8 +27,9 @@ export default async function App({ searchParams }: { searchParams?: Promise<Par
         className="app-head"
         eyebrow="Open beta"
         title="The product"
-        lede="The product team for founders building alone, at work, live. Its first project is its own product. Free during beta, with nothing to sign up for."
+        lede="The product team for founders building alone, at work, live. Free during beta, with nothing to sign up for."
       />
+      <ProjectHead data-element="app.project" runs={runs} segment={customer?.segment ?? null} />
       <Workspace data-element="app.workspace" sideElement="app.side" view={view} items={items}>
         {view === "week" ? (
           <>
@@ -35,7 +37,12 @@ export default async function App({ searchParams }: { searchParams?: Promise<Par
               title={latest ? `Sprint ${latest.number}` : "This week"}
               meta={latest?.title ?? undefined}
             />
-            <RunView data-element="app.week" run={latest} items={items} />
+            <RunView
+              data-element="app.week"
+              run={latest}
+              items={items}
+              first={`The first run starts on Monday. It researches what ${audienceOf(customer?.segment)} need, then plans the first sprint of the product for them.`}
+            />
             {tasks.length ? (
               <>
                 <ViewHead title="This sprint's tasks" />
