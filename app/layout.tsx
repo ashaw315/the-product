@@ -38,7 +38,7 @@ const mono = localFont({
 
 export const metadata: Metadata = {
   title: "the product",
-  description: "An autonomous product team. It researches, plans, builds and ships software every week, on its own. Free during beta.",
+  description: "An autonomous product team, for founders building alone. It researches, plans, builds and ships software every week, on its own. Free during beta.",
 };
 
 async function currentSprint(): Promise<number> {
