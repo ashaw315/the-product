@@ -32,6 +32,10 @@ export default function Pricing() {
       </Section>
       <Section data-element="pricing.questions" title="Questions">
         <Cards>
+          <Card title="Who is it for?">
+            Founders building a company on their own, who need software built and kept up and have no team to build it.
+            The product is the team they do not have to hire.
+          </Card>
           <Card title="What does the beta include?">
             Everything that has shipped so far. New views and features arrive every week, and the changelog lists each
             one.

@@ -52,7 +52,9 @@ describe("the homepage", () => {
     const html = await render();
     expect(html).toContain('data-element="home.line"');
     expect(html).toContain(`aria-label="${LINE_BREAK.join(" ")}"`);
-    expect(html).toContain("An autonomous product team.");
+    expect(html).toContain("An autonomous product team, for founders building alone.");
+    expect(html).toContain('data-element="home.customer"');
+    expect(html).toContain("For founders building alone.");
     expect(html).toContain('href="/app"');
     expect(html).toContain("Open the app");
     expect(html).toContain("Free during beta.");

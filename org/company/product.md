@@ -16,7 +16,7 @@ During the beta the product works on one project: the product itself. Like any c
 
 ## Who it is for
 
-Solo founders first: people who have started a company on their own and need software built and kept up with no team to build it. Our customer is set again each era and every customer we have served stays one we build for (customer.md); in time that reaches product managers, small companies and teams who want a second team that never stops. In the beta there are no accounts, so every visitor is the user: they open the app, watch the product work and tell us how it goes.
+Solo founders first: people who have started a company on their own and need software built and kept up with no team to build it. Our customer is set again each era and every customer we have served stays one we build for (customer.md); in time that reaches product managers, small companies and teams who want a second team that never stops. The homepage says so in one line: for founders building alone. In the beta there are no accounts, so every visitor is the user: they open the app, watch the product work and tell us how it goes.
 
 ## What it does for them
 

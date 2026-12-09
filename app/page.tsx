@@ -14,10 +14,11 @@ async function currentSprint(): Promise<number> {
   }
 }
 
-// The homepage: what the product is, the product at work, and one way in. The
-// hero holds the line, what the product is and the button that opens the app;
-// this week's run follows in its window, live. Then how it works, a stage at
-// a time, its sprints and tasks, the latest releases, and the way in once more.
+// The homepage: what the product is, who it is for, the product at work, and
+// one way in. The hero holds the line, what the product is and the button that
+// opens the app; this week's run follows in its window, live. Then who it is
+// for, how it works, a stage at a time, its sprints and tasks, the latest
+// releases, and the way in once more.
 export default async function Home() {
   const [sprint, { items, runs }] = await Promise.all([currentSprint(), readWorkspace()]);
   const era = eraForSprint(sprint);
@@ -38,7 +39,7 @@ export default async function Home() {
             </div>
           </h1>
           <p data-element="home.lede" className="lede home-lede">
-            An autonomous product team. It researches, plans, builds and ships software every week, on its own.
+            An autonomous product team, for founders building alone. It researches, plans, builds and ships software every week, on its own.
           </p>
           <ol data-element="home.actions" className="actions">
             <li>
@@ -75,6 +76,28 @@ export default async function Home() {
               This week&apos;s run, live. Its first project is its own product.
             </figcaption>
           </figure>
+        </Reveal>
+      </Scene>
+      <Scene>
+        <Reveal>
+          <Section
+            data-element="home.customer"
+            eyebrow="Who it's for"
+            title="For founders building alone."
+            lede="You started a company on your own. People already use what you built. Every week you spend building the rest is a week you are not selling it."
+          >
+            <Cards>
+              <Card eyebrow="You have" title="Something that works.">
+                A product with real users, and a list of what they need next that only grows.
+              </Card>
+              <Card eyebrow="You don't have" title="A team to build it.">
+                Hiring takes months and money you would rather spend on the company. Building it yourself takes the weeks.
+              </Card>
+              <Card eyebrow="Now you do" title="A team that ships weekly.">
+                The product plans on Monday and ships by the end of the week, and every decision it makes is written down for you to read.
+              </Card>
+            </Cards>
+          </Section>
         </Reveal>
       </Scene>
       <Scene>

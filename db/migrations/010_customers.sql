@@ -26,6 +26,21 @@ create table if not exists customers (
 create or replace trigger customers_append_only
   before update or delete on customers for each row execute function append_only();
 
+-- The homepage's "Who it's for" section joins the foundation (see
+-- db/seed-foundation.sql), with its first reading, where the foundation is
+-- already in place.
+do $$
+begin
+  if exists (select 1 from elements where made_sprint = 0) then
+    insert into elements (id, route, label, department, made_sprint, first_screen, locked)
+    values ('home.customer', '/', 'Who it is for', null, 0, false, false)
+    on conflict (id) do nothing;
+    insert into element_readings (sprint_number, element_id, ink, reach, era)
+    values (0, 'home.customer', 0.22, 0.06, 1)
+    on conflict do nothing;
+  end if;
+end $$;
+
 do $$
 begin
   grant select on customers to product_site;
