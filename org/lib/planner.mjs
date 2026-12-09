@@ -20,6 +20,7 @@
 import { penFor, reviewersFor, DEPARTMENTS } from "./departments.mjs";
 import { pickLead } from "./roster.mjs";
 import { chooseRoleModel, roleModelFor } from "./identity.mjs";
+import { customerFor } from "./customer.mjs";
 import { checkRestatement, brandAnswer } from "./restatement.mjs";
 import { candidatesFor, confirmPick } from "./targets.mjs";
 import { requiredNewFeatures, roadmapForPlan, knownRoutes, checkFeatures, formatId } from "./roadmap.mjs";
@@ -59,6 +60,8 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
     roleModel = identity;
   }
   const hires = identity?.hires ?? [];
+  const customers = [...(state.customers ?? []), ...(identity?.customer ? [identity.customer] : [])];
+  const customer = customerFor(n, customers);
   const staff = [...(state.staff ?? []), ...hires];
   const lead = pickLead(n, pen, history, { staff, places: roleModel.places });
   const previousLead = last.number > 0 ? last.pm_name : null;
@@ -84,6 +87,8 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
     previousLead,
     hires,
     roleModel,
+    customer,
+    customers,
     vision: state.vision,
     restatements: said(pen),
     brandSaysYes,
@@ -193,7 +198,7 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
   const forReview = tickets.map(({ id, kind, element_id, title, description }) => ({ id, kind, element_id, title, description }));
 
   for (const department of reviewersFor(n)) {
-    const rctx = { sprintNumber: n, department, vision: state.vision, restatements: said(department), brandSaysYes, roleModel, tickets: forReview, digest };
+    const rctx = { sprintNumber: n, department, vision: state.vision, restatements: said(department), brandSaysYes, roleModel, customer, customers, tickets: forReview, digest };
     const review = await withOneRetry(
       (feedback) =>
         model.call({

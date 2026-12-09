@@ -142,6 +142,31 @@ export async function getRoleModels(): Promise<RoleModel[]> {
   }
 }
 
+// /eras — who each era's product was built for, oldest first. Every profile is
+// kept. Empty before the first is set, or while the table does not exist.
+export type Customer = {
+  era: number;
+  sprint_number: number;
+  set_by: string;
+  direction: string;
+  segment: string;
+  name: string;
+  role: string;
+  problem: string;
+};
+
+export async function getCustomers(): Promise<Customer[]> {
+  try {
+    return (await sql`
+      select era, sprint_number, set_by, direction, segment, name, role, problem
+      from customers
+      order by era
+    `) as Customer[];
+  } catch {
+    return [];
+  }
+}
+
 // /app: every sprint as a run of the product's work, newest first: when it was
 // planned, built and shipped, how many tasks it planned and its release notes
 // (written by the next sprint's plan, so read from number + 1).

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ERAS, FAMILY_VAR, contrast, eraForSprint, isDesigned, markColor, type Era } from "@/design/eras";
-import { getCurrentSprint, getRoleModels, type RoleModel } from "@/lib/spine";
+import { getCurrentSprint, getCustomers, getRoleModels, type Customer, type RoleModel } from "@/lib/spine";
 
 // A record page: live and recorded every sprint, kept off the nav and out of search.
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -94,8 +94,33 @@ function RoleModelNote({ model }: { model: RoleModel }) {
   );
 }
 
+// Who the product was built for in an era: the segment, the person who stands
+// for it, their work and their problem.
+const DIRECTION: Record<string, string> = {
+  founding: "founding customer",
+  widen: "widened by growth",
+  reframe: "reframed by brand",
+  return: "returned by essence",
+};
+
+function CustomerNote({ customer }: { customer: Customer }) {
+  return (
+    <div className="metric" style={{ display: "grid", gap: "0.6rem", padding: "1.5rem 2rem" }}>
+      <p className="label">
+        built for · set in sprint {customer.sprint_number} · {DIRECTION[customer.direction] ?? customer.set_by.toLowerCase()}
+      </p>
+      <p className="heading" style={{ fontSize: "1.3rem", margin: 0 }}>
+        {customer.segment}
+      </p>
+      <p style={{ fontSize: "0.95rem", margin: 0 }}>
+        {customer.role} {customer.problem}
+      </p>
+    </div>
+  );
+}
+
 export default async function Eras() {
-  const [sprint, roleModels] = await Promise.all([getCurrentSprint(), getRoleModels()]);
+  const [sprint, roleModels, customers] = await Promise.all([getCurrentSprint(), getRoleModels(), getCustomers()]);
   const current = eraForSprint(Math.max(sprint, 1)).n;
   const arrived = ERAS.filter((e) => e.n <= current);
 
@@ -111,10 +136,12 @@ export default async function Eras() {
           .reverse()
           .map((era) => {
             const model = roleModels.find((r) => r.era === era.n);
+            const customer = customers.find((c) => c.era === era.n);
             return (
               <div key={era.n} style={{ display: "grid", gap: "1rem" }}>
                 <Specimen era={era} />
                 {model ? <RoleModelNote model={model} /> : null}
+                {customer ? <CustomerNote customer={customer} /> : null}
               </div>
             );
           })}

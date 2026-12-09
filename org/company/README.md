@@ -8,6 +8,7 @@ reviewed pull request.
 
 - founding.md: why the company exists.
 - product.md: what the product is and what it is for.
+- customer.md: who we build for, and how our customer changes each era.
 - how-we-work.md: how the company works, week to week.
 - departments.md: the three departments' charters.
 - users.md: who uses the product and how the company listens.

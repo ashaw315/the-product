@@ -315,6 +315,14 @@ and stage. Append-only, and kept through a reset.
 with its mission, practices and the three nominations) and `staff` (everyone
 the departments have hired). Both are append-only: nobody leaves.
 
+`010_customers.sql` adds `customers`: who the product is built for, one
+profile per era. The first is the founding customer, solo founders
+(`org/company/customer.md`); from the second era on, the identity meeting
+writes the era's customer by the pen's mandate (Growth widens it to a segment
+not served before, Brand describes it anew, Essence returns it to solo
+founders; `org/lib/customer.mjs`). Append-only: every profile is kept, and
+the plans and reviews read them all.
+
 `009_intranet.sql` adds `intranet_docs`, every document filed on the
 intranet, with whether the records review checked or flagged it. Append-only.
 

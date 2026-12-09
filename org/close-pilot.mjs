@@ -60,6 +60,7 @@ export const PILOT_ROWS = {
   compositions: "sprint_number > 0",
   role_models: "sprint_number > 0",
   staff: "joined_sprint > 0",
+  customers: "sprint_number > 0",
   intranet_docs: "sprint_number > 0",
   loop_status: "true",
   "loop.posts": "true",
