@@ -11,11 +11,13 @@ const spine = {
   getRoadmapItems: vi.fn(),
   getRuns: vi.fn(),
   getSpec: vi.fn(),
+  getCampaigns: vi.fn(),
 };
 vi.mock("@/lib/spine", () => ({
   getRoadmapItems: () => spine.getRoadmapItems(),
   getRuns: () => spine.getRuns(),
   getSpec: (n: number) => spine.getSpec(n),
+  getCampaigns: () => spine.getCampaigns(),
 }));
 const getSprintCount = vi.fn<() => Promise<number>>();
 vi.mock("@/lib/product-metrics", () => ({ getSprintCount: () => getSprintCount() }));
@@ -36,6 +38,7 @@ const render = async () => renderToStaticMarkup(await Home());
 
 beforeEach(() => {
   getSprintCount.mockResolvedValue(2);
+  spine.getCampaigns.mockResolvedValue([]);
   spine.getRoadmapItems.mockResolvedValue([
     { id: "R-0024", title: "Search the roadmap", description: null, department: "Essence", sprint_planned: 3, route: "/app", state: "planned", state_sprint: 3 },
     { id: "R-0003", title: "Release list", description: null, department: "Growth", sprint_planned: 2, route: "/app", state: "shipped", state_sprint: 2 },
@@ -76,7 +79,18 @@ describe("the homepage", () => {
     expect(html).not.toMatch(/glossary|reading order|first visit/i);
   });
 
+  it("leads the hero with the category Brand named for the era, and plain beta words before the first", async () => {
+    expect(await render()).toContain("Open beta · Free to use");
+    spine.getCampaigns.mockResolvedValue([
+      { era: 1, sprint_number: 1, category: "autonomous product teams", category_reason: "", headline: "", line: "", placement: "Platform", url: "", created_at: "" },
+    ]);
+    const html = await render();
+    expect(html).toContain("Autonomous product teams · Open beta");
+    expect(html).toContain('data-element="home.eyebrow"');
+  });
+
   it("still renders when the database can't be read", async () => {
+    spine.getCampaigns.mockRejectedValue(new Error("down"));
     spine.getRoadmapItems.mockRejectedValue(new Error("down"));
     spine.getRuns.mockRejectedValue(new Error("down"));
     getSprintCount.mockRejectedValue(new Error("down"));

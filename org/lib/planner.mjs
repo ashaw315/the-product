@@ -1,7 +1,8 @@
 // Plans one sprint.
 //
 // 0. At the first plan of each era, the departments choose the company's role
-//    model for the era and hire for it (org/lib/identity.mjs).
+//    model for the era and hire for it (org/lib/identity.mjs), and Brand
+//    names the era's category and writes its poster (org/lib/campaign.mjs).
 // 1. The user looks at the product and says how it is going.
 // 2. The department holding the pen reads the roadmap and the record, then
 //    writes the PRD, picks the element it updates, plans new features and
@@ -21,6 +22,8 @@ import { penFor, reviewersFor, DEPARTMENTS } from "./departments.mjs";
 import { pickLead } from "./roster.mjs";
 import { chooseRoleModel, roleModelFor } from "./identity.mjs";
 import { customerFor } from "./customer.mjs";
+import { CAMPAIGN_SCHEMA, campaignFor, campaignProblems, campaignRecord } from "./campaign.mjs";
+import { eraOfSprint } from "./era-rules.mjs";
 import { checkRestatement, brandAnswer } from "./restatement.mjs";
 import { candidatesFor, confirmPick } from "./targets.mjs";
 import { requiredNewFeatures, roadmapForPlan, knownRoutes, checkFeatures, formatId } from "./roadmap.mjs";
@@ -29,6 +32,7 @@ import { planSystem, planMessage } from "./prompts/plan.mjs";
 import { reviewSystem, reviewMessage } from "./prompts/review.mjs";
 import { USER_SYSTEM, userMessage } from "./prompts/user.mjs";
 import { announceSystem, announceMessage } from "./prompts/announce.mjs";
+import { campaignSystem, campaignMessage } from "./prompts/campaign.mjs";
 import { LAUNCH_SPRINT, checkAnnouncement, announcementFor } from "./announcement.mjs";
 import { calendar, sprintStart } from "../loop/calendar.mjs";
 import { LINE } from "./line.mjs";
@@ -66,6 +70,32 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
   const lead = pickLead(n, pen, history, { staff, places: roleModel.places });
   const previousLead = last.number > 0 ? last.pm_name : null;
 
+  // 0b. The era's campaign: the category Brand names, and its poster.
+  const era = eraOfSprint(n);
+  let campaign = campaignFor(era, state.campaigns ?? []);
+  let newCampaign = null;
+  if (!campaign) {
+    const earlier = (state.campaigns ?? []).filter((c) => c.era < era);
+    const cctx = { era, sprintNumber: n, vision: state.vision, line: LINE, roleModel, customer, customers, campaigns: earlier };
+    const answer = await withOneRetry(
+      (feedback) =>
+        model.call({
+          task: "campaign",
+          ctx: cctx,
+          system: campaignSystem(),
+          content: campaignMessage(cctx) + feedback,
+          schema: CAMPAIGN_SCHEMA,
+          maxTokens: 4000,
+        }),
+      (a) => campaignProblems(a, { campaigns: earlier }),
+      `Brand's campaign for era ${era}`,
+    );
+    newCampaign = campaignRecord(answer, { era, sprintNumber: n });
+    campaign = newCampaign;
+    log(`Brand names era ${era}'s category: "${campaign.category}". Poster: "${campaign.headline}"`);
+  }
+  const campaigns = [...(state.campaigns ?? []).filter((c) => c.era !== era), campaign].sort((a, b) => a.era - b.era);
+
   // 1. The user.
   const research = await model.call({
     task: "research",
@@ -89,6 +119,8 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
     roleModel,
     customer,
     customers,
+    campaign,
+    campaigns,
     vision: state.vision,
     restatements: said(pen),
     brandSaysYes,
@@ -198,7 +230,7 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
   const forReview = tickets.map(({ id, kind, element_id, title, description }) => ({ id, kind, element_id, title, description }));
 
   for (const department of reviewersFor(n)) {
-    const rctx = { sprintNumber: n, department, vision: state.vision, restatements: said(department), brandSaysYes, roleModel, customer, customers, tickets: forReview, digest };
+    const rctx = { sprintNumber: n, department, vision: state.vision, restatements: said(department), brandSaysYes, roleModel, customer, customers, campaign, campaigns, tickets: forReview, digest };
     const review = await withOneRetry(
       (feedback) =>
         model.call({
@@ -283,6 +315,7 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
     update,
     announcement,
     identity,
+    campaign: newCampaign,
   };
 }
 

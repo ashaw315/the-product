@@ -1462,3 +1462,137 @@ a.app-row-title:hover {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Campaigns: an era's out-of-home poster, set in that era's own design, and
+   the poster in its setting, framed on a tiled station wall. Every surface is
+   solid; the poster sits square in its frame.
+   ------------------------------------------------------------------------- */
+.placement {
+  margin: 0;
+  display: grid;
+  gap: 0.85rem;
+}
+.placement-wall {
+  display: grid;
+  place-items: center;
+  padding: clamp(2rem, 7vw, 5.5rem) var(--gutter);
+  border-radius: calc(var(--era-radius) * 2);
+  background-color: color-mix(in srgb, var(--era-ink) 7%, var(--era-ground));
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--era-ink) 11%, var(--era-ground)) 0 1px,
+    color-mix(in srgb, var(--era-ink) 7%, var(--era-ground)) 1px
+  );
+  background-size: 100% 1.5rem;
+}
+.placement-frame {
+  width: min(100%, 26rem);
+  padding: 0.6rem;
+  background: color-mix(in srgb, var(--era-ink) 78%, var(--era-ground));
+  border-radius: 4px;
+}
+.placement-caption {
+  font-size: 0.85rem;
+  color: var(--ink-30);
+}
+.poster {
+  aspect-ratio: 2 / 3;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 1.5rem;
+  padding: clamp(1.25rem, 5%, 2rem);
+  background: var(--era-accent);
+  color: var(--era-ground);
+  font-family: var(--era-face);
+  font-stretch: var(--era-stretch);
+}
+.poster-category {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: var(--era-case);
+}
+.poster-body {
+  align-self: end;
+  display: grid;
+  gap: 0.9rem;
+}
+.poster-headline {
+  margin: 0;
+  font-size: clamp(1.9rem, 5.5vw, 2.9rem);
+  line-height: 0.95;
+  font-weight: var(--era-weight);
+  letter-spacing: var(--era-tracking);
+  text-transform: var(--era-case);
+  text-wrap: balance;
+}
+.poster-line {
+  font-size: 0.95rem;
+  line-height: 1.35;
+  max-width: 30ch;
+}
+.poster-foot {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--era-ground) 45%, var(--era-accent));
+}
+.poster-mark {
+  font-size: 1.05rem;
+  font-weight: var(--era-weight);
+  letter-spacing: var(--era-tracking);
+}
+.poster-address {
+  font-size: 0.72rem;
+  color: color-mix(in srgb, var(--era-ground) 80%, var(--era-accent));
+}
+.poster-code {
+  width: 4.75rem;
+  height: 4.75rem;
+  flex: none;
+  display: block;
+}
+.campaigns {
+  display: grid;
+  gap: calc(var(--space) * 2);
+}
+
+/* Evidence: a sprint's captured screens, in a plain grid. */
+.evidence-screens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: calc(var(--space) * 0.5);
+}
+.evidence-screen {
+  margin: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+.evidence-screen img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: top;
+  display: block;
+  border-radius: var(--era-radius);
+  background: var(--era-fill);
+}
+.evidence-screen figcaption {
+  font-size: 0.8rem;
+  color: var(--ink-30);
+}
+.evidence-log {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+.evidence-log li {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 1rem;
+}
+.evidence-log time {
+  color: var(--ink-30);
+}

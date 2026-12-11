@@ -66,7 +66,7 @@ test("an answer that breaks a rule is sent back once, then the sprint is not pla
     usage: {},
     async call({ task, ctx }) {
       if (task === "research") return "It's fine.";
-      if (task === "nominate" || task === "identity") return rehearse(task, ctx);
+      if (task === "nominate" || task === "identity" || task === "campaign") return rehearse(task, ctx);
       calls += 1;
       return { prd: {}, restatement: { statement: "" }, features: [], update: { element_id: ctx.candidates[0].id } };
     },

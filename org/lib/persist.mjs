@@ -97,6 +97,15 @@ export async function savePlan(db, plan) {
       }
     }
 
+    if (plan.campaign) {
+      const c = plan.campaign;
+      await tx.query(
+        `insert into campaigns (era, sprint_number, department, category, category_reason, headline, line, placement, url)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+        [c.era, n, c.department, c.category, c.category_reason, c.headline, c.line, c.placement, c.url],
+      );
+    }
+
     if (plan.announcement) {
       const a = plan.announcement;
       await tx.query(

@@ -37,6 +37,7 @@ const PARTS = {
   staff: `select name, department, title, joined_sprint from staff order by joined_sprint, name`,
   roleModels: `select era, sprint_number, name, mission, practices from role_models order by era`,
   customers: `select era, sprint_number, set_by, direction, segment, name, role, problem from customers order by era`,
+  campaigns: `select era, sprint_number, category, headline, line, placement from campaigns order by era`,
   restatements: `select sprint_number, department, statement, name from restatements order by sprint_number`,
 };
 
@@ -158,6 +159,19 @@ export function recordPages(r) {
         `Our customer now: ${current.segment}, with ${current.name} standing for them (era ${current.era}). We still build for every customer before them.`,
         ...r.customers.map(
           (c) => `- Era ${c.era}, set in Sprint ${c.sprint_number}, ${how[c.direction] ?? c.set_by}: ${c.segment}. ${c.name}: ${c.role} ${c.problem}`,
+        ),
+      ].join("\n"),
+    });
+  }
+
+  if (r.campaigns?.length) {
+    const current = r.campaigns.at(-1);
+    pages.push({
+      title: "Our category and campaigns",
+      text: [
+        `Our category now: ${current.category} (era ${current.era}). It leads the homepage, and Brand renames it every era.`,
+        ...r.campaigns.map(
+          (c) => `- Era ${c.era}, named in Sprint ${c.sprint_number}: ${c.category}. Poster (${c.placement.toLowerCase()}): "${c.headline}" ${c.line}`,
         ),
       ].join("\n"),
     });

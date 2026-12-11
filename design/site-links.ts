@@ -18,6 +18,8 @@ export const SITE_MAP: { title: string; links: { href: string; label: string }[]
       { href: "/pricing", label: "Pricing" },
       { href: "/changelog", label: "Changelog" },
       { href: "/roadmap", label: "Roadmap" },
+      { href: "/evidence", label: "Evidence" },
+      { href: "/partners", label: "Partners" },
     ],
   },
   {
@@ -25,6 +27,7 @@ export const SITE_MAP: { title: string; links: { href: string; label: string }[]
     links: [
       { href: "/org", label: "About" },
       { href: "/research", label: "Research" },
+      { href: "/campaigns", label: "Campaigns" },
       { href: "/status", label: "Status" },
     ],
   },

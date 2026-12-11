@@ -2,6 +2,7 @@
 
 import { COMPANY, PRODUCT, persona, roleModelBlock } from "./company.mjs";
 import { customerBlock } from "../customer.mjs";
+import { categoryBlock } from "../campaign.mjs";
 import { DEPARTMENTS } from "../departments.mjs";
 import { essenceLimit } from "../restatement.mjs";
 
@@ -52,7 +53,7 @@ export function planMessage(ctx) {
 Lead (the byline; do not invent another): ${ctx.lead.name}, ${ctx.lead.title}. ${ctx.lead.bio}
 Previous sprint's lead: ${ctx.previousLead || "none"}
 Joined the company this sprint: ${ctx.hires?.length ? ctx.hires.map((h) => `${h.name}, ${h.title} (${h.department})`).join("; ") : "no one"}
-${ctx.roleModel ? `\n${roleModelBlock(ctx.roleModel)}\nPlan in its spirit: at least one new feature puts one of these practices to work.\n` : ""}${ctx.customer ? `\n${customerBlock(ctx.customer, ctx.customers)}\nPlan for them: the PRD's problem is a problem our customer this era has, and every new feature serves them.\n` : ""}
+${ctx.roleModel ? `\n${roleModelBlock(ctx.roleModel)}\nPlan in its spirit: at least one new feature puts one of these practices to work.\n` : ""}${ctx.customer ? `\n${customerBlock(ctx.customer, ctx.customers)}\nPlan for them: the PRD's problem is a problem our customer this era has, and every new feature serves them.\n` : ""}${ctx.campaign ? `\n${categoryBlock(ctx.campaign, ctx.campaigns)}\nPlan as the leader of this category.\n` : ""}
 The vision, as written on the first day: "${ctx.vision}"
 ${restatementRule(ctx.department, ctx.sprintNumber, ctx.brandSaysYes)}
 ${d.name}'s earlier statements, oldest first:

@@ -3,6 +3,7 @@ import { getSprintCount } from "@/lib/product-metrics";
 import { Card, Cards, Layer, Line, More, Reveal, Scene, Section, eraForSprint } from "@/design";
 import { ReleaseList, RunView, SprintList, TaskList, ViewHead, Workspace } from "./components/Workspace";
 import { readTasks, readWorkspace } from "./components/workspace-data";
+import { getCampaigns } from "@/lib/spine";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,17 @@ async function currentSprint(): Promise<number> {
     return await getSprintCount();
   } catch {
     return 0;
+  }
+}
+
+// The category Brand has named for the product this era (its era's, else the
+// latest before it), as it leads the hero; none before the first campaign.
+async function category(era: number): Promise<string | null> {
+  try {
+    const named = (await getCampaigns()).filter((c) => c.era <= era).at(-1)?.category;
+    return named ? named.charAt(0).toUpperCase() + named.slice(1) : null;
+  } catch {
+    return null;
   }
 }
 
@@ -23,14 +35,15 @@ export default async function Home() {
   const [sprint, { items, runs }] = await Promise.all([currentSprint(), readWorkspace()]);
   const era = eraForSprint(sprint);
   const run = runs[0] ?? null;
-  const tasks = await readTasks(run?.number ?? null);
+  const [tasks, named] = await Promise.all([readTasks(run?.number ?? null), category(era.n)]);
 
   return (
     <main className="pad home">
       <Scene className="hero home-hero">
         <Layer depth={0.2}>
+          {/* The category Brand names each era leads the hero, above the line. */}
           <p data-element="home.eyebrow" className="eyebrow">
-            Open beta · Free to use
+            {named ? `${named} · Open beta` : "Open beta · Free to use"}
           </p>
           {/* The headline is the line itself, in the current ink. */}
           <h1 data-element="home.headline" className="declarative home-headline">
