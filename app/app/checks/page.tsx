@@ -33,14 +33,10 @@ export default async function Checks() {
               data-element={`checks.sprint-${r.number}`}
               meta={String(r.checks)}
               title={`Sprint ${r.number}${r.number === latest ? " (current)" : ""}`}
-              aside={
-                <span className="plane">
-                  {r.moved.length ? `Moved on: ${r.moved.join(", ")}` : "Nothing moved on"}
-                  {r.number === latest ? <Badge tone="live">Current</Badge> : null}
-                </span>
-              }
+              aside={r.number === latest ? <Badge tone="live">Current</Badge> : null}
             >
-              {r.checks === 1 ? "1 check" : `${r.checks} checks`}
+              <p>{r.checks === 1 ? "1 check" : `${r.checks} checks`}</p>
+              <p>{r.moved.length ? `Moved on: ${r.moved.join(", ")}` : "Nothing moved on"}</p>
             </Row>
           ))}
         </Rows>
