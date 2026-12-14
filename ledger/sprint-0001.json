@@ -2,20 +2,20 @@
   "sprint": 1,
   "tag": "sprint-0001",
   "era": 1,
-  "recorded_at": "2026-12-14T17:51:38.326Z",
+  "recorded_at": "2026-12-14T19:33:28.928Z",
   "site": "http://127.0.0.1:3000",
   "totals": {
-    "routes": 40,
+    "routes": 39,
     "depth": 2,
-    "flows": 23,
+    "flows": 22,
     "unlinked": 3,
     "features": 6,
     "actions": 2,
-    "elements": 186,
-    "reversals": 3,
-    "changed": 40,
-    "ink": 0.381,
-    "height": 77520
+    "elements": 178,
+    "reversals": 4,
+    "changed": 39,
+    "ink": 0.374,
+    "height": 76081
   },
   "pages": [
     {
@@ -171,7 +171,7 @@
           "kind": "pdf",
           "route": "/",
           "name": "sprint-0001-home.pdf",
-          "sha256": "84c4932e743af2726b8f90d9f94acca2fa3f95bd8eacef73698bd68aca02dee1",
+          "sha256": "a93be68e386825df7fd6177bb88e73a1fcaf1299f63e939582b10d887efa9874",
           "bytes": 368706,
           "sprint": 1
         },
@@ -254,7 +254,7 @@
           "kind": "pdf",
           "route": "/app",
           "name": "sprint-0001-app.pdf",
-          "sha256": "8cb26811007c22513b9fda5f9039ed25e5cc433531a540982b50e9fe8e7977a4",
+          "sha256": "5da5d5f07b30bcef22b92486eee45a7e2005147f48439fbcc67072766fc56ba8",
           "bytes": 285204,
           "sprint": 1
         }
@@ -264,19 +264,19 @@
       "route": "/app/ahead",
       "depth": 2,
       "linked_from": "/roadmap",
-      "html_sha256": "c390f61fb3b35951006100bb10468e1676046471216de968bad3b0522e599943",
+      "html_sha256": "47828ab8bfb76b8585cf3cdd14aea78208fc987c185af3c82baad67627962026",
       "changed": true,
       "archive": "/archive/sprint-0001/app/ahead",
-      "height": 3383,
+      "height": 3273,
       "reversals": 0,
       "action": false,
-      "ink": 0.757,
+      "ink": 0.752,
       "elements": [
         {
           "id": "ahead.page",
           "label": null,
           "first_screen": true,
-          "ink": 0.741,
+          "ink": 0.734,
           "reach": 0.942
         },
         {
@@ -290,15 +290,22 @@
           "id": "ahead.columns",
           "label": null,
           "first_screen": true,
-          "ink": 0.965,
+          "ink": 0.964,
           "reach": 0.482
         },
         {
           "id": "ahead.planned",
           "label": null,
           "first_screen": true,
-          "ink": 0.992,
+          "ink": 0.991,
           "reach": 0.237
+        },
+        {
+          "id": "ahead.R-0015",
+          "label": null,
+          "first_screen": true,
+          "ink": 0.964,
+          "reach": 0.048
         },
         {
           "id": "ahead.built",
@@ -413,24 +420,17 @@
           "reach": 0
         },
         {
-          "id": "ahead.R-0015",
-          "label": null,
-          "first_screen": false,
-          "ink": 0.964,
-          "reach": 0
-        },
-        {
           "id": "ahead.R-0016",
           "label": null,
           "first_screen": false,
-          "ink": 0.963,
+          "ink": 0.964,
           "reach": 0
         },
         {
           "id": "ahead.R-0017",
           "label": null,
           "first_screen": false,
-          "ink": 0.964,
+          "ink": 0.963,
           "reach": 0
         },
         {
@@ -444,14 +444,14 @@
           "id": "ahead.R-0019",
           "label": null,
           "first_screen": false,
-          "ink": 0.963,
+          "ink": 0.964,
           "reach": 0
         },
         {
           "id": "ahead.R-0020",
           "label": null,
           "first_screen": false,
-          "ink": 0.964,
+          "ink": 0.963,
           "reach": 0
         },
         {
@@ -465,7 +465,7 @@
           "id": "ahead.more",
           "label": null,
           "first_screen": false,
-          "ink": 0.147,
+          "ink": 0.133,
           "reach": 0
         }
       ],
@@ -474,141 +474,24 @@
           "kind": "png",
           "route": "/app/ahead",
           "name": "sprint-0001-app_ahead.png",
-          "sha256": "eb5402d7ff43a56e1d69813afc0fbfcf690fbaf5cec371dd9429aa03f390e3bf",
-          "bytes": 369157,
+          "sha256": "93502641a15a15187a0d557b60034d7f9964f6f33059f7b2e84e25bf3998a1de",
+          "bytes": 364058,
           "sprint": 1
         },
         {
           "kind": "view",
           "route": "/app/ahead",
           "name": "sprint-0001-app_ahead-view.jpg",
-          "sha256": "c19891f9efe9785e544d9224d3641d8855b5b4a716174dbaa3bf923593f31641",
-          "bytes": 57612,
+          "sha256": "4aa8ba40f7fa13a495b019333667c99ffca39702f7ebb0721fcfad709f61196d",
+          "bytes": 59906,
           "sprint": 1
         },
         {
           "kind": "pdf",
           "route": "/app/ahead",
           "name": "sprint-0001-app_ahead.pdf",
-          "sha256": "7070492d1246b99adb8c50d71d3bd3626856931bde55e70e71c10479549508c2",
-          "bytes": 179072,
-          "sprint": 1
-        }
-      ]
-    },
-    {
-      "route": "/app/answers",
-      "depth": 2,
-      "linked_from": "/roadmap",
-      "html_sha256": "8732e1815b994e0abb17ef89f931adbd6de2bac46b60850f17edc6dab925a705",
-      "changed": true,
-      "archive": "/archive/sprint-0001/app/answers",
-      "height": 1634,
-      "reversals": 0,
-      "action": false,
-      "ink": 0.578,
-      "elements": [
-        {
-          "id": "answers.page",
-          "label": null,
-          "first_screen": true,
-          "ink": 0.483,
-          "reach": 0.942
-        },
-        {
-          "id": "answers.head",
-          "label": null,
-          "first_screen": true,
-          "ink": 0.068,
-          "reach": 0.21
-        },
-        {
-          "id": "answers.list",
-          "label": null,
-          "first_screen": true,
-          "ink": 0.803,
-          "reach": 0.565
-        },
-        {
-          "id": "answers.q1",
-          "label": null,
-          "first_screen": true,
-          "ink": 0.981,
-          "reach": 0.093
-        },
-        {
-          "id": "answers.q2",
-          "label": null,
-          "first_screen": true,
-          "ink": 0.981,
-          "reach": 0.093
-        },
-        {
-          "id": "answers.q3",
-          "label": null,
-          "first_screen": true,
-          "ink": 0.981,
-          "reach": 0.093
-        },
-        {
-          "id": "answers.q4",
-          "label": null,
-          "first_screen": true,
-          "ink": 0.981,
-          "reach": 0.093
-        },
-        {
-          "id": "answers.q5",
-          "label": null,
-          "first_screen": true,
-          "ink": 0.981,
-          "reach": 0.037
-        },
-        {
-          "id": "answers.q6",
-          "label": null,
-          "first_screen": true,
-          "ink": 0.981,
-          "reach": 0.037
-        },
-        {
-          "id": "answers.q7",
-          "label": null,
-          "first_screen": true,
-          "ink": 0.981,
-          "reach": 0.037
-        },
-        {
-          "id": "answers.back",
-          "label": null,
-          "first_screen": false,
-          "ink": 0.046,
-          "reach": 0
-        }
-      ],
-      "files": [
-        {
-          "kind": "png",
-          "route": "/app/answers",
-          "name": "sprint-0001-app_answers.png",
-          "sha256": "4aa6483d418d609dbe256712607ec559a3136b12d9e9c31c666b5c5299c2e009",
-          "bytes": 367628,
-          "sprint": 1
-        },
-        {
-          "kind": "view",
-          "route": "/app/answers",
-          "name": "sprint-0001-app_answers-view.jpg",
-          "sha256": "7af33210ea871b0e36833415c35de05444f90d2626097933bed7d1c65cc45b32",
-          "bytes": 106328,
-          "sprint": 1
-        },
-        {
-          "kind": "pdf",
-          "route": "/app/answers",
-          "name": "sprint-0001-app_answers.pdf",
-          "sha256": "c290801786782facc25b301d8bf580e79369d63db049bcba51cd1ba654a4a02f",
-          "bytes": 130521,
+          "sha256": "0fee192b4d68237d8e4cbc6764753156f14d46ed6b15552af469cd739fa666e4",
+          "bytes": 181331,
           "sprint": 1
         }
       ]
@@ -617,13 +500,13 @@
       "route": "/app/checks",
       "depth": 2,
       "linked_from": "/roadmap",
-      "html_sha256": "d423ba6871115fe2f62f47e5c6c02bbfaadf93334dee3f956f06596851afc8e8",
+      "html_sha256": "ae95f690df70553072029f56e017c8ae2dc7d7604fc886524851addcb5a81cc6",
       "changed": true,
       "archive": "/archive/sprint-0001/app/checks",
       "height": 1037,
       "reversals": 0,
       "action": false,
-      "ink": 0.362,
+      "ink": 0.363,
       "elements": [
         {
           "id": "checks.page",
@@ -643,14 +526,14 @@
           "id": "checks.list",
           "label": null,
           "first_screen": true,
-          "ink": 0.025,
+          "ink": 0.026,
           "reach": 0.136
         },
         {
           "id": "checks.sprint-1",
           "label": null,
           "first_screen": true,
-          "ink": 0.025,
+          "ink": 0.026,
           "reach": 0.135
         }
       ],
@@ -659,24 +542,24 @@
           "kind": "png",
           "route": "/app/checks",
           "name": "sprint-0001-app_checks.png",
-          "sha256": "d4fc1c7511b8143a304476d4af5e4dabb8ffb08e06fc88641705095067dcec3b",
-          "bytes": 132949,
+          "sha256": "68c3d942fa7b2c466afe39d85a2dd344bc7a0fda3f32fbabd20c7dbbc6d50431",
+          "bytes": 133994,
           "sprint": 1
         },
         {
           "kind": "view",
           "route": "/app/checks",
           "name": "sprint-0001-app_checks-view.jpg",
-          "sha256": "8302a5f83a3a4ba953261a798648ade0fdac6cf45c1b85568ae05e3cb5d84ee1",
-          "bytes": 54218,
+          "sha256": "db1182236f12dc27ccaa1f16ec56c68a9a10ae678246335aef84f7f0da7e8303",
+          "bytes": 54560,
           "sprint": 1
         },
         {
           "kind": "pdf",
           "route": "/app/checks",
           "name": "sprint-0001-app_checks.pdf",
-          "sha256": "9ec3766e643e1aa7190e0739c97e857c100e74288c105bbfb2780dcc2f76af7c",
-          "bytes": 114963,
+          "sha256": "1855ea99c6104c5dcd7b2536a88a4295700e9fac2c93a9efb6b19382ea18e6bc",
+          "bytes": 115889,
           "sprint": 1
         }
       ]
@@ -736,7 +619,7 @@
           "kind": "pdf",
           "route": "/app/core",
           "name": "sprint-0001-app_core.pdf",
-          "sha256": "a6fa8b08939279ea4b5b6aa4e73cc1298e7d6fc1f8d1461149fe1ad099429e0f",
+          "sha256": "a7eea4fe38f1a17c356eceb4649558ffe48df3e736d7a6cd79a15178e2f6e0b1",
           "bytes": 109173,
           "sprint": 1
         }
@@ -746,20 +629,20 @@
       "route": "/app/cuts",
       "depth": 2,
       "linked_from": "/roadmap",
-      "html_sha256": "9b4109f15a42a1c293502086a038b06dc09b27f1e8fdb3045935743bf11bbb9c",
+      "html_sha256": "7537fb098296297108973903ee3e5dd2a1567213f810a04f04abe3af21fe0376",
       "changed": true,
       "archive": "/archive/sprint-0001/app/cuts",
-      "height": 914,
+      "height": 1012,
       "reversals": 0,
       "action": false,
-      "ink": 0.484,
+      "ink": 0.432,
       "elements": [
         {
           "id": "cuts.page",
           "label": null,
           "first_screen": true,
-          "ink": 0.189,
-          "reach": 0.583
+          "ink": 0.153,
+          "reach": 0.692
         },
         {
           "id": "cuts.head",
@@ -769,11 +652,25 @@
           "reach": 0.21
         },
         {
+          "id": "cuts.count",
+          "label": null,
+          "first_screen": true,
+          "ink": 0.971,
+          "reach": 0.081
+        },
+        {
           "id": "cuts.list",
           "label": null,
           "first_screen": true,
-          "ink": 0.952,
-          "reach": 0.093
+          "ink": 0.065,
+          "reach": 0.112
+        },
+        {
+          "id": "cuts.item-1",
+          "label": null,
+          "first_screen": true,
+          "ink": 0.048,
+          "reach": 0.111
         }
       ],
       "files": [
@@ -781,24 +678,24 @@
           "kind": "png",
           "route": "/app/cuts",
           "name": "sprint-0001-app_cuts.png",
-          "sha256": "8b67b2cb74a2cc881288f40826d20b42fcc5fb70d8e4f9413e6838505848f20f",
-          "bytes": 105844,
+          "sha256": "cae4f57d71865f7b0ef5c3beda2b7db5fb504ae6878fd46a03f1a78426ff8229",
+          "bytes": 120845,
           "sprint": 1
         },
         {
           "kind": "view",
           "route": "/app/cuts",
           "name": "sprint-0001-app_cuts-view.jpg",
-          "sha256": "40c7bfd0badf31655cb76b393f2fd79bbd9cf3e484389a719c7997b942911dab",
-          "bytes": 44410,
+          "sha256": "95e9a68a496d9d44313081cffd8d8b6ec541657602a92748aa5b65b176ec2934",
+          "bytes": 48598,
           "sprint": 1
         },
         {
           "kind": "pdf",
           "route": "/app/cuts",
           "name": "sprint-0001-app_cuts.pdf",
-          "sha256": "05ad70ddc8c81385b4ee64deb2efc524e161f9c2fd8805f1bc1c2c927f090cd0",
-          "bytes": 95505,
+          "sha256": "b80a3ce66783fb348da3bcbeda31b0b9c1b26a9ab17f1fbc0eb5f954ee979d85",
+          "bytes": 123773,
           "sprint": 1
         }
       ]
@@ -865,7 +762,7 @@
           "kind": "pdf",
           "route": "/app/decisions",
           "name": "sprint-0001-app_decisions.pdf",
-          "sha256": "9c47aebf1fa644c1e6d6806d97286d03ee9762c2eed14a01b7ba2746ea27193a",
+          "sha256": "f213a31d2e4202f45f4fcb120e604f79e6ee98acd348e662fa9b672284281bc9",
           "bytes": 107523,
           "sprint": 1
         }
@@ -875,7 +772,7 @@
       "route": "/app/feedback",
       "depth": 2,
       "linked_from": "/roadmap",
-      "html_sha256": "c542064058fd995796f2c3af4cc8cb0d0efe899832fea9fa88ddd96571cb52ca",
+      "html_sha256": "0fe796a5580061cea943c401de6db6910479bb520f3eabe837854c5d631b2fa4",
       "changed": true,
       "archive": "/archive/sprint-0001/app/feedback",
       "height": 1301,
@@ -910,24 +807,24 @@
           "kind": "png",
           "route": "/app/feedback",
           "name": "sprint-0001-app_feedback.png",
-          "sha256": "f4bf4b90285310fb2673d1c10484038a7a7970b16629e9ad75057e9a28af44ab",
-          "bytes": 145452,
+          "sha256": "a067e1ed3270c26f701671a641b6c0defe30276ff4aef61339a9744379e48c19",
+          "bytes": 144595,
           "sprint": 1
         },
         {
           "kind": "view",
           "route": "/app/feedback",
           "name": "sprint-0001-app_feedback-view.jpg",
-          "sha256": "1b4901221b6bda9c5de4fb9d5ab4382adfa414c053934d370130b9bb5e1aac27",
-          "bytes": 48503,
+          "sha256": "a07d81af82366f74bfcf28a338cf1312bf1cda7182628bc4e538d3b9d1e1b77f",
+          "bytes": 48417,
           "sprint": 1
         },
         {
           "kind": "pdf",
           "route": "/app/feedback",
           "name": "sprint-0001-app_feedback.pdf",
-          "sha256": "b7d967ae7f84ca3b70cdb84dd4d3eab1fbe0e495d8c72199130d508107bbdf41",
-          "bytes": 116931,
+          "sha256": "b1a7475f05191a4ee7cd18ae8243a73d63cff299e521244d80679ac6dbb41133",
+          "bytes": 116666,
           "sprint": 1
         }
       ],
@@ -940,7 +837,7 @@
       "route": "/app/friday",
       "depth": 2,
       "linked_from": "/roadmap",
-      "html_sha256": "63ee2906c723e295a5d5590ab485a6235734e1bd9ffd52782eabd4ef1f58f450",
+      "html_sha256": "6f162afe3f0c60b4f8b16ea3abe8b5e78f0681cc429edd43e4b255d1f75aeb1e",
       "changed": true,
       "archive": "/archive/sprint-0001/app/friday",
       "height": 1135,
@@ -996,24 +893,24 @@
           "kind": "png",
           "route": "/app/friday",
           "name": "sprint-0001-app_friday.png",
-          "sha256": "a513d2dab8edb33922554c188c593b6525cbd1578765992af6368cf22e615a9e",
-          "bytes": 130594,
+          "sha256": "b8211a8de715f8992154163d6cf61384608a8df3d6d9be599acda7cae6ee5cb1",
+          "bytes": 133545,
           "sprint": 1
         },
         {
           "kind": "view",
           "route": "/app/friday",
           "name": "sprint-0001-app_friday-view.jpg",
-          "sha256": "36fd71544a0aecf441c73467d028e6cf5f415ab0d48c3a761bde937c12bb71d8",
-          "bytes": 49858,
+          "sha256": "4a55b976a15f6c29c314a5a6c48d399819b910983974581011a3aa25227d29ae",
+          "bytes": 50448,
           "sprint": 1
         },
         {
           "kind": "pdf",
           "route": "/app/friday",
           "name": "sprint-0001-app_friday.pdf",
-          "sha256": "7ef409a24d81a1a4a8554a089bd7da85e1abb173530eca8e6290678d3b971a6d",
-          "bytes": 109051,
+          "sha256": "0c633397a5ee9e9e59d1fed3612cc7b8ee21aac46585ea7073dc4b6575e5f264",
+          "bytes": 116014,
           "sprint": 1
         }
       ]
@@ -1022,7 +919,7 @@
       "route": "/app/glance",
       "depth": 2,
       "linked_from": "/roadmap",
-      "html_sha256": "f8ae213d962aceead64bfe4b07dd54c4f5d0385c854d37109f81f961f9b1d736",
+      "html_sha256": "b483ae147a5cd6911c6aa61f0c5d8e699ca0fde2cf5a27a11aac9619f7e8414e",
       "changed": true,
       "archive": "/archive/sprint-0001/app/glance",
       "height": 1545,
@@ -1076,7 +973,7 @@
           "id": "glance.visits",
           "label": null,
           "first_screen": true,
-          "ink": 0.013,
+          "ink": 0.015,
           "reach": 0.149
         },
         {
@@ -1092,24 +989,24 @@
           "kind": "png",
           "route": "/app/glance",
           "name": "sprint-0001-app_glance.png",
-          "sha256": "75431373f59c177426d3a67e69a7b4c530bc4fc410b2e9515f945af76e5f283f",
-          "bytes": 136646,
+          "sha256": "d00b685c0f1b5e9bd9ff73a1b81ed140373c1f3445f1fca2afe79caafd9dd8ad",
+          "bytes": 137234,
           "sprint": 1
         },
         {
           "kind": "view",
           "route": "/app/glance",
           "name": "sprint-0001-app_glance-view.jpg",
-          "sha256": "fa835a09a5de89ae92595e7d5b63741ea50575bd70cb3f32f8b8c13a54226be3",
-          "bytes": 37557,
+          "sha256": "61fc09daed1fa74ecc3b6183e0237e59bca9eff7902bd9b1d4437c8056c284fc",
+          "bytes": 37621,
           "sprint": 1
         },
         {
           "kind": "pdf",
           "route": "/app/glance",
           "name": "sprint-0001-app_glance.pdf",
-          "sha256": "e23779ded40cc43b42fe752898d413d7337f792afe09b74e901a61be8ea423ec",
-          "bytes": 96123,
+          "sha256": "e8321a258b2fd9e340513cfbb3f612220fb932094e9487ab9b5bb4159f13cd2f",
+          "bytes": 96164,
           "sprint": 1
         }
       ]
@@ -1246,7 +1143,7 @@
           "kind": "pdf",
           "route": "/app/glossary",
           "name": "sprint-0001-app_glossary.pdf",
-          "sha256": "8aa96b7d349f579785476acaa07089177d02b22356351c328a31eb13c8eee1a5",
+          "sha256": "c149043db8c721119c32c4e465109d5d3789632eeaa1a7966bdb9f5c882bbbff",
           "bytes": 125377,
           "sprint": 1
         }
@@ -1256,7 +1153,7 @@
       "route": "/app/next",
       "depth": 2,
       "linked_from": "/roadmap",
-      "html_sha256": "2577018ddbdb85077ae0aabca8754b5777379eab8ab455e55b1b13e2098c7c65",
+      "html_sha256": "baf8dc4e092079a75a44f873c11f8804a6d2c2b74bd8d531003b4898a5e62f89",
       "changed": true,
       "archive": "/archive/sprint-0001/app/next",
       "height": 1266,
@@ -1291,24 +1188,24 @@
           "kind": "png",
           "route": "/app/next",
           "name": "sprint-0001-app_next.png",
-          "sha256": "ce1c88e909659aecc15cb44a290a10f34f36a7825f6bfef0d5e57a4e599e79e4",
-          "bytes": 176091,
+          "sha256": "095261bb14f90493f6983ce17ff55280b56c14e16b617c925542cd20cbe6fb1c",
+          "bytes": 175250,
           "sprint": 1
         },
         {
           "kind": "view",
           "route": "/app/next",
           "name": "sprint-0001-app_next-view.jpg",
-          "sha256": "64e02d56f4fbb90183119efbe3bd27e42da17a78eeec30a06929a2cf2a2e06f7",
-          "bytes": 68489,
+          "sha256": "1ab21040f11d63e748a6526e5f1ad154fed9c5e3790f8e4ef5305981cc2d648c",
+          "bytes": 68330,
           "sprint": 1
         },
         {
           "kind": "pdf",
           "route": "/app/next",
           "name": "sprint-0001-app_next.pdf",
-          "sha256": "8b6ad9f3529b3868f7976f1b7d2555bf1c22590eaa65df87c258aca2db23df74",
-          "bytes": 126892,
+          "sha256": "b5e86b18f85629910e8a7e367947d201cc7f9117011de6adf9f365ae6a0777ab",
+          "bytes": 126627,
           "sprint": 1
         }
       ],
@@ -1321,7 +1218,7 @@
       "route": "/app/numbers",
       "depth": 2,
       "linked_from": "/roadmap",
-      "html_sha256": "73fbedd5d206a308a9e19065832892ac118996eef0a8bf31438dfa6db91ec98d",
+      "html_sha256": "c6dc89225b966e62016f6f98ce255f7e10938397ab98991a33ad4b626963f84a",
       "changed": true,
       "archive": "/archive/sprint-0001/app/numbers",
       "height": 1578,
@@ -1382,7 +1279,7 @@
           "id": "numbers.visits",
           "label": null,
           "first_screen": true,
-          "ink": 0.05,
+          "ink": 0.051,
           "reach": 0.014
         },
         {
@@ -1398,8 +1295,8 @@
           "kind": "png",
           "route": "/app/numbers",
           "name": "sprint-0001-app_numbers.png",
-          "sha256": "da553ea3a6fe49f59727670f49e20804d7ae79d66dc6b60d597edde3416c28e1",
-          "bytes": 206577,
+          "sha256": "ee6184f532c40169860f1b64d71462f27947987fd856fe9f4619e7de2fb76208",
+          "bytes": 206571,
           "sprint": 1
         },
         {
@@ -1414,8 +1311,8 @@
           "kind": "pdf",
           "route": "/app/numbers",
           "name": "sprint-0001-app_numbers.pdf",
-          "sha256": "a1240784d48abf7d29e59e7dd78d490e016f7c0448cdf9e64e53e7c2f6465388",
-          "bytes": 126161,
+          "sha256": "e6f6244c0a87098b390e3bcc0b202cf592e0c8757cca01fbf1781705366fbd83",
+          "bytes": 126188,
           "sprint": 1
         }
       ]
@@ -1468,7 +1365,7 @@
           "kind": "pdf",
           "route": "/app/releases/latest",
           "name": "sprint-0001-app_releases_latest.pdf",
-          "sha256": "a555bc0c6e36a94bf49030651f609eb1effbe096c4bdf62adeed3ea3a6a807ae",
+          "sha256": "fa72a3539ebd6e6fc3de28b5e5fcb9dabc4aa8afed46b518a7b338679a258096",
           "bytes": 83891,
           "sprint": 1
         }
@@ -1478,7 +1375,7 @@
       "route": "/app/reuse",
       "depth": 2,
       "linked_from": "/roadmap",
-      "html_sha256": "947cb1977936cb0154935c38d84d3c5cecd620ff4609adf4d90ee01b89901f28",
+      "html_sha256": "cd3c0f281d110bc67a2af855ccd69937ce04ae57179272e69f7f67321d926e5c",
       "changed": true,
       "archive": "/archive/sprint-0001/app/reuse",
       "height": 2413,
@@ -1527,24 +1424,24 @@
           "kind": "png",
           "route": "/app/reuse",
           "name": "sprint-0001-app_reuse.png",
-          "sha256": "a9b4f296ad9239fef33a5c0cb3950abac3eb2548ea336aeeb91cf9a3c59cac31",
-          "bytes": 387186,
+          "sha256": "a97771553ad9340eddfcd85bd6ab4647f9db7ffa1e7d2a407127210d42e41203",
+          "bytes": 386821,
           "sprint": 1
         },
         {
           "kind": "view",
           "route": "/app/reuse",
           "name": "sprint-0001-app_reuse-view.jpg",
-          "sha256": "b65e754c20bc59ac38bc4d0fc27ccc196059f8045fd0a98707992e8645afb3a7",
-          "bytes": 85307,
+          "sha256": "14fc99d3c22ed6ef27f8aa3f83ddc439b1ef694339de735e5ea05f8c81968f93",
+          "bytes": 85302,
           "sprint": 1
         },
         {
           "kind": "pdf",
           "route": "/app/reuse",
           "name": "sprint-0001-app_reuse.pdf",
-          "sha256": "6445861f6e4295c49ff5ef4e99e47694915be7ca1e95610e60d4683577660f11",
-          "bytes": 143913,
+          "sha256": "b00de52fce4119c8be16c974187df545acdf7b2a46b53ed21ddb248a570dcc86",
+          "bytes": 143476,
           "sprint": 1
         }
       ]
@@ -1625,7 +1522,7 @@
           "kind": "pdf",
           "route": "/app/sprints/timeline",
           "name": "sprint-0001-app_sprints_timeline.pdf",
-          "sha256": "fafa5f62e3b080df62d7ae30bc7487dcc3cfabc02139856c54a6d74034a0f20c",
+          "sha256": "69a0b7607bfd4862505e184ef6389768fef4397baf886ae92380019332660d09",
           "bytes": 115122,
           "sprint": 1
         }
@@ -1714,7 +1611,7 @@
           "kind": "pdf",
           "route": "/app/stages",
           "name": "sprint-0001-app_stages.pdf",
-          "sha256": "519f5b0ec14c45399e53924fcea29f64276969bced4756586701f9cf33149e39",
+          "sha256": "b72cc944d90861a229314077eaea4e076e9d5b1c273131bfc468bbf8eae3fcf9",
           "bytes": 122430,
           "sprint": 1
         }
@@ -1796,7 +1693,7 @@
           "kind": "pdf",
           "route": "/app/start",
           "name": "sprint-0001-app_start.pdf",
-          "sha256": "c9343ec279a18a4d3c6ed71882b79a003e497ba44af8b70ff8f937f0ceb114cf",
+          "sha256": "3dfcf3c1b299d717b19d671adb09d382e74a5376ec62cfd85764da6c6c440ab2",
           "bytes": 141485,
           "sprint": 1
         }
@@ -2004,7 +1901,7 @@
           "kind": "pdf",
           "route": "/app/tasks/priority",
           "name": "sprint-0001-app_tasks_priority.pdf",
-          "sha256": "24e1fb201d7c032c214b6ec5298e632883672d540c64963f17518d74c3c9e9cc",
+          "sha256": "8809e17f9d699c30409c3e387f56935bab288ec1eecbf4fcfa36c459c52d34b1",
           "bytes": 123784,
           "sprint": 1
         }
@@ -2065,7 +1962,7 @@
           "kind": "pdf",
           "route": "/app/tests",
           "name": "sprint-0001-app_tests.pdf",
-          "sha256": "380c3a87f5a8b09ccbafbad5ff5fb771b752d19429554c18671c64fef4744f4f",
+          "sha256": "767513726f1b978c1ab5852db67ec7b9096a442811c99fb0c53dc66bc46f40b5",
           "bytes": 94171,
           "sprint": 1
         }
@@ -2133,7 +2030,7 @@
           "kind": "pdf",
           "route": "/app/updates",
           "name": "sprint-0001-app_updates.pdf",
-          "sha256": "300e7017310ea1e5c34997dfad5f84ea0018bb048804c02ca4f4a2e6cc48e8a9",
+          "sha256": "8d628878c2aa0f9fb15855ffe689825e719fb625b757aaa318cf74bb822e2792",
           "bytes": 127820,
           "sprint": 1
         }
@@ -2172,7 +2069,7 @@
           "kind": "pdf",
           "route": "/campaigns",
           "name": "sprint-0001-campaigns.pdf",
-          "sha256": "354b695a00cebf636f38f9fd53a5f00a5cf3fa45c6944110ac0a635dd9149697",
+          "sha256": "d3a9b8eaac6fad8d905924a54baadb1134ed53f88e1543e56ae631a1eec7db96",
           "bytes": 215037,
           "sprint": 1
         }
@@ -2211,7 +2108,7 @@
           "kind": "pdf",
           "route": "/campaigns/1",
           "name": "sprint-0001-campaigns_1.pdf",
-          "sha256": "0697c5031016f13e21cf4896c608566cf836e2c9c549e5c56512dc9e31690d42",
+          "sha256": "ae967e2926ad5b3402502ae8cf05215b2e486d55635fc3d145d631398d298b2d",
           "bytes": 203123,
           "sprint": 1
         }
@@ -2258,7 +2155,7 @@
           "kind": "pdf",
           "route": "/changelog",
           "name": "sprint-0001-changelog.pdf",
-          "sha256": "a9f61113b28899c8616fd66c4778341a2179a722655d6f30f0627d5d90dd5888",
+          "sha256": "b705a05bac3a97a61d9299cd0b2a51294c686bbdab71604cea2bbbb5a147baa7",
           "bytes": 179028,
           "sprint": 1
         }
@@ -2297,7 +2194,7 @@
           "kind": "pdf",
           "route": "/eras",
           "name": "sprint-0001-eras.pdf",
-          "sha256": "3b0ed3450787cf68d3d40b0b60c2d1f697cbc669fd6c71411dae1130eb6f198b",
+          "sha256": "ea2a4962be7df9162a5cd9d9201c165d2eacf6eace7f273b9cfd545f49bb3274",
           "bytes": 188587,
           "sprint": 1
         }
@@ -2336,7 +2233,7 @@
           "kind": "pdf",
           "route": "/evidence",
           "name": "sprint-0001-evidence.pdf",
-          "sha256": "ebdeb1eeb9ccdc1256e6eaaaa91837af3174b2b3aa16369c06696dadbd7e38a3",
+          "sha256": "5bc4dfcbb33459503c2c59360f2fb100aeb0b8830ba9f1e7a91dcc440443f709",
           "bytes": 128972,
           "sprint": 1
         }
@@ -2346,21 +2243,21 @@
       "route": "/evidence/1",
       "depth": 2,
       "linked_from": "/evidence",
-      "html_sha256": "e987f843fc188503beb99dc9a1a48e3b0b7af416d733173bdb21bed188e7cd38",
+      "html_sha256": "05c975211f43c11622fb3d097baf9360ace7135766b9eb01428b88ac6904ac2e",
       "changed": true,
       "archive": "/archive/sprint-0001/evidence/1",
-      "height": 2722,
+      "height": 2835,
       "reversals": 0,
       "action": false,
-      "ink": 0.318,
+      "ink": 0.308,
       "elements": [],
       "files": [
         {
           "kind": "png",
           "route": "/evidence/1",
           "name": "sprint-0001-evidence_1.png",
-          "sha256": "80f59b52cda647fa08be8897adb332847c5750247c427e45cfeae54507c1f8b4",
-          "bytes": 315596,
+          "sha256": "05bc1abd12ef35ad7798ccfe5987a13674385fa064b3f1ad5456460df88f9fe6",
+          "bytes": 355095,
           "sprint": 1
         },
         {
@@ -2375,8 +2272,8 @@
           "kind": "pdf",
           "route": "/evidence/1",
           "name": "sprint-0001-evidence_1.pdf",
-          "sha256": "80a09162d8e8906c86ae9e812c00858d89ae21aa84ad8ffce5e32b69411bcee5",
-          "bytes": 176177,
+          "sha256": "e8cf7ad9a056e09ffbe6081eb1d94ba49e949c35ec0ae08688ae6e05ad42190a",
+          "bytes": 177091,
           "sprint": 1
         }
       ]
@@ -2414,7 +2311,7 @@
           "kind": "pdf",
           "route": "/evolution",
           "name": "sprint-0001-evolution.pdf",
-          "sha256": "0c09b4b671979f4d880453403cb474975fe5ba3f403d4a924e14b9f6b736cb13",
+          "sha256": "5d1c77f4a690e1b8feeba39296258133e4eac4fabe89a5bc85780b97655deff9",
           "bytes": 101318,
           "sprint": 1
         }
@@ -2453,7 +2350,7 @@
           "kind": "pdf",
           "route": "/org",
           "name": "sprint-0001-org.pdf",
-          "sha256": "4c2ce1cfd64c987656cfe3c16579ce613c5918ceb77c14816a1696b1d51c8592",
+          "sha256": "88221f5f9cedae3e7384a49ad759293decba9e9b352c21c05fac8a5ed06a31d3",
           "bytes": 199443,
           "sprint": 1
         }
@@ -2507,7 +2404,7 @@
           "kind": "pdf",
           "route": "/partners",
           "name": "sprint-0001-partners.pdf",
-          "sha256": "74dbe2b872d514fdf38907a228dd4516c76687d2b03f0af41cbc4a3fe8936ea4",
+          "sha256": "99adb1b5a899b1584d5531769dcbc642b195bd6638f1f58f12038601b05dafb2",
           "bytes": 139035,
           "sprint": 1
         }
@@ -2517,37 +2414,45 @@
       "route": "/press",
       "depth": 1,
       "linked_from": "/",
-      "html_sha256": "7ccdf2e0f1e3c5acac5e73dd2d0c898a477b712cbcd54927aa862b6cf50ae3ad",
+      "html_sha256": "30300214f56df44f0a38063e8f53ca7aea487b64fce23e86ebfe2c95b67b2d92",
       "changed": true,
       "archive": "/archive/sprint-0001/press",
-      "height": 2458,
-      "reversals": 0,
+      "height": 2552,
+      "reversals": 1,
       "action": false,
-      "ink": 0.28,
-      "elements": [],
+      "ink": 0.276,
+      "elements": [
+        {
+          "id": "press.moved.1",
+          "label": null,
+          "first_screen": true,
+          "ink": 0.324,
+          "reach": 0.055
+        }
+      ],
       "files": [
         {
           "kind": "png",
           "route": "/press",
           "name": "sprint-0001-press.png",
-          "sha256": "74b2a141bbbaafd28cf6b6f2fe20b1dea4b659c340e7b8590ad41d3f8d0338cb",
-          "bytes": 535852,
+          "sha256": "c219d7cbc87976f643dcb69cf3017b2483c49e64db5a06c24c8f8973c1929cb5",
+          "bytes": 552400,
           "sprint": 1
         },
         {
           "kind": "view",
           "route": "/press",
           "name": "sprint-0001-press-view.jpg",
-          "sha256": "bbf944a0274a1e9ff913f054513ae754e3346a02aad5268534eb0690305f25fd",
-          "bytes": 128091,
+          "sha256": "7a03526123cddf6260b7d0653108430ca9face7fd5ec81f7c88de3b3436ffe55",
+          "bytes": 132270,
           "sprint": 1
         },
         {
           "kind": "pdf",
           "route": "/press",
           "name": "sprint-0001-press.pdf",
-          "sha256": "9d206071953c00c3ace18b62d10d43670e5ded217cbed691cbc998717b86426e",
-          "bytes": 147848,
+          "sha256": "ba022084e47cb832c2f61f184a85e294a23ad66bda8d7f01c1e4584f2078de01",
+          "bytes": 170064,
           "sprint": 1
         }
       ]
@@ -2614,7 +2519,7 @@
           "kind": "pdf",
           "route": "/pricing",
           "name": "sprint-0001-pricing.pdf",
-          "sha256": "a66adcf5034599c5253c9d97f39cf0428eeefd443e013cd03c90693ac10c5a9a",
+          "sha256": "7a87bf973b5dac2ec897fea4c49485170af6037135d0ea05ae6253f337203eae",
           "bytes": 137859,
           "sprint": 1
         }
@@ -2668,7 +2573,7 @@
           "kind": "pdf",
           "route": "/privacy",
           "name": "sprint-0001-privacy.pdf",
-          "sha256": "92e991f389d9b74caf5d59dcb4725b10b87ef06fc4f5b5a1e59b3887dc503b6c",
+          "sha256": "f9f2d1f7ae71935f0bc70c3ca64437bf8a50c033466c89ad934bf05310fba409",
           "bytes": 136967,
           "sprint": 1
         }
@@ -2707,7 +2612,7 @@
           "kind": "pdf",
           "route": "/research",
           "name": "sprint-0001-research.pdf",
-          "sha256": "2800e2edc61a49f60bff3ad44f5ba75a70a3c39a75817961b70063fec7a038b3",
+          "sha256": "c8416359e403ed1574ca0c4fe4294a000731f250fdee0df050a4ca0b9c6fffdf",
           "bytes": 129492,
           "sprint": 1
         }
@@ -2717,7 +2622,7 @@
       "route": "/roadmap",
       "depth": 1,
       "linked_from": "/",
-      "html_sha256": "c3d0498aa1306d133168f40afaffbb420f816be4a180adaad7024b5919a2633c",
+      "html_sha256": "f774a2a58604b7baec873ca7a13526d8307d9e10467266a8c081fb4433020585",
       "changed": true,
       "archive": "/archive/sprint-0001/roadmap",
       "height": 4059,
@@ -2730,8 +2635,8 @@
           "kind": "png",
           "route": "/roadmap",
           "name": "sprint-0001-roadmap.png",
-          "sha256": "9e890e5252383660af93b2059a56d82885df03dd7412cfd3448178a3be644d18",
-          "bytes": 501119,
+          "sha256": "c2e4b809d994e61201008a10ea450fa779c2deb37239350f1aca0678088e729b",
+          "bytes": 502599,
           "sprint": 1
         },
         {
@@ -2746,8 +2651,8 @@
           "kind": "pdf",
           "route": "/roadmap",
           "name": "sprint-0001-roadmap.pdf",
-          "sha256": "39d816f16d3ee473cf1d1bdf61781ab55846db799d4d0197822b1e7cda19cbdc",
-          "bytes": 218493,
+          "sha256": "2518bb0a791161ad017729ef03452c57d2f103b2edb138e40b889e545a1ce084",
+          "bytes": 221767,
           "sprint": 1
         }
       ]
@@ -2756,7 +2661,7 @@
       "route": "/specs",
       "depth": null,
       "linked_from": null,
-      "html_sha256": "f467d8213ad98625f85efc3141d01a6ec8dd24621b670f877ebd1e4b276d1a87",
+      "html_sha256": "24e18244e1fa8883fb5334cd5970ce33997f1d4760df46a1aef414166953b076",
       "changed": true,
       "archive": "/archive/sprint-0001/specs",
       "height": 1248,
@@ -2785,7 +2690,7 @@
           "kind": "pdf",
           "route": "/specs",
           "name": "sprint-0001-specs.pdf",
-          "sha256": "7450a8f15c7a87ba4eee8f2be67267af0cece9ddaf2da66f17dfc28be4eab6d5",
+          "sha256": "1581cb201e43f83bd9e4f87964cd919744dfe990967707ac5cef420fe4a4c513",
           "bytes": 121658,
           "sprint": 1
         }
@@ -2795,7 +2700,7 @@
       "route": "/specs/1",
       "depth": 2,
       "linked_from": "/roadmap",
-      "html_sha256": "deb0f7014ad2f99bc1c3f3fac1b74d12e5ce7ef4aa84fe66666d0cb4f8deb76d",
+      "html_sha256": "c6ea825de1e352223c1b440b2e79620571032a61315302596cd91e96b71f52cc",
       "changed": true,
       "archive": "/archive/sprint-0001/specs/1",
       "height": 6744,
@@ -2824,7 +2729,7 @@
           "kind": "pdf",
           "route": "/specs/1",
           "name": "sprint-0001-specs_1.pdf",
-          "sha256": "4b19e9139b6611c2eecccb85ecfaf03083eeb1dacf598268b44f2312a235d8ab",
+          "sha256": "437bc00313c6357a2fb1d564367072a68c32e9fe3633327cc7d3bdf590454791",
           "bytes": 275080,
           "sprint": 1
         }
@@ -2863,7 +2768,7 @@
           "kind": "pdf",
           "route": "/status",
           "name": "sprint-0001-status.pdf",
-          "sha256": "9f5f3321697d45c2168ba939709e362be824f9faa3a7600e38ea0b9a7fd476e0",
+          "sha256": "d6046aac74eeff55f87381b839b5e311f78d57aef0f3900beffd17c9975c8647",
           "bytes": 130040,
           "sprint": 1
         }
@@ -2917,7 +2822,7 @@
           "kind": "pdf",
           "route": "/terms",
           "name": "sprint-0001-terms.pdf",
-          "sha256": "289460e800af869351fcf987a8f4c7f4834cea9ff11da7c2f843e4870f1389b1",
+          "sha256": "cc26a233e0495db1389c25a92193bbb67892480630aa1bb297a1779eff882aa1",
           "bytes": 135647,
           "sprint": 1
         }
@@ -2945,7 +2850,7 @@
       "kind": "pdf",
       "route": "/",
       "name": "sprint-0001-home.pdf",
-      "sha256": "84c4932e743af2726b8f90d9f94acca2fa3f95bd8eacef73698bd68aca02dee1",
+      "sha256": "a93be68e386825df7fd6177bb88e73a1fcaf1299f63e939582b10d887efa9874",
       "bytes": 368706,
       "sprint": 1
     },
@@ -2977,7 +2882,7 @@
       "kind": "pdf",
       "route": "/app",
       "name": "sprint-0001-app.pdf",
-      "sha256": "8cb26811007c22513b9fda5f9039ed25e5cc433531a540982b50e9fe8e7977a4",
+      "sha256": "5da5d5f07b30bcef22b92486eee45a7e2005147f48439fbcc67072766fc56ba8",
       "bytes": 285204,
       "sprint": 1
     },
@@ -2985,72 +2890,48 @@
       "kind": "png",
       "route": "/app/ahead",
       "name": "sprint-0001-app_ahead.png",
-      "sha256": "eb5402d7ff43a56e1d69813afc0fbfcf690fbaf5cec371dd9429aa03f390e3bf",
-      "bytes": 369157,
+      "sha256": "93502641a15a15187a0d557b60034d7f9964f6f33059f7b2e84e25bf3998a1de",
+      "bytes": 364058,
       "sprint": 1
     },
     {
       "kind": "view",
       "route": "/app/ahead",
       "name": "sprint-0001-app_ahead-view.jpg",
-      "sha256": "c19891f9efe9785e544d9224d3641d8855b5b4a716174dbaa3bf923593f31641",
-      "bytes": 57612,
+      "sha256": "4aa8ba40f7fa13a495b019333667c99ffca39702f7ebb0721fcfad709f61196d",
+      "bytes": 59906,
       "sprint": 1
     },
     {
       "kind": "pdf",
       "route": "/app/ahead",
       "name": "sprint-0001-app_ahead.pdf",
-      "sha256": "7070492d1246b99adb8c50d71d3bd3626856931bde55e70e71c10479549508c2",
-      "bytes": 179072,
-      "sprint": 1
-    },
-    {
-      "kind": "png",
-      "route": "/app/answers",
-      "name": "sprint-0001-app_answers.png",
-      "sha256": "4aa6483d418d609dbe256712607ec559a3136b12d9e9c31c666b5c5299c2e009",
-      "bytes": 367628,
-      "sprint": 1
-    },
-    {
-      "kind": "view",
-      "route": "/app/answers",
-      "name": "sprint-0001-app_answers-view.jpg",
-      "sha256": "7af33210ea871b0e36833415c35de05444f90d2626097933bed7d1c65cc45b32",
-      "bytes": 106328,
-      "sprint": 1
-    },
-    {
-      "kind": "pdf",
-      "route": "/app/answers",
-      "name": "sprint-0001-app_answers.pdf",
-      "sha256": "c290801786782facc25b301d8bf580e79369d63db049bcba51cd1ba654a4a02f",
-      "bytes": 130521,
+      "sha256": "0fee192b4d68237d8e4cbc6764753156f14d46ed6b15552af469cd739fa666e4",
+      "bytes": 181331,
       "sprint": 1
     },
     {
       "kind": "png",
       "route": "/app/checks",
       "name": "sprint-0001-app_checks.png",
-      "sha256": "d4fc1c7511b8143a304476d4af5e4dabb8ffb08e06fc88641705095067dcec3b",
-      "bytes": 132949,
+      "sha256": "68c3d942fa7b2c466afe39d85a2dd344bc7a0fda3f32fbabd20c7dbbc6d50431",
+      "bytes": 133994,
       "sprint": 1
     },
     {
       "kind": "view",
       "route": "/app/checks",
       "name": "sprint-0001-app_checks-view.jpg",
-      "sha256": "8302a5f83a3a4ba953261a798648ade0fdac6cf45c1b85568ae05e3cb5d84ee1",
-      "bytes": 54218,
+      "sha256": "db1182236f12dc27ccaa1f16ec56c68a9a10ae678246335aef84f7f0da7e8303",
+      "bytes": 54560,
       "sprint": 1
     },
     {
       "kind": "pdf",
       "route": "/app/checks",
       "name": "sprint-0001-app_checks.pdf",
-      "sha256": "9ec3766e643e1aa7190e0739c97e857c100e74288c105bbfb2780dcc2f76af7c",
-      "bytes": 114963,
+      "sha256": "1855ea99c6104c5dcd7b2536a88a4295700e9fac2c93a9efb6b19382ea18e6bc",
+      "bytes": 115889,
       "sprint": 1
     },
     {
@@ -3073,7 +2954,7 @@
       "kind": "pdf",
       "route": "/app/core",
       "name": "sprint-0001-app_core.pdf",
-      "sha256": "a6fa8b08939279ea4b5b6aa4e73cc1298e7d6fc1f8d1461149fe1ad099429e0f",
+      "sha256": "a7eea4fe38f1a17c356eceb4649558ffe48df3e736d7a6cd79a15178e2f6e0b1",
       "bytes": 109173,
       "sprint": 1
     },
@@ -3081,24 +2962,24 @@
       "kind": "png",
       "route": "/app/cuts",
       "name": "sprint-0001-app_cuts.png",
-      "sha256": "8b67b2cb74a2cc881288f40826d20b42fcc5fb70d8e4f9413e6838505848f20f",
-      "bytes": 105844,
+      "sha256": "cae4f57d71865f7b0ef5c3beda2b7db5fb504ae6878fd46a03f1a78426ff8229",
+      "bytes": 120845,
       "sprint": 1
     },
     {
       "kind": "view",
       "route": "/app/cuts",
       "name": "sprint-0001-app_cuts-view.jpg",
-      "sha256": "40c7bfd0badf31655cb76b393f2fd79bbd9cf3e484389a719c7997b942911dab",
-      "bytes": 44410,
+      "sha256": "95e9a68a496d9d44313081cffd8d8b6ec541657602a92748aa5b65b176ec2934",
+      "bytes": 48598,
       "sprint": 1
     },
     {
       "kind": "pdf",
       "route": "/app/cuts",
       "name": "sprint-0001-app_cuts.pdf",
-      "sha256": "05ad70ddc8c81385b4ee64deb2efc524e161f9c2fd8805f1bc1c2c927f090cd0",
-      "bytes": 95505,
+      "sha256": "b80a3ce66783fb348da3bcbeda31b0b9c1b26a9ab17f1fbc0eb5f954ee979d85",
+      "bytes": 123773,
       "sprint": 1
     },
     {
@@ -3121,7 +3002,7 @@
       "kind": "pdf",
       "route": "/app/decisions",
       "name": "sprint-0001-app_decisions.pdf",
-      "sha256": "9c47aebf1fa644c1e6d6806d97286d03ee9762c2eed14a01b7ba2746ea27193a",
+      "sha256": "f213a31d2e4202f45f4fcb120e604f79e6ee98acd348e662fa9b672284281bc9",
       "bytes": 107523,
       "sprint": 1
     },
@@ -3129,72 +3010,72 @@
       "kind": "png",
       "route": "/app/feedback",
       "name": "sprint-0001-app_feedback.png",
-      "sha256": "f4bf4b90285310fb2673d1c10484038a7a7970b16629e9ad75057e9a28af44ab",
-      "bytes": 145452,
+      "sha256": "a067e1ed3270c26f701671a641b6c0defe30276ff4aef61339a9744379e48c19",
+      "bytes": 144595,
       "sprint": 1
     },
     {
       "kind": "view",
       "route": "/app/feedback",
       "name": "sprint-0001-app_feedback-view.jpg",
-      "sha256": "1b4901221b6bda9c5de4fb9d5ab4382adfa414c053934d370130b9bb5e1aac27",
-      "bytes": 48503,
+      "sha256": "a07d81af82366f74bfcf28a338cf1312bf1cda7182628bc4e538d3b9d1e1b77f",
+      "bytes": 48417,
       "sprint": 1
     },
     {
       "kind": "pdf",
       "route": "/app/feedback",
       "name": "sprint-0001-app_feedback.pdf",
-      "sha256": "b7d967ae7f84ca3b70cdb84dd4d3eab1fbe0e495d8c72199130d508107bbdf41",
-      "bytes": 116931,
+      "sha256": "b1a7475f05191a4ee7cd18ae8243a73d63cff299e521244d80679ac6dbb41133",
+      "bytes": 116666,
       "sprint": 1
     },
     {
       "kind": "png",
       "route": "/app/friday",
       "name": "sprint-0001-app_friday.png",
-      "sha256": "a513d2dab8edb33922554c188c593b6525cbd1578765992af6368cf22e615a9e",
-      "bytes": 130594,
+      "sha256": "b8211a8de715f8992154163d6cf61384608a8df3d6d9be599acda7cae6ee5cb1",
+      "bytes": 133545,
       "sprint": 1
     },
     {
       "kind": "view",
       "route": "/app/friday",
       "name": "sprint-0001-app_friday-view.jpg",
-      "sha256": "36fd71544a0aecf441c73467d028e6cf5f415ab0d48c3a761bde937c12bb71d8",
-      "bytes": 49858,
+      "sha256": "4a55b976a15f6c29c314a5a6c48d399819b910983974581011a3aa25227d29ae",
+      "bytes": 50448,
       "sprint": 1
     },
     {
       "kind": "pdf",
       "route": "/app/friday",
       "name": "sprint-0001-app_friday.pdf",
-      "sha256": "7ef409a24d81a1a4a8554a089bd7da85e1abb173530eca8e6290678d3b971a6d",
-      "bytes": 109051,
+      "sha256": "0c633397a5ee9e9e59d1fed3612cc7b8ee21aac46585ea7073dc4b6575e5f264",
+      "bytes": 116014,
       "sprint": 1
     },
     {
       "kind": "png",
       "route": "/app/glance",
       "name": "sprint-0001-app_glance.png",
-      "sha256": "75431373f59c177426d3a67e69a7b4c530bc4fc410b2e9515f945af76e5f283f",
-      "bytes": 136646,
+      "sha256": "d00b685c0f1b5e9bd9ff73a1b81ed140373c1f3445f1fca2afe79caafd9dd8ad",
+      "bytes": 137234,
       "sprint": 1
     },
     {
       "kind": "view",
       "route": "/app/glance",
       "name": "sprint-0001-app_glance-view.jpg",
-      "sha256": "fa835a09a5de89ae92595e7d5b63741ea50575bd70cb3f32f8b8c13a54226be3",
-      "bytes": 37557,
+      "sha256": "61fc09daed1fa74ecc3b6183e0237e59bca9eff7902bd9b1d4437c8056c284fc",
+      "bytes": 37621,
       "sprint": 1
     },
     {
       "kind": "pdf",
       "route": "/app/glance",
       "name": "sprint-0001-app_glance.pdf",
-      "sha256": "e23779ded40cc43b42fe752898d413d7337f792afe09b74e901a61be8ea423ec",
-      "bytes": 96123,
+      "sha256": "e8321a258b2fd9e340513cfbb3f612220fb932094e9487ab9b5bb4159f13cd2f",
+      "bytes": 96164,
       "sprint": 1
     },
     {
@@ -3217,7 +3098,7 @@
       "kind": "pdf",
       "route": "/app/glossary",
       "name": "sprint-0001-app_glossary.pdf",
-      "sha256": "8aa96b7d349f579785476acaa07089177d02b22356351c328a31eb13c8eee1a5",
+      "sha256": "c149043db8c721119c32c4e465109d5d3789632eeaa1a7966bdb9f5c882bbbff",
       "bytes": 125377,
       "sprint": 1
     },
@@ -3225,32 +3106,32 @@
       "kind": "png",
       "route": "/app/next",
       "name": "sprint-0001-app_next.png",
-      "sha256": "ce1c88e909659aecc15cb44a290a10f34f36a7825f6bfef0d5e57a4e599e79e4",
-      "bytes": 176091,
+      "sha256": "095261bb14f90493f6983ce17ff55280b56c14e16b617c925542cd20cbe6fb1c",
+      "bytes": 175250,
       "sprint": 1
     },
     {
       "kind": "view",
       "route": "/app/next",
       "name": "sprint-0001-app_next-view.jpg",
-      "sha256": "64e02d56f4fbb90183119efbe3bd27e42da17a78eeec30a06929a2cf2a2e06f7",
-      "bytes": 68489,
+      "sha256": "1ab21040f11d63e748a6526e5f1ad154fed9c5e3790f8e4ef5305981cc2d648c",
+      "bytes": 68330,
       "sprint": 1
     },
     {
       "kind": "pdf",
       "route": "/app/next",
       "name": "sprint-0001-app_next.pdf",
-      "sha256": "8b6ad9f3529b3868f7976f1b7d2555bf1c22590eaa65df87c258aca2db23df74",
-      "bytes": 126892,
+      "sha256": "b5e86b18f85629910e8a7e367947d201cc7f9117011de6adf9f365ae6a0777ab",
+      "bytes": 126627,
       "sprint": 1
     },
     {
       "kind": "png",
       "route": "/app/numbers",
       "name": "sprint-0001-app_numbers.png",
-      "sha256": "da553ea3a6fe49f59727670f49e20804d7ae79d66dc6b60d597edde3416c28e1",
-      "bytes": 206577,
+      "sha256": "ee6184f532c40169860f1b64d71462f27947987fd856fe9f4619e7de2fb76208",
+      "bytes": 206571,
       "sprint": 1
     },
     {
@@ -3265,8 +3146,8 @@
       "kind": "pdf",
       "route": "/app/numbers",
       "name": "sprint-0001-app_numbers.pdf",
-      "sha256": "a1240784d48abf7d29e59e7dd78d490e016f7c0448cdf9e64e53e7c2f6465388",
-      "bytes": 126161,
+      "sha256": "e6f6244c0a87098b390e3bcc0b202cf592e0c8757cca01fbf1781705366fbd83",
+      "bytes": 126188,
       "sprint": 1
     },
     {
@@ -3289,7 +3170,7 @@
       "kind": "pdf",
       "route": "/app/releases/latest",
       "name": "sprint-0001-app_releases_latest.pdf",
-      "sha256": "a555bc0c6e36a94bf49030651f609eb1effbe096c4bdf62adeed3ea3a6a807ae",
+      "sha256": "fa72a3539ebd6e6fc3de28b5e5fcb9dabc4aa8afed46b518a7b338679a258096",
       "bytes": 83891,
       "sprint": 1
     },
@@ -3297,24 +3178,24 @@
       "kind": "png",
       "route": "/app/reuse",
       "name": "sprint-0001-app_reuse.png",
-      "sha256": "a9b4f296ad9239fef33a5c0cb3950abac3eb2548ea336aeeb91cf9a3c59cac31",
-      "bytes": 387186,
+      "sha256": "a97771553ad9340eddfcd85bd6ab4647f9db7ffa1e7d2a407127210d42e41203",
+      "bytes": 386821,
       "sprint": 1
     },
     {
       "kind": "view",
       "route": "/app/reuse",
       "name": "sprint-0001-app_reuse-view.jpg",
-      "sha256": "b65e754c20bc59ac38bc4d0fc27ccc196059f8045fd0a98707992e8645afb3a7",
-      "bytes": 85307,
+      "sha256": "14fc99d3c22ed6ef27f8aa3f83ddc439b1ef694339de735e5ea05f8c81968f93",
+      "bytes": 85302,
       "sprint": 1
     },
     {
       "kind": "pdf",
       "route": "/app/reuse",
       "name": "sprint-0001-app_reuse.pdf",
-      "sha256": "6445861f6e4295c49ff5ef4e99e47694915be7ca1e95610e60d4683577660f11",
-      "bytes": 143913,
+      "sha256": "b00de52fce4119c8be16c974187df545acdf7b2a46b53ed21ddb248a570dcc86",
+      "bytes": 143476,
       "sprint": 1
     },
     {
@@ -3337,7 +3218,7 @@
       "kind": "pdf",
       "route": "/app/sprints/timeline",
       "name": "sprint-0001-app_sprints_timeline.pdf",
-      "sha256": "fafa5f62e3b080df62d7ae30bc7487dcc3cfabc02139856c54a6d74034a0f20c",
+      "sha256": "69a0b7607bfd4862505e184ef6389768fef4397baf886ae92380019332660d09",
       "bytes": 115122,
       "sprint": 1
     },
@@ -3361,7 +3242,7 @@
       "kind": "pdf",
       "route": "/app/stages",
       "name": "sprint-0001-app_stages.pdf",
-      "sha256": "519f5b0ec14c45399e53924fcea29f64276969bced4756586701f9cf33149e39",
+      "sha256": "b72cc944d90861a229314077eaea4e076e9d5b1c273131bfc468bbf8eae3fcf9",
       "bytes": 122430,
       "sprint": 1
     },
@@ -3385,7 +3266,7 @@
       "kind": "pdf",
       "route": "/app/start",
       "name": "sprint-0001-app_start.pdf",
-      "sha256": "c9343ec279a18a4d3c6ed71882b79a003e497ba44af8b70ff8f937f0ceb114cf",
+      "sha256": "3dfcf3c1b299d717b19d671adb09d382e74a5376ec62cfd85764da6c6c440ab2",
       "bytes": 141485,
       "sprint": 1
     },
@@ -3409,7 +3290,7 @@
       "kind": "pdf",
       "route": "/app/tasks/priority",
       "name": "sprint-0001-app_tasks_priority.pdf",
-      "sha256": "24e1fb201d7c032c214b6ec5298e632883672d540c64963f17518d74c3c9e9cc",
+      "sha256": "8809e17f9d699c30409c3e387f56935bab288ec1eecbf4fcfa36c459c52d34b1",
       "bytes": 123784,
       "sprint": 1
     },
@@ -3433,7 +3314,7 @@
       "kind": "pdf",
       "route": "/app/tests",
       "name": "sprint-0001-app_tests.pdf",
-      "sha256": "380c3a87f5a8b09ccbafbad5ff5fb771b752d19429554c18671c64fef4744f4f",
+      "sha256": "767513726f1b978c1ab5852db67ec7b9096a442811c99fb0c53dc66bc46f40b5",
       "bytes": 94171,
       "sprint": 1
     },
@@ -3457,7 +3338,7 @@
       "kind": "pdf",
       "route": "/app/updates",
       "name": "sprint-0001-app_updates.pdf",
-      "sha256": "300e7017310ea1e5c34997dfad5f84ea0018bb048804c02ca4f4a2e6cc48e8a9",
+      "sha256": "8d628878c2aa0f9fb15855ffe689825e719fb625b757aaa318cf74bb822e2792",
       "bytes": 127820,
       "sprint": 1
     },
@@ -3481,7 +3362,7 @@
       "kind": "pdf",
       "route": "/campaigns",
       "name": "sprint-0001-campaigns.pdf",
-      "sha256": "354b695a00cebf636f38f9fd53a5f00a5cf3fa45c6944110ac0a635dd9149697",
+      "sha256": "d3a9b8eaac6fad8d905924a54baadb1134ed53f88e1543e56ae631a1eec7db96",
       "bytes": 215037,
       "sprint": 1
     },
@@ -3505,7 +3386,7 @@
       "kind": "pdf",
       "route": "/campaigns/1",
       "name": "sprint-0001-campaigns_1.pdf",
-      "sha256": "0697c5031016f13e21cf4896c608566cf836e2c9c549e5c56512dc9e31690d42",
+      "sha256": "ae967e2926ad5b3402502ae8cf05215b2e486d55635fc3d145d631398d298b2d",
       "bytes": 203123,
       "sprint": 1
     },
@@ -3529,7 +3410,7 @@
       "kind": "pdf",
       "route": "/changelog",
       "name": "sprint-0001-changelog.pdf",
-      "sha256": "a9f61113b28899c8616fd66c4778341a2179a722655d6f30f0627d5d90dd5888",
+      "sha256": "b705a05bac3a97a61d9299cd0b2a51294c686bbdab71604cea2bbbb5a147baa7",
       "bytes": 179028,
       "sprint": 1
     },
@@ -3553,7 +3434,7 @@
       "kind": "pdf",
       "route": "/eras",
       "name": "sprint-0001-eras.pdf",
-      "sha256": "3b0ed3450787cf68d3d40b0b60c2d1f697cbc669fd6c71411dae1130eb6f198b",
+      "sha256": "ea2a4962be7df9162a5cd9d9201c165d2eacf6eace7f273b9cfd545f49bb3274",
       "bytes": 188587,
       "sprint": 1
     },
@@ -3577,7 +3458,7 @@
       "kind": "pdf",
       "route": "/evidence",
       "name": "sprint-0001-evidence.pdf",
-      "sha256": "ebdeb1eeb9ccdc1256e6eaaaa91837af3174b2b3aa16369c06696dadbd7e38a3",
+      "sha256": "5bc4dfcbb33459503c2c59360f2fb100aeb0b8830ba9f1e7a91dcc440443f709",
       "bytes": 128972,
       "sprint": 1
     },
@@ -3585,8 +3466,8 @@
       "kind": "png",
       "route": "/evidence/1",
       "name": "sprint-0001-evidence_1.png",
-      "sha256": "80f59b52cda647fa08be8897adb332847c5750247c427e45cfeae54507c1f8b4",
-      "bytes": 315596,
+      "sha256": "05bc1abd12ef35ad7798ccfe5987a13674385fa064b3f1ad5456460df88f9fe6",
+      "bytes": 355095,
       "sprint": 1
     },
     {
@@ -3601,8 +3482,8 @@
       "kind": "pdf",
       "route": "/evidence/1",
       "name": "sprint-0001-evidence_1.pdf",
-      "sha256": "80a09162d8e8906c86ae9e812c00858d89ae21aa84ad8ffce5e32b69411bcee5",
-      "bytes": 176177,
+      "sha256": "e8cf7ad9a056e09ffbe6081eb1d94ba49e949c35ec0ae08688ae6e05ad42190a",
+      "bytes": 177091,
       "sprint": 1
     },
     {
@@ -3625,7 +3506,7 @@
       "kind": "pdf",
       "route": "/evolution",
       "name": "sprint-0001-evolution.pdf",
-      "sha256": "0c09b4b671979f4d880453403cb474975fe5ba3f403d4a924e14b9f6b736cb13",
+      "sha256": "5d1c77f4a690e1b8feeba39296258133e4eac4fabe89a5bc85780b97655deff9",
       "bytes": 101318,
       "sprint": 1
     },
@@ -3649,7 +3530,7 @@
       "kind": "pdf",
       "route": "/org",
       "name": "sprint-0001-org.pdf",
-      "sha256": "4c2ce1cfd64c987656cfe3c16579ce613c5918ceb77c14816a1696b1d51c8592",
+      "sha256": "88221f5f9cedae3e7384a49ad759293decba9e9b352c21c05fac8a5ed06a31d3",
       "bytes": 199443,
       "sprint": 1
     },
@@ -3673,7 +3554,7 @@
       "kind": "pdf",
       "route": "/partners",
       "name": "sprint-0001-partners.pdf",
-      "sha256": "74dbe2b872d514fdf38907a228dd4516c76687d2b03f0af41cbc4a3fe8936ea4",
+      "sha256": "99adb1b5a899b1584d5531769dcbc642b195bd6638f1f58f12038601b05dafb2",
       "bytes": 139035,
       "sprint": 1
     },
@@ -3681,24 +3562,24 @@
       "kind": "png",
       "route": "/press",
       "name": "sprint-0001-press.png",
-      "sha256": "74b2a141bbbaafd28cf6b6f2fe20b1dea4b659c340e7b8590ad41d3f8d0338cb",
-      "bytes": 535852,
+      "sha256": "c219d7cbc87976f643dcb69cf3017b2483c49e64db5a06c24c8f8973c1929cb5",
+      "bytes": 552400,
       "sprint": 1
     },
     {
       "kind": "view",
       "route": "/press",
       "name": "sprint-0001-press-view.jpg",
-      "sha256": "bbf944a0274a1e9ff913f054513ae754e3346a02aad5268534eb0690305f25fd",
-      "bytes": 128091,
+      "sha256": "7a03526123cddf6260b7d0653108430ca9face7fd5ec81f7c88de3b3436ffe55",
+      "bytes": 132270,
       "sprint": 1
     },
     {
       "kind": "pdf",
       "route": "/press",
       "name": "sprint-0001-press.pdf",
-      "sha256": "9d206071953c00c3ace18b62d10d43670e5ded217cbed691cbc998717b86426e",
-      "bytes": 147848,
+      "sha256": "ba022084e47cb832c2f61f184a85e294a23ad66bda8d7f01c1e4584f2078de01",
+      "bytes": 170064,
       "sprint": 1
     },
     {
@@ -3721,7 +3602,7 @@
       "kind": "pdf",
       "route": "/pricing",
       "name": "sprint-0001-pricing.pdf",
-      "sha256": "a66adcf5034599c5253c9d97f39cf0428eeefd443e013cd03c90693ac10c5a9a",
+      "sha256": "7a87bf973b5dac2ec897fea4c49485170af6037135d0ea05ae6253f337203eae",
       "bytes": 137859,
       "sprint": 1
     },
@@ -3745,7 +3626,7 @@
       "kind": "pdf",
       "route": "/privacy",
       "name": "sprint-0001-privacy.pdf",
-      "sha256": "92e991f389d9b74caf5d59dcb4725b10b87ef06fc4f5b5a1e59b3887dc503b6c",
+      "sha256": "f9f2d1f7ae71935f0bc70c3ca64437bf8a50c033466c89ad934bf05310fba409",
       "bytes": 136967,
       "sprint": 1
     },
@@ -3769,7 +3650,7 @@
       "kind": "pdf",
       "route": "/research",
       "name": "sprint-0001-research.pdf",
-      "sha256": "2800e2edc61a49f60bff3ad44f5ba75a70a3c39a75817961b70063fec7a038b3",
+      "sha256": "c8416359e403ed1574ca0c4fe4294a000731f250fdee0df050a4ca0b9c6fffdf",
       "bytes": 129492,
       "sprint": 1
     },
@@ -3777,8 +3658,8 @@
       "kind": "png",
       "route": "/roadmap",
       "name": "sprint-0001-roadmap.png",
-      "sha256": "9e890e5252383660af93b2059a56d82885df03dd7412cfd3448178a3be644d18",
-      "bytes": 501119,
+      "sha256": "c2e4b809d994e61201008a10ea450fa779c2deb37239350f1aca0678088e729b",
+      "bytes": 502599,
       "sprint": 1
     },
     {
@@ -3793,8 +3674,8 @@
       "kind": "pdf",
       "route": "/roadmap",
       "name": "sprint-0001-roadmap.pdf",
-      "sha256": "39d816f16d3ee473cf1d1bdf61781ab55846db799d4d0197822b1e7cda19cbdc",
-      "bytes": 218493,
+      "sha256": "2518bb0a791161ad017729ef03452c57d2f103b2edb138e40b889e545a1ce084",
+      "bytes": 221767,
       "sprint": 1
     },
     {
@@ -3817,7 +3698,7 @@
       "kind": "pdf",
       "route": "/specs",
       "name": "sprint-0001-specs.pdf",
-      "sha256": "7450a8f15c7a87ba4eee8f2be67267af0cece9ddaf2da66f17dfc28be4eab6d5",
+      "sha256": "1581cb201e43f83bd9e4f87964cd919744dfe990967707ac5cef420fe4a4c513",
       "bytes": 121658,
       "sprint": 1
     },
@@ -3841,7 +3722,7 @@
       "kind": "pdf",
       "route": "/specs/1",
       "name": "sprint-0001-specs_1.pdf",
-      "sha256": "4b19e9139b6611c2eecccb85ecfaf03083eeb1dacf598268b44f2312a235d8ab",
+      "sha256": "437bc00313c6357a2fb1d564367072a68c32e9fe3633327cc7d3bdf590454791",
       "bytes": 275080,
       "sprint": 1
     },
@@ -3865,7 +3746,7 @@
       "kind": "pdf",
       "route": "/status",
       "name": "sprint-0001-status.pdf",
-      "sha256": "9f5f3321697d45c2168ba939709e362be824f9faa3a7600e38ea0b9a7fd476e0",
+      "sha256": "d6046aac74eeff55f87381b839b5e311f78d57aef0f3900beffd17c9975c8647",
       "bytes": 130040,
       "sprint": 1
     },
@@ -3889,7 +3770,7 @@
       "kind": "pdf",
       "route": "/terms",
       "name": "sprint-0001-terms.pdf",
-      "sha256": "289460e800af869351fcf987a8f4c7f4834cea9ff11da7c2f843e4870f1389b1",
+      "sha256": "cc26a233e0495db1389c25a92193bbb67892480630aa1bb297a1779eff882aa1",
       "bytes": 135647,
       "sprint": 1
     }
