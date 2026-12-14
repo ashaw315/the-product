@@ -1,4 +1,4 @@
-import { PageHeader } from "@/design";
+import { More, PageHeader } from "@/design";
 import { ProjectHead, ReleaseList, RunView, SprintList, TaskList, ViewHead, Workspace, audienceOf, viewOf } from "../components/Workspace";
 import { readCustomer, readTasks, readWorkspace } from "../components/workspace-data";
 
@@ -28,7 +28,9 @@ export default async function App({ searchParams }: { searchParams?: Promise<Par
         eyebrow="Open beta"
         title="The product"
         lede="The product team for founders building alone, at work, live. Free during beta, with nothing to sign up for."
-      />
+      >
+        <More href="/app/start">Start here</More>
+      </PageHeader>
       <ProjectHead data-element="app.project" runs={runs} segment={customer?.segment ?? null} />
       <Workspace data-element="app.workspace" sideElement="app.side" view={view} items={items}>
         {view === "week" ? (
