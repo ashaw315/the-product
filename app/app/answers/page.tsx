@@ -1,4 +1,4 @@
-import { More, PageHeader } from "@/design";
+import { Cards, More, PageHeader } from "@/design";
 
 export const dynamic = "force-dynamic";
 
@@ -41,14 +41,14 @@ export default function Answers() {
   return (
     <main className="pad app-page" data-element="answers.page">
       <PageHeader data-element="answers.head" eyebrow="Questions" title="Plain answers" />
-      <div data-element="answers.list">
+      <Cards data-element="answers.list">
         {QUESTIONS.map((item, i) => (
-          <section key={item.q} data-element={`answers.q${i + 1}`}>
+          <section key={item.q} className="card" data-element={`answers.q${i + 1}`}>
             <h2 className="heading">{item.q}</h2>
             <p className="lede">{item.a}</p>
           </section>
         ))}
-      </div>
+      </Cards>
       <p data-element="answers.back">
         <More href="/app">Back to the product</More>
       </p>
