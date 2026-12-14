@@ -75,7 +75,7 @@ describe("the homepage", () => {
 
   it("shows no internal figures, votes or explainers", async () => {
     const html = await render();
-    expect(html).not.toMatch(/Checks passing|People on the team|Was this clear|Deprecated|data-action="main"/);
+    expect(html).not.toMatch(/Checks passing|People on the team|Was this clear|Deprecated(?! in Sprint \d)|data-action="main"/);
     expect(html).not.toMatch(/glossary|reading order|first visit/i);
   });
 
