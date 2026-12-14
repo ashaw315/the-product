@@ -52,16 +52,18 @@ export default async function Home() {
             </div>
           </h1>
           {/* The update from Sprint 1 sits over the original line, and the original stays beneath it as the record. */}
-          <div className="home-lede-record">
-            <Reversal sprint={1} department="Essence">
-              <p data-element="home.lede.update" className="heading">
-                An autonomous product team for founders building alone. It plans, builds and ships every week, and shows every decision.
+          <div className="section">
+            <div className="home-lede-record">
+              <Reversal sprint={1} department="Essence">
+                <p data-element="home.lede.update" className="heading">
+                  An autonomous product team for founders building alone. It plans, builds and ships every week, and shows every decision.
+                </p>
+              </Reversal>
+              <Deprecated era={eraForSprint(1)} sprint={1} />
+              <p data-element="home.lede" className="lede home-lede">
+                An autonomous product team, for founders building alone. It researches, plans, builds and ships software every week, on its own.
               </p>
-            </Reversal>
-            <Deprecated era={eraForSprint(1)} sprint={1} />
-            <p data-element="home.lede" className="lede home-lede">
-              An autonomous product team, for founders building alone. It researches, plans, builds and ships software every week, on its own.
-            </p>
+            </div>
           </div>
           <ol data-element="home.actions" className="actions">
             <li>
