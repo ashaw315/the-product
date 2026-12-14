@@ -107,7 +107,7 @@ export default async function Home() {
                 Hiring takes months and money you would rather spend on the company. Building it yourself takes the weeks.
               </Card>
               <Card eyebrow="Now you do" title="A team that ships weekly.">
-                The product plans on Monday and ships by the end of the week, and every decision it makes is written down for you to read.
+                The product plans on Sunday evening and ships by the end of the week, and every decision it makes is written down for you to read.
               </Card>
             </Cards>
           </Section>

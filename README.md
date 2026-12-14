@@ -65,12 +65,14 @@ A word scan (`ci/word-scan.mjs`) also checks the build rules, the prompts, the
 plans and the product for a list of words kept in the `WORD_SCAN_LIST` secret.
 It reports only the file and line of a match.
 
-## The daily loop
+## The loop
 
-`.github/workflows/sprint.yml` runs every morning. It reads the calendar and the
+`.github/workflows/sprint.yml` checks every hour. It reads the calendar and the
 record, then plans the sprint that is due, builds it, or ships it once its pull
-request has merged. Sprint 1 is due on Monday 7 December 2026 and a new sprint is
-due every week through Sprint 53.
+request has merged. Sprint 1 was due on Sunday 13 December 2026 at 6 PM New York
+time, and a new sprint is due every Sunday evening through Sprint 53. A step
+that fails is tried again after a day, not every hour, and the status is written
+once a day for each state.
 
 - **Plan:** the planning job in `org/` writes the sprint's plan and tickets,
   and the design director sets the sprint's moves (and, on an era's first

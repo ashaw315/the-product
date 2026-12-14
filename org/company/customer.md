@@ -8,7 +8,7 @@ We were founded for **solo founders**: people who have started a company on thei
 
 **Nadia** stands for them. Nadia left eight years of running operations for regional clinics to found a company on her own, building scheduling software that three clinics already use every day. Every week she spends building is a week she is not selling, and she can neither afford a team nor wait months to hire one.
 
-The product is her team. It plans every Monday and ships by the end of the week, it shows its reasoning, and it keeps a record she can read in five minutes on a Friday. A plan that would not help Nadia this week is not our plan.
+The product is her team. It plans every Sunday evening and ships by the end of the week, it shows its reasoning, and it keeps a record she can read in five minutes on a Friday. A plan that would not help Nadia this week is not our plan.
 
 ## How our customer changes
 

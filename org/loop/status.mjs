@@ -6,7 +6,9 @@
 //          --missing 2,3 --run-url https://...
 //
 // The line goes to the loop_status table (append-only) and the run's
-// summary. A failure or a late sprint also sends an email when RESEND_API_KEY
+// summary. The loop checks every hour, so a line that is the same as one
+// already written today is not written or emailed again: one line a day for
+// each state, and one alert a day for each problem. A failure or a late sprint also sends an email when RESEND_API_KEY
 // and ALERT_EMAIL are set, and always exits non-zero so GitHub's own failure
 // notice goes out too. So does the first day the run stops at its spend stop
 // (lib/spend.mjs); the days after it pass quietly.
@@ -54,6 +56,14 @@ async function main() {
 
   const db = connect();
   try {
+    const [same] = await db.query(
+      `select 1 from loop_status where line = $1 and created_at >= now() - interval '24 hours' limit 1`,
+      [line],
+    );
+    if (same) {
+      console.log("The same line is already in today's status.");
+      return;
+    }
     if (s.action === "stopped") {
       const [earlier] = await db.query(`select 1 from loop_status where action = 'stopped' limit 1`);
       s.firstStop = !earlier;

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { calendar, dueSprint, nextStep, sprintStart, stripSubject, LAST_SPRINT } from "../loop/calendar.mjs";
+import { calendar, dueSprint, holdRetry, nextStep, sprintStart, stripSubject, LAST_SPRINT, RETRY_AFTER_HOURS } from "../loop/calendar.mjs";
 import { brief, budgetFor, isEraStart, BUDGET, BUILD_OUT_BUDGET, ERA_SPRINT_BUDGET } from "../loop/build-prompt.mjs";
 import { prBody, prTitle } from "../loop/pr-body.mjs";
 import { ticketsInCommits } from "../loop/finish-build.mjs";
@@ -13,18 +13,19 @@ const cal = calendar({});
 const at = (iso) => new Date(iso);
 const state = (planned, built, shipped, pr = null) => ({ planned, built, shipped, pr });
 
-test("Sprint 1 starts on Monday 14 December 2026, and each sprint lasts a week", () => {
-  assert.equal(sprintStart(1, cal).toISOString(), "2026-12-14T09:00:00.000Z");
-  assert.equal(sprintStart(2, cal).toISOString(), "2026-12-21T09:00:00.000Z");
-  assert.equal(dueSprint(at("2026-12-14T08:59:00Z"), cal), 0);
-  assert.equal(dueSprint(at("2026-12-14T09:00:00Z"), cal), 1);
-  assert.equal(dueSprint(at("2026-12-20T23:00:00Z"), cal), 1);
+test("Sprint 1 starts on Sunday 13 December 2026 at 6 PM in New York, and each sprint lasts a week", () => {
+  assert.equal(sprintStart(1, cal).toISOString(), "2026-12-13T23:00:00.000Z");
+  assert.equal(sprintStart(2, cal).toISOString(), "2026-12-20T23:00:00.000Z");
+  assert.equal(dueSprint(at("2026-12-13T22:59:00Z"), cal), 0);
+  assert.equal(dueSprint(at("2026-12-13T23:00:00Z"), cal), 1);
+  assert.equal(dueSprint(at("2026-12-20T22:59:00Z"), cal), 1);
+  assert.equal(dueSprint(at("2026-12-20T23:00:00Z"), cal), 2);
   assert.equal(dueSprint(at("2028-06-01T00:00:00Z"), cal), LAST_SPRINT);
 });
 
 test("the run ends in the same late-December week a year on", () => {
-  assert.equal(sprintStart(52, cal).toISOString(), "2027-12-06T09:00:00.000Z");
-  assert.equal(sprintStart(LAST_SPRINT, cal).toISOString(), "2027-12-13T09:00:00.000Z");
+  assert.equal(sprintStart(52, cal).toISOString(), "2027-12-05T23:00:00.000Z");
+  assert.equal(sprintStart(LAST_SPRINT, cal).toISOString(), "2027-12-12T23:00:00.000Z");
 });
 
 test("the calendar can be moved for a rehearsal", () => {
@@ -70,8 +71,20 @@ test("a sprint still unshipped a day after it started is late", () => {
   const tuesday = at("2026-12-15T09:17:00Z");
   assert.deepEqual(nextStep(tuesday, state(1, 1, 0, { number: 9, state: "OPEN" }), cal).missing, [1]);
   assert.deepEqual(nextStep(at("2026-12-14T20:00:00Z"), state(1, 1, 0), cal).missing, []);
-  assert.deepEqual(nextStep(at("2026-12-22T08:00:00Z"), state(0, 0, 0), cal).missing, [1]);
-  assert.deepEqual(nextStep(at("2026-12-22T10:00:00Z"), state(0, 0, 0), cal).missing, [1, 2]);
+  assert.deepEqual(nextStep(at("2026-12-21T08:00:00Z"), state(0, 0, 0), cal).missing, [1]);
+  assert.deepEqual(nextStep(at("2026-12-21T23:00:00Z"), state(0, 0, 0), cal).missing, [1, 2]);
+});
+
+test("an hourly check tries a failed step again only after a day; a run by hand always tries", () => {
+  const now = at("2026-12-21T02:17:00Z");
+  const step = { action: "build", sprint: 2, due: 2, missing: [] };
+  const failed = (hoursAgo, over = {}) => ({ sprint: 2, action: "build", at: new Date(now.getTime() - hoursAgo * 3_600_000), ...over });
+  assert.equal(holdRetry(step, failed(1), now, { scheduled: true }).action, "hold");
+  assert.equal(holdRetry(step, failed(RETRY_AFTER_HOURS), now, { scheduled: true }).action, "build");
+  assert.equal(holdRetry(step, failed(1), now, { scheduled: false }).action, "build");
+  assert.equal(holdRetry(step, failed(1, { action: "plan" }), now, { scheduled: true }).action, "build");
+  assert.equal(holdRetry(step, failed(1, { sprint: 1 }), now, { scheduled: true }).action, "build");
+  assert.equal(holdRetry(step, null, now, { scheduled: true }).action, "build");
 });
 
 test("a late sprint is still the next one built: sprints are never skipped", () => {

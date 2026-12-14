@@ -106,5 +106,7 @@ test("the board is updated even when the day's status step fails", async () => {
   const { readFileSync } = await import("node:fs");
   const workflow = readFileSync(new URL("../../.github/workflows/sprint.yml", import.meta.url), "utf8");
   const step = workflow.split("- name: Update the board")[1].split("\n      - ")[0];
-  assert.match(step, /^\s+if: always\(\)$/m);
+  assert.match(step, /^\s+if: always\(\)( && .*)?$/m);
+  assert.match(step, /action != 'idle'/);
+  assert.match(step, /action != 'hold'/);
 });
