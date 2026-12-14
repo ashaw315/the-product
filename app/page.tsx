@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getSprintCount } from "@/lib/product-metrics";
-import { Card, Cards, Layer, Line, More, Reveal, Scene, Section, eraForSprint } from "@/design";
+import { Card, Cards, Deprecated, Layer, Line, More, Reversal, Reveal, Scene, Section, eraForSprint } from "@/design";
 import { ReleaseList, RunView, SprintList, TaskList, ViewHead, Workspace } from "./components/Workspace";
 import { readTasks, readWorkspace } from "./components/workspace-data";
 import { getCampaigns } from "@/lib/spine";
@@ -51,9 +51,20 @@ export default async function Home() {
               <Line era={era} />
             </div>
           </h1>
-          <p data-element="home.lede" className="lede home-lede">
-            An autonomous product team, for founders building alone. It researches, plans, builds and ships software every week, on its own.
-          </p>
+          {/* The update from Sprint 1 sits over the original line, and the original stays beneath it as the record. */}
+          <div className="section">
+            <div className="home-lede-record">
+              <Reversal sprint={1} department="Essence">
+                <p data-element="home.lede.update" className="heading">
+                  An autonomous product team for founders building alone. It plans, builds and ships every week, and shows every decision.
+                </p>
+              </Reversal>
+              <Deprecated era={eraForSprint(1)} sprint={1} />
+              <p data-element="home.lede" className="lede home-lede">
+                An autonomous product team, for founders building alone. It researches, plans, builds and ships software every week, on its own.
+              </p>
+            </div>
+          </div>
           <ol data-element="home.actions" className="actions">
             <li>
               <Link href="/app" className="button">

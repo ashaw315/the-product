@@ -4,6 +4,8 @@
     "press-count": { "kind": "count", "label": "Presses on the homepage", "cap": 5000 },
     "glossary-clear": { "kind": "choice", "label": "Was the glossary clear", "choices": ["Yes", "No"], "cap": 5000 },
     "first-visit-clear": { "kind": "choice", "label": "Was the first visit page clear", "choices": ["Yes", "No"], "cap": 5000 },
-    "home-key-clear": { "kind": "choice", "label": "Did the key make the homepage clear", "choices": ["Yes", "No"], "cap": 5000 }
+    "home-key-clear": { "kind": "choice", "label": "Did the key make the homepage clear", "choices": ["Yes", "No"], "cap": 5000 },
+    "feedback-clarity": { "kind": "choice", "label": "How clear the product is", "choices": ["Clear", "Unclear", "Too plain"], "cap": 5000 },
+    "product-direction": { "kind": "choice", "label": "Where the product should go next", "choices": ["Listen to more users", "Ship faster", "Explain every decision", "Reach more founders"], "cap": 5000 }
   }
 }
