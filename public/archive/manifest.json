@@ -46,5 +46,52 @@
       }
     }
   ],
-  "sprints": []
+  "sprints": [
+    {
+      "sprint": 1,
+      "era": 1,
+      "routes": {
+        "/": "/archive/sprint-0001",
+        "/app": "/archive/sprint-0001/app",
+        "/app/ahead": "/archive/sprint-0001/app/ahead",
+        "/app/answers": "/archive/sprint-0001/app/answers",
+        "/app/checks": "/archive/sprint-0001/app/checks",
+        "/app/core": "/archive/sprint-0001/app/core",
+        "/app/cuts": "/archive/sprint-0001/app/cuts",
+        "/app/decisions": "/archive/sprint-0001/app/decisions",
+        "/app/feedback": "/archive/sprint-0001/app/feedback",
+        "/app/friday": "/archive/sprint-0001/app/friday",
+        "/app/glance": "/archive/sprint-0001/app/glance",
+        "/app/glossary": "/archive/sprint-0001/app/glossary",
+        "/app/next": "/archive/sprint-0001/app/next",
+        "/app/numbers": "/archive/sprint-0001/app/numbers",
+        "/app/releases/latest": "/archive/sprint-0001/app/releases/latest",
+        "/app/reuse": "/archive/sprint-0001/app/reuse",
+        "/app/sprints/timeline": "/archive/sprint-0001/app/sprints/timeline",
+        "/app/stages": "/archive/sprint-0001/app/stages",
+        "/app/start": "/archive/sprint-0001/app/start",
+        "/app/tasks/priority": "/archive/sprint-0001/app/tasks/priority",
+        "/app/tests": "/archive/sprint-0001/app/tests",
+        "/app/updates": "/archive/sprint-0001/app/updates",
+        "/campaigns": "/archive/sprint-0001/campaigns",
+        "/campaigns/1": "/archive/sprint-0001/campaigns/1",
+        "/changelog": "/archive/sprint-0001/changelog",
+        "/eras": "/archive/sprint-0001/eras",
+        "/evidence": "/archive/sprint-0001/evidence",
+        "/evidence/1": "/archive/sprint-0001/evidence/1",
+        "/evolution": "/archive/sprint-0001/evolution",
+        "/org": "/archive/sprint-0001/org",
+        "/partners": "/archive/sprint-0001/partners",
+        "/press": "/archive/sprint-0001/press",
+        "/pricing": "/archive/sprint-0001/pricing",
+        "/privacy": "/archive/sprint-0001/privacy",
+        "/research": "/archive/sprint-0001/research",
+        "/roadmap": "/archive/sprint-0001/roadmap",
+        "/specs": "/archive/sprint-0001/specs",
+        "/specs/1": "/archive/sprint-0001/specs/1",
+        "/status": "/archive/sprint-0001/status",
+        "/terms": "/archive/sprint-0001/terms"
+      }
+    }
+  ]
 }
