@@ -20,7 +20,7 @@ export default async function Feedback() {
         title="Is the product clear?"
         lede="Press one. It is counted with every other press, and nothing about you is kept."
       />
-      <ChoicePress data-element="feedback.press" collection="feedback-clarity" choices={CHOICES} initial={initial} />
+      <ChoicePress data-element="feedback.press" collection="feedback-clarity" choices={CHOICES} initial={initial} spaced />
     </main>
   );
 }

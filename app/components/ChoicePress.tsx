@@ -14,11 +14,14 @@ export function ChoicePress({
   collection,
   choices,
   initial,
+  spaced = false,
   "data-element": element,
 }: {
   collection: string;
   choices: string[];
   initial: Tally;
+  // Sets the totals in a section, so a section's space separates them from the choices.
+  spaced?: boolean;
   "data-element"?: string;
 }) {
   const [totals, setTotals] = useState<Tally>(initial);
@@ -52,11 +55,21 @@ export function ChoicePress({
           </li>
         ))}
       </ol>
-      <Figures>
-        {choices.map((choice) => (
-          <Figure key={choice} value={totals.choices?.[choice] ?? 0} label={choice} />
-        ))}
-      </Figures>
+      {spaced ? (
+        <div className="section">
+          <Figures>
+            {choices.map((choice) => (
+              <Figure key={choice} value={totals.choices?.[choice] ?? 0} label={choice} />
+            ))}
+          </Figures>
+        </div>
+      ) : (
+        <Figures>
+          {choices.map((choice) => (
+            <Figure key={choice} value={totals.choices?.[choice] ?? 0} label={choice} />
+          ))}
+        </Figures>
+      )}
       {failed ? (
         <p className="lede" role="alert">
           That press did not count. Try again.
