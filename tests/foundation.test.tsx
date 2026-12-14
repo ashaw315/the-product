@@ -169,6 +169,19 @@ describe("the roadmap", () => {
     expect(out).toContain("Shipped");
     expect(out.indexOf("Planned in Sprint 3")).toBeLessThan(out.indexOf("Planned in Sprint 2"));
   });
+
+  it("links only the features that have a page, never a carried or planned one", async () => {
+    spine.getRoadmapItems.mockResolvedValue([
+      { id: "R-0014", title: "Built page", description: null, department: "Essence", sprint_planned: 1, route: "/app/core", state: "built", state_sprint: 1 },
+      { id: "R-0015", title: "Carried page", description: null, department: "Essence", sprint_planned: 1, route: "/app/answers", state: "carried", state_sprint: 1 },
+      { id: "R-0016", title: "Planned page", description: null, department: "Growth", sprint_planned: 2, route: "/app/later", state: "planned", state_sprint: 2 },
+    ]);
+    const out = await html(Roadmap);
+    expect(out).toContain('href="/app/core"');
+    expect(out).toContain("Carried page");
+    expect(out).not.toContain('href="/app/answers"');
+    expect(out).not.toContain('href="/app/later"');
+  });
 });
 
 describe("the changelog", () => {
