@@ -14,6 +14,9 @@ const STATE: Record<string, { label: string; tone: BadgeTone }> = {
 };
 
 const stateOf = (item: RoadmapItem) => STATE[item.state] ?? STATE.planned;
+// Only a built or shipped feature has a page to open; a planned or carried one
+// is listed without a link.
+const live = (item: RoadmapItem) => item.state === "built" || item.state === "shipped";
 
 export default async function Roadmap() {
   const [initiatives, items] = await Promise.all([
@@ -71,7 +74,7 @@ export default async function Roadmap() {
                     key={it.id}
                     meta={pageName(it.route)}
                     title={it.title}
-                    href={it.route ?? undefined}
+                    href={live(it) ? (it.route ?? undefined) : undefined}
                     aside={<Badge tone={stateOf(it).tone}>{stateOf(it).label}</Badge>}
                   >
                     {[it.department, it.state === "shipped" ? `Shipped in Sprint ${it.state_sprint}` : null]
