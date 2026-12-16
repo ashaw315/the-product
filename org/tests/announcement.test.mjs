@@ -124,3 +124,15 @@ test("no other sprint carries a release", async () => {
   assert.equal(plan.sprintNumber, 2);
   assert.equal(plan.announcement, null);
 });
+
+test("a note that already went out on a network is not posted there again", () => {
+  const note = { text: "Sprint 4", image: "4.jpg" };
+  const launch = { text: "Launch", image: "1.jpg" };
+  const posts = [
+    { sprint_number: LAUNCH_SPRINT, network: "threads", ok: true },
+    { sprint_number: 4, network: "instagram", ok: false },
+  ];
+  assert.deepEqual(postsFor({ sprint: LAUNCH_SPRINT, network: "threads", launch: null, pending: [], note: launch, posts }), []);
+  assert.deepEqual(postsFor({ sprint: LAUNCH_SPRINT, network: "instagram", launch: null, pending: ["instagram"], note: launch, posts }).map((p) => p.sprint), [1]);
+  assert.deepEqual(postsFor({ sprint: 4, network: "instagram", launch, pending: ["instagram"], note, posts }).map((p) => p.sprint), [1, 4]);
+});
