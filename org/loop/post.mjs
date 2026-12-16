@@ -6,6 +6,9 @@
 //   node post.mjs <sprint>            write the note and the picture only
 //   node post.mjs <sprint> --live     post them (or POSTS_LIVE=true)
 //
+// The post-now workflow runs it with --live by hand, for a sprint whose note
+// was written while posting was off.
+//
 // The picture is the first screen of the newest page, cut from the record's
 // capture, made a JPEG (Instagram takes nothing else) and kept in the sprint's
 // release, whose address both networks fetch it from.
@@ -75,12 +78,15 @@ export function launchPending(posts, networks = ["instagram", "threads"]) {
 }
 
 // What goes out on a network this run, in order: the launch first while it
-// is still waiting there, then this sprint's note.
-export function postsFor({ sprint, network, launch, pending, note }) {
+// is still waiting there, then this sprint's note. A note that has already
+// gone out on that network is never posted again, so a run by hand after a
+// sprint has posted changes nothing. posts: the rows of loop.posts.
+export function postsFor({ sprint, network, launch, pending, note, posts = [] }) {
+  const done = new Set(posts.filter((p) => p.ok && p.network === network).map((p) => p.sprint_number));
   const queue = [];
   if (launch && sprint !== LAUNCH_SPRINT && pending.includes(network)) queue.push({ sprint: LAUNCH_SPRINT, ...launch });
   queue.push({ sprint, ...note });
-  return queue;
+  return queue.filter((p) => !done.has(p.sprint));
 }
 
 // The first screen of a full-page 2x PNG, as a JPEG 1440 wide.
@@ -223,7 +229,8 @@ async function main() {
     // The launch post, kept in the launch sprint's release, for any network
     // it has not yet gone out on.
     let launch = null;
-    const pending = launchPending(await db.query(`select sprint_number, network, ok from loop.posts`));
+    const posts = await db.query(`select sprint_number, network, ok from loop.posts`);
+    const pending = launchPending(posts);
     if (announcement && n !== LAUNCH_SPRINT && pending.length) {
       const first = await store.find(LAUNCH_SPRINT);
       const asset = (first?.assets ?? []).find((a) => a.name === `${tagFor(LAUNCH_SPRINT)}-post.jpg`);
@@ -240,7 +247,7 @@ async function main() {
         continue;
       }
       let posted = false;
-      for (const post of postsFor({ sprint: n, network, launch, pending, note: { text, image } })) {
+      for (const post of postsFor({ sprint: n, network, launch, pending, note: { text, image }, posts })) {
         try {
           const id =
             network === "instagram"

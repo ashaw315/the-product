@@ -1,0 +1,63 @@
+name: post-now
+
+# Posts a sprint's release note to the product's Instagram and Threads
+# accounts by hand, for a sprint that shipped while posting was off. For
+# Sprint 1 that is the launch post. A note already posted on a network is
+# not posted there again. Run it by hand:
+# gh workflow run post-now.yml -f sprint=1
+
+on:
+  workflow_dispatch:
+    inputs:
+      sprint:
+        description: "The sprint whose note to post"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: loop
+  cancel-in-progress: false
+
+jobs:
+  post:
+    name: Post the release note
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: org
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.23.5
+          cache: npm
+          cache-dependency-path: org/package-lock.json
+
+      - run: npm ci
+
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Post the note
+        env:
+          SPRINT: ${{ inputs.sprint }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+        run: |
+          case "$SPRINT" in ''|*[!0-9]*) echo "The sprint must be a number." >&2; exit 1;; esac
+          node loop/post.mjs "$SPRINT" --live
