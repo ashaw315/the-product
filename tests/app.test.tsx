@@ -130,7 +130,7 @@ describe("the app", () => {
     const html = await render();
     expect(html).toContain("No run yet");
     expect(html).toContain("Founders building alone");
-    expect(html).toContain("Sprint 1 starts Monday");
+    expect(html).toContain("Sprint 1 starts Sunday evening");
     expect(html).toContain("None yet");
     expect(html).toContain("researches what founders building alone need, then plans the first sprint of the product for them.");
     spine.getCustomers.mockResolvedValue([

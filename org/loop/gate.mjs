@@ -3,7 +3,7 @@
 // what, if anything, to do today.
 //
 // Outputs: action (plan | build | wait | rebalance | fallback | strip | ship |
-// blocked | idle | done | stopped),
+// blocked | idle | done | stopped | hold),
 // sprint, due, missing (comma-separated sprint numbers that should have
 // shipped by now), and pr (the pull request number, when there is one).
 //
@@ -11,11 +11,15 @@
 // "stopped" and a rebalance becomes the fallback; a sprint already built
 // still merges and ships.
 //
+// The loop checks every hour. A scheduled check holds back a step that failed
+// for the same sprint within RETRY_AFTER_HOURS ("hold"), so a failing step is
+// tried once a day; a run started by hand always tries.
+//
 // Needs DATABASE_URL and, for the pull request's state, GH_TOKEN and
 // GITHUB_REPOSITORY.
 
 import { connect } from "../lib/db.mjs";
-import { calendar, nextStep, stripSubject } from "./calendar.mjs";
+import { calendar, holdRetry, nextStep, stripSubject } from "./calendar.mjs";
 import { gh, setOutput, summary } from "./lib.mjs";
 import { applySpendStop, dollars, spentSoFar, SPEND_STOP } from "../lib/spend.mjs";
 
@@ -57,8 +61,15 @@ try {
   }
 
   const spent = await spentSoFar(db);
-  const due = nextStep(new Date(process.env.LOOP_NOW || Date.now()), { ...row, pr, check }, calendar());
-  const step = applySpendStop(due, spent);
+  const now = new Date(process.env.LOOP_NOW || Date.now());
+  const due = nextStep(now, { ...row, pr, check }, calendar());
+  const [failed] = await db.query(
+    `select sprint_number as sprint, action, created_at as at from loop_status
+      where sprint_number = $1 and outcome = 'failure' order by id desc limit 1`,
+    [due.sprint],
+  );
+  const scheduled = process.env.GITHUB_EVENT_NAME === "schedule";
+  const step = holdRetry(applySpendStop(due, spent), failed ?? null, now, { scheduled });
   setOutput("action", step.action);
   setOutput("sprint", step.sprint);
   setOutput("due", step.due);
@@ -70,6 +81,7 @@ try {
       (pr?.ci ? `Checks: ${pr.ci}. ` : "") +
       `Spent ${dollars(spent)} of the ${dollars(SPEND_STOP)} stop${step.action === due.action ? "" : `, so ${due.action} becomes ${step.action}`}. ` +
       `Today: ${step.action}${["idle", "done", "stopped"].includes(step.action) ? "" : ` Sprint ${step.sprint}`}.` +
+      (step.action === "hold" ? ` ${due.action} failed in the last day; it tries again after a day, or now if started by hand.` : "") +
       (step.missing.length ? ` Late: Sprint ${step.missing.join(", ")}.` : ""),
   );
 } catch (error) {

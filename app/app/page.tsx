@@ -43,7 +43,7 @@ export default async function App({ searchParams }: { searchParams?: Promise<Par
               data-element="app.week"
               run={latest}
               items={items}
-              first={`The first run starts on Monday. It researches what ${audienceOf(customer?.segment)} need, then plans the first sprint of the product for them.`}
+              first={`The first run starts on Sunday evening. It researches what ${audienceOf(customer?.segment)} need, then plans the first sprint of the product for them.`}
             />
             {tasks.length ? (
               <>

@@ -101,7 +101,7 @@ export function ProjectHead({
   const shipped = runs.filter((r) => r.shipped_at).length;
   const facts: [string, string][] = [
     ["Built for", segment ?? "Founders building alone"],
-    ["Now", latest ? `Sprint ${latest.number}, ${latest.shipped_at ? "shipped" : "in progress"}` : "Sprint 1 starts Monday"],
+    ["Now", latest ? `Sprint ${latest.number}, ${latest.shipped_at ? "shipped" : "in progress"}` : "Sprint 1 starts Sunday evening"],
     ["Releases", shipped ? (shipped === 1 ? "1 shipped" : `${shipped} shipped`) : "None yet"],
   ];
   return (
@@ -190,7 +190,7 @@ export function RunView({
   if (!run) {
     return (
       <Empty title="No run yet" {...rest}>
-        {first ?? "The first run starts on Monday."}
+        {first ?? "The first run starts on Sunday evening."}
       </Empty>
     );
   }
@@ -239,7 +239,7 @@ export function SprintList({
   if (!runs.length) {
     return (
       <Empty title="No sprints yet" {...rest}>
-        The first sprint is planned on Monday.
+        The first sprint is planned on Sunday evening.
       </Empty>
     );
   }

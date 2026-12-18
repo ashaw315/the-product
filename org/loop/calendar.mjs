@@ -1,17 +1,22 @@
 // The sprint calendar and the loop's next step.
 //
-// The loop runs every day and acts only when the calendar says a sprint is
-// due. Sprint 1 starts on Monday 2026-12-14, the week after the pilot closed,
-// and each sprint lasts a week, to Sprint 53, the last (Sprint 52 the week of
-// 2027-12-06, Sprint 53 the week of 2027-12-13). LOOP_EPOCH and LOOP_PERIOD_HOURS move the calendar, so
-// a rehearsal can run several sprints in a day on a test database.
+// The loop checks every hour and acts only when the calendar says a sprint is
+// due. Sprint 1 starts on Sunday 2026-12-13 at 6 PM New York time, the week
+// after the pilot closed, and each sprint lasts a week, to Sprint 53, the last
+// (Sprint 52 the week of 2027-12-05, Sprint 53 the week of 2027-12-12).
+// LOOP_EPOCH and LOOP_PERIOD_HOURS move the calendar, so a rehearsal can run
+// several sprints in a day on a test database.
 
-export const EPOCH = "2026-12-14T09:00:00Z";
+export const EPOCH = "2026-12-13T23:00:00Z";
 export const PERIOD_HOURS = 24 * 7;
 export const LAST_SPRINT = 53;
 export const MISSING_AFTER_HOURS = 24;
 // Composition checks before the fallback (see design.mjs).
 export const MAX_CHECKS = 3;
+// A scheduled check does not try again a step that failed for the same sprint
+// within this many hours, so a failing step costs one try a day, not one an
+// hour. A run started by hand always tries.
+export const RETRY_AFTER_HOURS = 20;
 // The commit that sets a fallback's update back too, after the fallback's own
 // pull request failed its checks; the gate looks for it on the branch.
 export const stripSubject = (n) => `Sprint ${n}: set the update back too`;
@@ -71,6 +76,15 @@ export function dueSprint(now, cal) {
 //   idle    nothing is due
 //   done    the last sprint has shipped
 // and `missing` lists every due sprint that should have shipped by now.
+// Holds back a scheduled retry of a step that failed recently. lastFailure is
+// the latest failed status line for the sprint: { sprint, action, at }.
+export function holdRetry(step, lastFailure, now, { scheduled }) {
+  if (!scheduled || !lastFailure) return step;
+  if (lastFailure.sprint !== step.sprint || lastFailure.action !== step.action) return step;
+  if (now.getTime() - new Date(lastFailure.at).getTime() >= RETRY_AFTER_HOURS * HOUR) return step;
+  return { ...step, action: "hold" };
+}
+
 export function nextStep(now, state, cal) {
   const due = dueSprint(now, cal);
   const missing = [];

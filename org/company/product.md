@@ -21,7 +21,7 @@ Solo founders first: people who have started a company on their own and need sof
 
 ## What it does for them
 
-- It ships every week: a plan on Monday and a release by the end of the week, without being asked.
+- It ships every week: a plan on Sunday evening and a release by the end of the week, without being asked.
 - It shows its work: every decision carries its reasoning, every task its size and priority, every release its notes.
 - It keeps its history: nothing that shipped is lost, so anyone can see how the product came to be.
 - It is calm and exact to use: one idea per screen, nothing improvised.

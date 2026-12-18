@@ -1,11 +1,14 @@
 name: sprint
 
-# The daily loop. Every morning the gate reads the calendar and the record and
-# decides what today holds: plan the sprint that is due, build it, ship it once
-# its pull request has merged, or nothing. Sprint 1 starts on LOOP_EPOCH
-# (default 2026-12-14 09:00 UTC) and a new sprint is due every
-# LOOP_PERIOD_HOURS (default 168, one week). Every run ends with a one-line
-# status, and a failed or late sprint sends an email the same day.
+# The loop. Every hour the gate reads the calendar and the record and decides
+# what now holds: plan the sprint that is due, build it, ship it once its pull
+# request has merged, or nothing. Sprint 1 starts on LOOP_EPOCH (default
+# 2026-12-13 23:00 UTC, Sunday 6 PM in New York) and a new sprint is due every
+# LOOP_PERIOD_HOURS (default 168, one week), so each sprint is planned on
+# Sunday evening and ships within the hour of its merge. A step that failed is
+# tried again after a day, not every hour (loop/calendar.mjs). Every run ends
+# with a one-line status, written once a day for each state, and a failed or
+# late sprint sends one email a day.
 #
 # The design director works on both sides of the build. Before it, on an
 # era's first sprint, it designs the era from the site as it stands, and it
@@ -33,7 +36,7 @@ name: sprint
 
 on:
   schedule:
-    - cron: "17 9 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       now:
@@ -1009,7 +1012,7 @@ jobs:
           outcome=success
           if [ "$CANCELLED" = "true" ]; then outcome=cancelled; fi
           if [ "$FAILED" = "true" ]; then outcome=failure; fi
-          case "$ACTION" in idle|wait|done|stopped) [ "$outcome" = "success" ] && outcome=skipped ;; esac
+          case "$ACTION" in idle|wait|done|stopped|hold) [ "$outcome" = "success" ] && outcome=skipped ;; esac
           note=""
           if [ -n "$COMMITS" ]; then note="$COMMITS commits"; fi
           if [ -n "$BALANCED" ]; then note="${note:+$note, }composition $BALANCED"; fi
@@ -1025,9 +1028,9 @@ jobs:
       # every run: each ticket a card, in Planned, Built, Shipped or Dropped.
       # Without the BOARD_TOKEN secret it does nothing, and it never fails the
       # run. It runs even when the status step fails, which it does on purpose
-      # for a failed or late sprint.
+      # for a failed or late sprint. A run that did nothing skips it.
       - name: Update the board
-        if: always()
+        if: always() && needs.gate.outputs.action != 'idle' && needs.gate.outputs.action != 'hold'
         continue-on-error: true
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
