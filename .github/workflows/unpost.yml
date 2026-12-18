@@ -1,0 +1,43 @@
+name: unpost
+
+# Deletes posts from the product's own Threads account by id, by hand. It
+# posts nothing and touches no other account:
+# gh workflow run unpost.yml -f ids="111,222"
+
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "Threads post ids to delete, separated by commas"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  unpost:
+    name: Delete Threads posts
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: org
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.23.5
+          cache: npm
+          cache-dependency-path: org/package-lock.json
+
+      - run: npm ci
+
+      - name: Delete the posts
+        env:
+          IDS: ${{ inputs.ids }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+        run: node loop/unpost.mjs "$IDS"
