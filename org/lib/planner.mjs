@@ -42,6 +42,10 @@ import { digestText } from "./intranet/digest.mjs";
 
 export const MAX_CANDIDATES = 12;
 
+// Tries for each department's review of a sprint: the first answer and three
+// corrections. Brand's restatement must be exactly ten words.
+export const REVIEW_ATTEMPTS = 4;
+
 // intranet: what readIntranet() read (org/lib/intranet/digest.mjs), or null
 // when it could not be read; the plan then goes on without it.
 export async function planSprint({ state, previousTickets = [], originals = [], screens = [], intranet = null, model, log = () => {}, env = process.env }) {
@@ -77,7 +81,7 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
   if (!campaign) {
     const earlier = (state.campaigns ?? []).filter((c) => c.era < era);
     const cctx = { era, sprintNumber: n, vision: state.vision, line: LINE, roleModel, customer, customers, campaigns: earlier };
-    const answer = await withOneRetry(
+    const answer = await withRetries(
       (feedback) =>
         model.call({
           task: "campaign",
@@ -133,7 +137,7 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
     digest,
   };
 
-  const plan = await withOneRetry(
+  const plan = await withRetries(
     (feedback) =>
       model.call({
         task: "plan",
@@ -231,7 +235,7 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
 
   for (const department of reviewersFor(n)) {
     const rctx = { sprintNumber: n, department, vision: state.vision, restatements: said(department), brandSaysYes, roleModel, customer, customers, campaign, campaigns, tickets: forReview, digest };
-    const review = await withOneRetry(
+    const review = await withRetries(
       (feedback) =>
         model.call({
           task: "review",
@@ -250,6 +254,7 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
         return problems;
       },
       `${department}'s review of Sprint ${n}`,
+      REVIEW_ATTEMPTS,
     );
 
     const seen = new Set();
@@ -272,7 +277,7 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
       title: bareTitle(plan.prd.title),
       tickets: tickets.map(({ title }) => ({ title })),
     };
-    const answer = await withOneRetry(
+    const answer = await withRetries(
       (feedback) =>
         model.call({
           task: "announce",
@@ -319,9 +324,12 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
   };
 }
 
-async function withOneRetry(ask, check, what) {
+// Asks, checks the answer and asks again with the problems, up to attempts
+// times in all. A department review gets more tries than the rest: its
+// restatement has to meet an exact count, which a model can miss twice.
+async function withRetries(ask, check, what, attempts = 2) {
   let problems = [];
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < attempts; attempt++) {
     const feedback = problems.length
       ? `\n\nThe previous answer could not be accepted:\n${problems.map((p) => `- ${p}`).join("\n")}\nReturn a corrected answer.`
       : "";
