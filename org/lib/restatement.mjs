@@ -55,7 +55,10 @@ export function checkRestatement(department, sprintNumber, previous, draft, visi
     const lower = list.map((w) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""));
     const answer = brandAnswer(previous);
     if (!name) return fail("The name is empty.");
-    if (list.length !== 10) return fail(`The statement has ${list.length} words; it must have exactly 10.`);
+    if (list.length !== 10) {
+      const counted = list.map((w, i) => `${i + 1} ${w}`).join(", ");
+      return fail(`The statement has ${list.length} words; it must have exactly 10. Counted, split on spaces: ${counted}.`);
+    }
     if (!normalize(statement).includes(normalize(name))) return fail(`The statement must include the name "${name}".`);
     if (previous.some((p) => p.name && normalize(p.name) === normalize(name))) {
       return fail(`"${name}" has been used before; the name must be new.`);

@@ -78,3 +78,10 @@ test("Brand uses ten words, a new name, and alternates yes and no", () => {
   assert.equal(checkRestatement("Brand", 6, before, { name: "Lumen", statement: "Lumen is new." }).ok, false, "ten words");
   assert.ok(checkRestatement("Brand", 6, before, { name: "Lumen", statement: "Is Lumen the product of day one? No, it's new." }).ok);
 });
+
+test("a Brand statement of the wrong length is sent back with its words counted", () => {
+  const r = checkRestatement("Brand", 2, [], { name: "Nexa", statement: "Nexa is yes the product it was on day one today" });
+  assert.equal(r.ok, false);
+  assert.match(r.problem, /has 11 words; it must have exactly 10\. Counted, split on spaces: 1 Nexa, 2 is,/);
+  assert.match(r.problem, /11 today\.$/);
+});
