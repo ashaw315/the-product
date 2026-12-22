@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getSprintCount } from "@/lib/product-metrics";
-import { Card, Cards, Deprecated, Layer, Line, More, Reversal, Reveal, Scene, Section, eraForSprint } from "@/design";
+import { Card, Cards, Layer, Line, More, Reveal, Scene, Section, eraForSprint } from "@/design";
 import { ReleaseList, RunView, SprintList, TaskList, ViewHead, Workspace } from "./components/Workspace";
 import { readTasks, readWorkspace } from "./components/workspace-data";
 import { getCampaigns } from "@/lib/spine";
@@ -51,30 +51,12 @@ export default async function Home() {
               <Line era={era} />
             </div>
           </h1>
-          {/* The update from Sprint 1 sits over the original line, and the original stays beneath it as the record. */}
-          <div className="section">
-            <div className="home-lede-record">
-              <Reversal sprint={1} department="Essence">
-                <p data-element="home.lede.update" className="heading">
-                  An autonomous product team for founders building alone. It plans, builds and ships every week, and shows every decision.
-                </p>
-              </Reversal>
-              <div className="section">
-                <Deprecated era={eraForSprint(1)} sprint={1} />
-              </div>
-              <p data-element="home.lede" className="lede home-lede">
-                An autonomous product team, for founders building alone. It researches, plans, builds and ships software every week, on its own.
-              </p>
-            </div>
-          </div>
-          {/* Sprint 2's update sits over the first screen, directly above the way in, in large type. */}
-          <div data-element="home.customer.update" className="section">
-            <Reversal sprint={2} department="Growth">
-              <p className="declarative home-customer-update">
-                Built for <span className="eyebrow">founders building alone</span>. The product is the team you do not have to hire: every week it researches, plans, builds and ships, and it shows you every decision.
-              </p>
-            </Reversal>
-          </div>
+          {/* What the product is, in its current words. The homepage shows only
+              the current words: an update to the homepage rewrites them in place,
+              and the earlier words are kept on the changelog and in the record. */}
+          <p data-element="home.lede" className="lede home-lede">
+            Built for founders building alone. The product is the team you do not have to hire: every week it researches, plans, builds and ships, and it shows you every decision.
+          </p>
           <ol data-element="home.actions" className="actions">
             <li>
               <Link href="/app" className="button">
@@ -120,8 +102,6 @@ export default async function Home() {
             title="For founders building alone."
             lede="You started a company on your own. People already use what you built. Every week you spend building the rest is a week you are not selling it."
           >
-            {/* The original stays beneath the update, marked as the earlier decision. */}
-            <Deprecated era={eraForSprint(2)} sprint={2} />
             <Cards>
               <Card eyebrow="You have" title="Something that works.">
                 A product with real users, and a list of what they need next that only grows.

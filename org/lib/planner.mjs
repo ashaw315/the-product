@@ -188,10 +188,16 @@ export async function planSprint({ state, previousTickets = [], originals = [], 
       kind: "update",
       department: pen,
       title: plan.update.title,
+      // The homepage shows only its current words: an update there is
+      // rewritten in place, and the changelog keeps the earlier words.
       description:
-        `Place ${pen}'s update over ${element.label} (${element.id}) on ${element.route}. ` +
-        `The update reads: "${answer}${/[.!?]$/.test(answer) ? "" : "."}" It is labeled "Update · Sprint ${n} · ${pen}", ` +
-        `and the original stays visible beneath it.`,
+        element.route === "/"
+          ? `Rewrite ${element.label} (${element.id}) on / in place with ${pen}'s update. ` +
+            `It now reads: "${answer}${/[.!?]$/.test(answer) ? "" : "."}" The homepage shows only its current words, ` +
+            `so the earlier words leave the page; the changelog keeps them.`
+          : `Place ${pen}'s update over ${element.label} (${element.id}) on ${element.route}. ` +
+            `The update reads: "${answer}${/[.!?]$/.test(answer) ? "" : "."}" It is labeled "Update · Sprint ${n} · ${pen}", ` +
+            `and the original stays visible beneath it.`,
       acceptance_criteria: plan.update.acceptance_criteria,
       priority: "P0",
       estimate: "S",

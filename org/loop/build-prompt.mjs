@@ -36,6 +36,13 @@ export const REBALANCE_BUDGET = 0.4;
 
 const parse = (v) => (Array.isArray(v) ? v : typeof v === "string" ? JSON.parse(v || "[]") : []);
 
+// The homepage shows only its current words. An update there rewrites the
+// element in place; everywhere else an update is laid over the original as a
+// Reversal, with the original kept beneath it.
+export function onHomepage(t) {
+  return t.route === "/" || /^home\./.test(t.element_id ?? "");
+}
+
 // design: { moves: { moves: [{ ticket_id, move }] } } from the design
 // director, when it has chosen them for this sprint.
 export function brief(n, tickets, requirements, design = {}) {
@@ -52,9 +59,11 @@ export function brief(n, tickets, requirements, design = {}) {
     if (t.element_id) {
       const where = `${t.element_id}${t.route ? ` on ${t.route}` : ""}`;
       lines.push(
-        t.kind === "update"
-          ? `Update to ${where}: place the change over it with <Reversal sprint={${n}} department="${t.department}">, square to the grid at the width of its column, and mark the original beneath it with <Deprecated>. Nothing is removed. Its words are the product's own, written for a customer; they never describe the card, the slot or the layout.`
-          : `Element: ${where}.`,
+        t.kind !== "update"
+          ? `Element: ${where}.`
+          : onHomepage(t)
+            ? `Update to ${where}: rewrite the element in place with the new words, keeping its data-element id. The homepage shows only its current words: no <Reversal>, no <Deprecated>, no update label, and the earlier words leave the page (the changelog keeps them). Each sentence is set in one style; never set words inside it as a label or eyebrow. Its words are the product's own, written for a customer; they never describe the card, the slot or the layout.`
+            : `Update to ${where}: place the change over it with <Reversal sprint={${n}} department="${t.department}">, square to the grid at the width of its column, and mark the original beneath it with <Deprecated>. Nothing is removed. Its words are the product's own, written for a customer; they never describe the card, the slot or the layout.`,
       );
     }
     if (t.description) lines.push(t.description);

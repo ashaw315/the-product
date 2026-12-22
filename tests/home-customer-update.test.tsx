@@ -2,9 +2,10 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-// PM-2-2: Growth's update over Who it is for on the homepage. The update sits
-// above the way in, labelled Sprint 2 and Growth, and the original stays beneath
-// it, marked as deprecated. The database and motion toolbox are mocked.
+// PM-2-2: Growth's update to who the product is for. The homepage shows only its
+// current words, so the update rewrote the opening paragraph in place, above the
+// way in, with no update label and no deprecation mark; the update itself is
+// kept on the changelog. The database and motion toolbox are mocked.
 
 const spine = {
   getRoadmapItems: vi.fn(),
@@ -41,27 +42,22 @@ describe("the homepage's who-it-is-for update (PM-2-2)", () => {
     spine.getSpec.mockResolvedValue({ number: 2, tickets: [] });
   });
 
-  it("shows the update text, labelled Sprint 2 and Growth", async () => {
+  it("shows the update's words in the opening paragraph", async () => {
     const html = renderToStaticMarkup(await Home());
-    expect(html).toContain("Built for");
-    expect(html).toContain("founders building alone");
+    expect(html).toContain("Built for founders building alone.");
     expect(html).toContain("The product is the team you do not have to hire");
-    expect(html).toContain("Update · Sprint 2 · Growth");
+    expect(html).not.toContain("Update · Sprint 2 · Growth");
   });
 
-  it("places the update above the way in, in large type", async () => {
+  it("places the words above the way in", async () => {
     const html = renderToStaticMarkup(await Home());
-    const update = html.indexOf('data-element="home.customer.update"');
-    expect(update).toBeGreaterThan(-1);
-    expect(update).toBeLessThan(html.indexOf('data-element="home.actions"'));
-    expect(html).toContain("declarative home-customer-update");
+    expect(html.indexOf("Built for founders building alone.")).toBeLessThan(html.indexOf('data-element="home.actions"'));
   });
 
-  it("keeps the original beneath the update, marked as deprecated", async () => {
+  it("keeps who it is for without a deprecation mark", async () => {
     const html = renderToStaticMarkup(await Home());
-    expect(html).toContain("Deprecated in Sprint 2");
     expect(html).toContain("For founders building alone.");
-    expect(html.indexOf("Built for")).toBeLessThan(html.indexOf("Deprecated in Sprint 2"));
-    expect(html.indexOf("Deprecated in Sprint 2")).toBeLessThan(html.indexOf("You have"));
+    expect(html).not.toContain("Deprecated in Sprint 2");
+    expect(html).toContain("You have");
   });
 });

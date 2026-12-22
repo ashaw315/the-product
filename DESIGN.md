@@ -286,7 +286,9 @@ The product ships at full speed. Every sprint ships as many features as it can,
 and every sprint's roadmap plans at least one more feature than the sprint
 before. The count keeps rising through Sprint 52. Nothing pauses to
 consolidate: superseded work is marked with a `<Reversal>` or `<Deprecated>`
-and kept.
+and kept. The homepage is the exception: it shows only its current words, so an
+update there rewrites the element in place and the changelog keeps the earlier
+words.
 
 Each build runs within a spend ceiling of $1.85 ($1.60 on a sprint that opens
 a new era), which keeps the month within the product's $10 budget. Build tickets in priority order and commit after each

@@ -60,6 +60,12 @@ Earlier work is changed only by an update placed over it (`<Reversal>`) or a
 `<Deprecated>` mark, and the original stays in place. The guard fails a PR that
 deletes or empties a file under `app/` or `tests/`.
 
+The homepage is the one exception. It shows only its current words: an update
+to an element on `/` rewrites that element in place, keeping its `data-element`
+id, with no `<Reversal>`, no `<Deprecated>` and no update label. The changelog
+keeps the earlier words. Set each sentence in one style; never set words inside
+a sentence as a label or eyebrow.
+
 ## Every page is recorded
 At each release every page is rendered, frozen and measured. Give everything you
 add its own `data-element` id, named by its page and what it is
