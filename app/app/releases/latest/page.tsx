@@ -2,6 +2,7 @@ import { Empty, More, PageHeader, Row, Rows } from "@/design";
 import { getReleaseNotes, getRoadmapItems, type RoadmapItem } from "@/lib/spine";
 import { shippedIn } from "../../../components/shipped";
 import { safe } from "../../../components/record";
+import { plainNotes } from "../../../components/plain";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,7 @@ export default async function LatestRelease() {
         title={latest.title ?? `Sprint ${latest.number}`}
       />
       <div data-element="release.notes" className="prose">
-        <p className="lede">{latest.release_notes ?? latest.vision ?? "The notes for this release are on the way."}</p>
+        <p className="lede">{latest.release_notes ? plainNotes(latest.release_notes) : latest.vision ?? "The notes for this release are on the way."}</p>
       </div>
       <div className="plane" data-element="release.shipped">
         {shipped.length ? (

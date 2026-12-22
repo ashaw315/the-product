@@ -1,12 +1,14 @@
 import { Empty, PageHeader, Reversal, type Department } from "@/design";
 import { getUpdates, type Update } from "@/lib/spine";
 import { safe } from "../../components/record";
+import { updateWords } from "../../components/updates";
 
 export const dynamic = "force-dynamic";
 
 // The record of change: every update placed over an earlier decision, newest
 // first. Each update sits as a patch at the full column width, with the
 // original it replaced beneath it, so the layering reads the same way each time.
+// Each shows the words it placed, never the ticket's instructions.
 const TEAMS: Department[] = ["Essence", "Growth", "Brand"];
 
 // The page a replaced element sits on, named the way a visitor knows it.
@@ -31,7 +33,7 @@ export default async function Updates() {
             <div key={`${u.sprint_number}-${u.element_id}-${i}`} data-element={`updates.sprint-${u.sprint_number}`}>
               <Reversal sprint={u.sprint_number} department={(TEAMS.includes(u.department as Department) ? u.department : "Essence") as Department}>
                 <p className="heading">{u.title ?? "An update"}</p>
-                {u.description ? <p className="lede">{u.description}</p> : null}
+                {updateWords(u.description) ? <p className="lede">{updateWords(u.description)}</p> : null}
               </Reversal>
               <div className="plane">
                 <p className="label">Replaced on {pageOf(u.element_id)}</p>

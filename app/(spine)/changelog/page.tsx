@@ -3,6 +3,8 @@ import type { Department } from "@/design";
 import { getReleaseNotes, getRoadmapItems, getUpdates } from "@/lib/spine";
 import type { Update } from "@/lib/spine";
 import { pageName, shippedIn, shippedSummary } from "../../components/shipped";
+import { updateWords as wordsOf } from "../../components/updates";
+import { plainNotes } from "../../components/plain";
 
 export const dynamic = "force-dynamic";
 
@@ -15,10 +17,8 @@ type Release = {
   release_notes: string | null;
 };
 
-// The words an update placed, from its ticket: "The update reads: "…"".
-function updateWords(u: Update): string | null {
-  return u.description?.match(/The update reads: "([^"]+)"/)?.[1] ?? null;
-}
+// The words an update placed, from its ticket, without its instructions.
+const updateWords = (u: Update) => wordsOf(u.description);
 
 // The changelog: every release, newest first. A release's notes are written
 // with the next sprint's plan; until they are, the release is described by
@@ -30,7 +30,7 @@ export default async function Changelog() {
     getUpdates(),
   ]);
   const [latest, ...earlier] = notes;
-  const about = (r: Release) => r.release_notes ?? shippedSummary(items, r.number);
+  const about = (r: Release) => (r.release_notes ? plainNotes(r.release_notes) : shippedSummary(items, r.number));
   const shipped = latest ? shippedIn(items, latest.number) : [];
 
   return (

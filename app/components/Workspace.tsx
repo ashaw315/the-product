@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge, Empty, longDate, shortDate } from "@/design";
 import type { RoadmapItem, Run } from "@/lib/spine";
-import { plainText, ticketNumber } from "./plain";
+import { plainNotes, ticketNumber } from "./plain";
 import { builtIn, shippedIn, shippedSummary } from "./shipped";
 
 // The app: the product at work, live. Its views read the product's own runs
@@ -364,7 +364,7 @@ export function ReleaseList({
   return (
     <ol className="releases" {...rest}>
       {released.map((r) => {
-        const notes = r.release_notes ? plainText(r.release_notes) : shippedSummary(items, r.number);
+        const notes = r.release_notes ? plainNotes(r.release_notes) : shippedSummary(items, r.number);
         return (
           <li key={r.number} className="release-item">
             <p className="release-date mono">{longDate(r.shipped_at as string | Date)}</p>
