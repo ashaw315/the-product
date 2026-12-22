@@ -48,4 +48,14 @@ describe("/app/reuse/scoreboard", () => {
     const html = renderToStaticMarkup(await Scoreboard());
     expect(html).toContain('href="/app/reuse"');
   });
+
+  it("links a carried feature's route only once it has a page", async () => {
+    getRoadmapItems.mockResolvedValue([
+      ...ITEMS,
+      { id: "PM-2-9", title: "Carried page", description: "Lives at /app/later.", department: "Growth", sprint_planned: 2, route: "/app/later", state: "carried", state_sprint: 2 },
+    ]);
+    const html = renderToStaticMarkup(await Scoreboard());
+    expect(html).toContain("/app/later");
+    expect(html).not.toContain('href="/app/later"');
+  });
 });

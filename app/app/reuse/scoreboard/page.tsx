@@ -36,9 +36,13 @@ export default async function Scoreboard() {
                 data-element={`reuse.scoreboard.${r.id.toLowerCase()}`}
                 title={<span className="label">{r.title}</span>}
                 aside={
-                  <Link href={r.route} className="mono">
-                    {r.route}
-                  </Link>
+                  r.live ? (
+                    <Link href={r.route} className="mono">
+                      {r.route}
+                    </Link>
+                  ) : (
+                    <span className="mono">{r.route}</span>
+                  )
                 }
               />
             ))}
