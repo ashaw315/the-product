@@ -59,7 +59,9 @@ export default async function Home() {
                   An autonomous product team for founders building alone. It plans, builds and ships every week, and shows every decision.
                 </p>
               </Reversal>
-              <Deprecated era={eraForSprint(1)} sprint={1} />
+              <div className="section">
+                <Deprecated era={eraForSprint(1)} sprint={1} />
+              </div>
               <p data-element="home.lede" className="lede home-lede">
                 An autonomous product team, for founders building alone. It researches, plans, builds and ships software every week, on its own.
               </p>
