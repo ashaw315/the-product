@@ -27,6 +27,17 @@
         "/app/cuts:Yes", "/app/cuts:No"
       ],
       "cap": 5000
+    },
+    "share": {
+      "kind": "choice",
+      "label": "Links copied, by page",
+      "choices": [
+        "/app/answers", "/app/start", "/app/first-five", "/app/open-first", "/app/newest", "/app/pressed",
+        "/app/feedback", "/app/decisions", "/app/numbers", "/app/updates", "/app/deprecated", "/app/cuts",
+        "/app", "/app/glance", "/app/glossary", "/app/core", "/app/reuse", "/app/reuse/scoreboard",
+        "/app/sprints/timeline", "/app/releases/latest", "/app/tests", "/app/stages", "/app/next", "/app/whats-new"
+      ],
+      "cap": 5000
     }
   }
 }
