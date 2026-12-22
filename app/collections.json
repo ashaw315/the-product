@@ -8,6 +8,25 @@
     "feedback-clarity": { "kind": "choice", "label": "How clear the product is", "choices": ["Clear", "Unclear", "Too plain"], "cap": 5000 },
     "product-direction": { "kind": "choice", "label": "Where the product should go next", "choices": ["Listen to more users", "Ship faster", "Explain every decision", "Reach more founders"], "cap": 5000 },
     "open-first": { "kind": "count", "label": "Presses on Open first", "cap": 5000 },
-    "first-five": { "kind": "choice", "label": "Next step pressed on First five minutes", "choices": ["1", "2", "3", "4", "5"], "cap": 5000 }
+    "first-five": { "kind": "choice", "label": "Next step pressed on First five minutes", "choices": ["1", "2", "3", "4", "5"], "cap": 5000 },
+    "clear": {
+      "kind": "choice",
+      "label": "Was each page clear, by page",
+      "choices": [
+        "/app/answers:Yes", "/app/answers:No",
+        "/app/start:Yes", "/app/start:No",
+        "/app/first-five:Yes", "/app/first-five:No",
+        "/app/open-first:Yes", "/app/open-first:No",
+        "/app/newest:Yes", "/app/newest:No",
+        "/app/pressed:Yes", "/app/pressed:No",
+        "/app/feedback:Yes", "/app/feedback:No",
+        "/app/decisions:Yes", "/app/decisions:No",
+        "/app/numbers:Yes", "/app/numbers:No",
+        "/app/updates:Yes", "/app/updates:No",
+        "/app/deprecated:Yes", "/app/deprecated:No",
+        "/app/cuts:Yes", "/app/cuts:No"
+      ],
+      "cap": 5000
+    }
   }
 }
