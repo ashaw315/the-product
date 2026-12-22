@@ -13,9 +13,12 @@ export type Extension = { id: string; title: string; route: string; extended: bo
 const isLive = (it: RoadmapItem) => it.state === "built" || it.state === "shipped";
 
 export function extensionsOf(items: RoadmapItem[]): { sprint: number | null; rows: Extension[] } {
-  const sprint = items.reduce((max, it) => Math.max(max, it.sprint_planned), 0) || null;
+  // The sprint under way or last shipped, and its features: those planned or
+  // built in it and those it shipped, wherever they were first planned. A
+  // feature set aside waits for the sprint that builds it.
+  const sprint = items.reduce((max, it) => Math.max(max, it.state_sprint), 0) || null;
   const rows = items
-    .filter((it) => it.sprint_planned === sprint && it.route)
+    .filter((it) => it.state_sprint === sprint && it.state !== "carried" && it.route)
     .map((it) => {
       const named = BUILDS_ON.exec(it.description ?? "")?.[1];
       return { id: it.id, title: it.title, route: named ?? it.route!, extended: Boolean(named), live: Boolean(named) || isLive(it) };

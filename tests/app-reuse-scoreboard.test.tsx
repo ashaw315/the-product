@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
-// /app/reuse/scoreboard (PM-2-10): each feature this sprint with the existing
+// /app/reuse/scoreboard (PM-2-10): each feature of the latest sprint (planned,
+// built or shipped in it; never one set aside) with the existing
 // route it builds on, a sentence counting how many extended a page, and a link
 // to the reuse check. The roadmap is mocked.
 
@@ -49,13 +50,22 @@ describe("/app/reuse/scoreboard", () => {
     expect(html).toContain('href="/app/reuse"');
   });
 
-  it("links a carried feature's route only once it has a page", async () => {
+  it("links a planned feature's route only once it has a page", async () => {
+    const html = renderToStaticMarkup(await Scoreboard());
+    expect(html).toContain("/app/open-first");
+    expect(html).not.toContain('href="/app/open-first"');
+  });
+
+  it("leaves out a feature set aside, and counts one shipped this sprint though planned earlier", async () => {
     getRoadmapItems.mockResolvedValue([
       ...ITEMS,
       { id: "PM-2-9", title: "Carried page", description: "Lives at /app/later.", department: "Growth", sprint_planned: 2, route: "/app/later", state: "carried", state_sprint: 2 },
+      { id: "PM-1-16", title: "Shipped late", description: "Lives at /app/late.", department: "Essence", sprint_planned: 1, route: "/app/late", state: "shipped", state_sprint: 2 },
     ]);
     const html = renderToStaticMarkup(await Scoreboard());
-    expect(html).toContain("/app/later");
-    expect(html).not.toContain('href="/app/later"');
+    expect(html).not.toContain("Carried page");
+    expect(html).not.toContain("/app/later");
+    expect(html).toContain('href="/app/late"');
+    expect(html).toContain("2 of 4 new features extended a page that already existed.");
   });
 });

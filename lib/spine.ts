@@ -211,7 +211,7 @@ export async function getSpec(n: number) {
   const rows = await sql`select * from sprints where number = ${n}`;
   if (!rows[0]) return null;
   const tickets = await sql`
-    select id, title, description, acceptance_criteria, priority, estimate, kind
+    select id, title, description, acceptance_criteria, priority, estimate, kind, roadmap_id
     from tickets where sprint_number = ${n} order by id
   `;
   return { ...rows[0], tickets };
@@ -267,16 +267,28 @@ export async function getAnnouncements() {
 // /press — roadmap items that were announced for a sprint but carried to the
 // next one, so a release can note what moved. Empty if the tables are missing.
 export async function getCarriedItems(): Promise<
-  { sprint_number: number; title: string; department: string }[]
+  { sprint_number: number; id: string; title: string; department: string }[]
 > {
+  // An item is set aside in a sprint when its build there was taken back (a
+  // "carried" event right after a "built" one) and it did not ship in that
+  // same sprint. A plan that carries an item into the next sprint also writes
+  // "carried"; that one follows another "carried", so it is not counted twice.
   try {
     return (await sql`
-      select distinct on (e.sprint_number, i.id) e.sprint_number, i.title, i.department
-      from roadmap_events e
+      select distinct on (e.sprint_number, i.id) e.sprint_number, i.id, i.title, i.department
+      from (
+        select ev.*, lag(ev.event) over (partition by ev.item_id order by ev.id) as prev
+        from roadmap_events ev
+      ) e
       join roadmap_items i on i.id = e.item_id
-      where e.event = 'carried'
+      where e.event = 'carried' and e.prev = 'built'
+        and not exists (
+          select 1 from roadmap_events s
+          where s.item_id = e.item_id and s.event = 'shipped'
+            and s.sprint_number = e.sprint_number and s.id > e.id
+        )
       order by e.sprint_number, i.id
-    `) as { sprint_number: number; title: string; department: string }[];
+    `) as { sprint_number: number; id: string; title: string; department: string }[];
   } catch {
     return [];
   }

@@ -29,7 +29,9 @@ describe("/app/checks", () => {
     const html = renderToStaticMarkup(await Checks());
     expect(html).toContain("3 checks");
     expect(html).toContain("1 check");
-    expect(html).toContain("Sprint 2 (current)");
+    expect(html).toContain("Sprint 2");
+    expect(html).not.toContain("(current)");
+    expect(html).toContain("Current");
   });
 
   it("shows what moved on to the next sprint", async () => {

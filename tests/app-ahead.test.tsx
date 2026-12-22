@@ -51,4 +51,16 @@ describe("/app/ahead", () => {
     const html = renderToStaticMarkup(await Ahead());
     expect(html).toContain('href="/roadmap"');
   });
+
+  it("marks only work under way or done in the latest sprint as this sprint's, not work set aside", async () => {
+    getRoadmapItems.mockResolvedValue([
+      item("R-1", "Search the roadmap", "shipped", 5),
+      item("R-2", "Carry the cuts page", "carried", 5),
+    ]);
+    const html = renderToStaticMarkup(await Ahead());
+    const row = (title: string) => html.slice(html.indexOf(title), html.indexOf("</article>", html.indexOf(title)) + 10);
+    expect(row("Search the roadmap")).toContain("This sprint");
+    expect(row("Carry the cuts page")).not.toContain("This sprint");
+  });
 });
+

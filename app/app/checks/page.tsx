@@ -32,7 +32,7 @@ export default async function Checks() {
               key={r.number}
               data-element={`checks.sprint-${r.number}`}
               meta={String(r.checks)}
-              title={`Sprint ${r.number}${r.number === latest ? " (current)" : ""}`}
+              title={`Sprint ${r.number}`}
               aside={r.number === latest ? <Badge tone="live">Current</Badge> : null}
             >
               <p>{r.checks === 1 ? "1 check" : `${r.checks} checks`}</p>

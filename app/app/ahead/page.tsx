@@ -5,7 +5,9 @@ import { safe } from "../../components/record";
 export const dynamic = "force-dynamic";
 
 // What is ahead and what is built: the planned items on one side, the built
-// ones on the other, grouped as not yet built, built recently and earlier.
+// ones on the other, grouped as not yet built, built recently and earlier. Only
+// work under way or done in the latest sprint is marked as this sprint's; an
+// item set aside waits for a later plan.
 const label = (state: string) => state.charAt(0).toUpperCase() + state.slice(1);
 
 function listOf(items: RoadmapItem[], latest: number) {
@@ -14,7 +16,7 @@ function listOf(items: RoadmapItem[], latest: number) {
       key={it.id}
       data-element={`ahead.${it.id}`}
       title={it.title}
-      aside={it.state_sprint === latest ? <Badge tone="live">This sprint</Badge> : undefined}
+      aside={it.state_sprint === latest && it.state !== "carried" ? <Badge tone="live">This sprint</Badge> : undefined}
     >
       {label(it.state)}
     </Row>
