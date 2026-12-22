@@ -126,13 +126,21 @@ const tickets = [
 test("the brief gives the engineer the tickets and the rules, and nothing else", () => {
   const text = brief(3, tickets, [{ ticket_id: "PM-3-1", department: "Essence", property: "ink", note: "Less ink." }]);
   assert.match(text, /### PM-3-1: Update to the Building stamp/);
-  assert.match(text, /<Reversal sprint=\{3\} department="Brand">/);
-  assert.match(text, /<Deprecated>/);
+  assert.match(text, /Update to home\.scaffold on \/: rewrite the element in place/);
+  assert.match(text, /no <Reversal>, no <Deprecated>, no update label/);
+  assert.doesNotMatch(text, /<Reversal sprint=/);
   assert.match(text, /- Essence \(ink\): Less ink\./);
   assert.match(text, /CLAUDE\.md/);
   assert.match(text, /Commit once per ticket/);
   assert.match(text, /Do not push, open a pull request or merge/);
   assert.doesNotMatch(text, /vision/i);
+});
+
+test("an update off the homepage is laid over the original, which stays beneath it", () => {
+  const off = [{ ...tickets[0], element_id: "pricing.plans", route: "/pricing" }];
+  const text = brief(3, off, []);
+  assert.match(text, /<Reversal sprint=\{3\} department="Brand">/);
+  assert.match(text, /<Deprecated>/);
 });
 
 test("the pull request has a clean title and the standard sections", () => {

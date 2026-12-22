@@ -143,7 +143,7 @@ test("a sprint branch may add its own era's row to the era file, and nothing els
 
 test("the brief carries the design director's moves, and a rebalance only its notes", () => {
   const tickets = [
-    { id: "PM-6-1", title: "Update to the line", kind: "update", element_id: "home.note", route: "/", department: "Growth", acceptance_criteria: [] },
+    { id: "PM-6-1", title: "Update to the plans", kind: "update", element_id: "pricing.plans", route: "/pricing", department: "Growth", acceptance_criteria: [] },
     { id: "PM-6-2", title: "Digest", kind: "feature", route: "/digest", acceptance_criteria: [] },
   ];
   const moves = { moves: [{ ticket_id: "PM-6-2", move: "Set the digest in one column." }] };

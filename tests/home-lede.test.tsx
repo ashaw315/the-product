@@ -2,9 +2,9 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-// The homepage's opening paragraph (PM-1-1): Essence's update from Sprint 1
-// sits over the original line as a labelled reversal, and the original stays
-// beneath it, marked as deprecated, as the record.
+// The homepage's opening paragraph. The homepage shows only its current words:
+// Sprint 1's and Sprint 2's updates rewrote the paragraph in place, and the
+// earlier words are kept on the changelog and in the record, not on the page.
 
 vi.mock("@/lib/spine", () => ({
   getRoadmapItems: async () => [],
@@ -25,8 +25,12 @@ vi.mock("../design/motion", () => {
 
 import Home from "../app/page";
 
-const UPDATE = "An autonomous product team for founders building alone. It plans, builds and ships every week, and shows every decision.";
-const ORIGINAL = "An autonomous product team, for founders building alone. It researches, plans, builds and ships software every week, on its own.";
+const CURRENT =
+  "Built for founders building alone. The product is the team you do not have to hire: every week it researches, plans, builds and ships, and it shows you every decision.";
+const EARLIER = [
+  "An autonomous product team for founders building alone. It plans, builds and ships every week, and shows every decision.",
+  "An autonomous product team, for founders building alone. It researches, plans, builds and ships software every week, on its own.",
+];
 
 describe("the homepage opening paragraph", () => {
   let markup = "";
@@ -34,21 +38,21 @@ describe("the homepage opening paragraph", () => {
     markup = renderToStaticMarkup(await Home());
   });
 
-  it("shows the update as a labelled reversal from Sprint 1 and Essence", () => {
-    expect(markup).toContain('data-element="home.lede.update"');
-    expect(markup).toContain(UPDATE);
-    expect(markup).toContain("Update · Sprint 1 · Essence");
-  });
-
-  it("keeps the original paragraph beneath the update as the record", () => {
+  it("shows the current words once, in the opening paragraph", () => {
     expect(markup).toContain('data-element="home.lede"');
-    expect(markup).toContain(ORIGINAL);
-    expect(markup.indexOf(UPDATE)).toBeLessThan(markup.indexOf(ORIGINAL));
-    expect(markup).toContain("Deprecated in Sprint 1");
+    expect(markup.split(CURRENT).length - 1).toBe(1);
   });
 
-  it("writes the update as one paragraph of at most twenty-five words", () => {
-    expect(UPDATE.split(/\s+/).length).toBeLessThanOrEqual(25);
-    expect(markup.match(new RegExp(UPDATE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"))?.length).toBe(1);
+  it("keeps earlier words, update labels and deprecation marks off the homepage", () => {
+    for (const words of EARLIER) expect(markup).not.toContain(words);
+    expect(markup).not.toMatch(/Update · Sprint \d/);
+    expect(markup).not.toMatch(/Deprecated/);
+    expect(markup).not.toContain('class="reversal"');
+  });
+
+  it("sets the paragraph in one style, with no label or eyebrow inside it", () => {
+    const at = markup.indexOf('data-element="home.lede"');
+    const paragraph = markup.slice(at, markup.indexOf("</p>", at));
+    expect(paragraph).not.toMatch(/<span|<strong|<em/);
   });
 });
