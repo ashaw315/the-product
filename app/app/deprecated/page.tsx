@@ -36,9 +36,11 @@ export default async function DeprecatedPage() {
           <More href="/app/updates">See every update</More>
         </li>
       </ol>
-      <div data-element="deprecated.meaning" className="panel">
-        <p className="label">What it means</p>
-        <p className="lede">The strip says the decision below it was superseded. The newer text is what the product does now.</p>
+      <div className="section">
+        <div data-element="deprecated.meaning" className="panel">
+          <p className="label">What it means</p>
+          <p className="lede">The strip says the decision below it was superseded. The newer text is what the product does now.</p>
+        </div>
       </div>
       {updates.length ? (
         <div data-element="deprecated.list">
