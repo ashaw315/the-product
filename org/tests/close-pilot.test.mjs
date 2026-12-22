@@ -63,5 +63,6 @@ test("the archive keeps the pilot's weeks apart from the sprints", () => {
   assert.equal(manifest.pilot[0].routes["/"], "/archive/pilot-01");
   const merged = mergeManifest(manifest, { sprint: 1, era: 1, pages: [{ route: "/", archive: "/archive/sprint-0001" }] });
   assert.deepEqual(merged.pilot, manifest.pilot);
-  assert.equal(merged.sprints.length, 1);
+  assert.equal(merged.sprints.filter((s) => s.sprint === 1).length, 1);
+  assert.equal(merged.sprints.length, Math.max(1, manifest.sprints.length));
 });
