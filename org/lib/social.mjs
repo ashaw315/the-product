@@ -70,7 +70,7 @@ export async function writePost({ model, ctx, site, log = console.log }) {
         system: socialSystem(),
         content: socialMessage(ctx) + feedback,
         schema: socialSchema(),
-        maxTokens: 1000,
+        maxTokens: 4000,
       });
       problems = checkCaption(answer);
       if (!problems.length) return { text: postText(answer.caption, { site, route: ctx.route }), usd: model.usage?.usd ?? 0 };
