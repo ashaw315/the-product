@@ -18,6 +18,7 @@ export const APP_PAGES: AppPage[] = [
   { href: "/app/updates", title: "Updates", description: "What changed, and the earlier decision it replaced." },
   { href: "/app/deprecated", title: "Deprecated", description: "What the Deprecated strip means and what replaced it." },
   { href: "/app/cuts", title: "What we cut", description: "What a sprint set aside, and why." },
+  { href: "/app/carried", title: "Carried forward", description: "Work that did not ship, why it moved and where it stands." },
   { href: "/app/ahead", title: "Roadmap", description: "What is ahead, and what is built." },
   { href: "/app/sprints/timeline", title: "Timeline", description: "Every sprint, in order." },
   { href: "/app/releases/latest", title: "Latest release", description: "The newest release, its notes and what it shipped." },
