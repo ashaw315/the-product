@@ -239,12 +239,40 @@ a {
 .plane {
   background: var(--era-fill);
   border-radius: calc(var(--era-radius) * 2.5);
+  padding: calc(var(--space) * 1.25);
 }
 
 .panel {
   background: var(--era-fill);
   border-radius: calc(var(--era-radius) * 2.5);
   padding: calc(var(--space) * 1.25);
+}
+
+/* Inside a fill, content keeps the fill's inner space: a label sits clear of
+   the rows beneath it, rows keep their rules inside the edges, an empty state
+   is plain text rather than a second fill, and two fills in a column part. */
+.plane > .label,
+.panel > .label {
+  margin-bottom: calc(var(--space) * 0.6);
+}
+.plane > .figure-value + .label {
+  margin-top: 0.75rem;
+  margin-bottom: 0;
+}
+.plane .empty,
+.panel .empty,
+.card .empty {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+.plane + .plane,
+.plane + .panel,
+.panel + .plane,
+.panel + .panel,
+.plane + .rows,
+.panel + .rows {
+  margin-top: calc(var(--space) * 0.8);
 }
 
 /* ---- the press page ----
@@ -788,6 +816,9 @@ a {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+  margin-top: calc(var(--space) * 1.25);
+}
+.actions + .figures {
   margin-top: calc(var(--space) * 1.25);
 }
 .prose p + p {
