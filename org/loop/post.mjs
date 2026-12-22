@@ -6,8 +6,9 @@
 //   node post.mjs <sprint>            write the note and the picture only
 //   node post.mjs <sprint> --live     post them (or POSTS_LIVE=true)
 //
-// The post-now workflow runs it with --live by hand, for a sprint whose note
-// was written while posting was off.
+// The post-now workflow runs it by hand, for a sprint whose note was written
+// while posting was off: first as a preview, which posts nothing, then with
+// --live and the approved note given whole with --text-file.
 //
 // The picture is the first screen of the newest page, cut from the record's
 // capture, made a JPEG (Instagram takes nothing else) and kept in the sprint's
@@ -191,8 +192,14 @@ async function main() {
     // newest page.
     const page = launching ? (ledger.pages.find((p) => p.route === "/") ?? ledger.pages[0]) : newestPage(ledger, previousLedger(ROOT, n));
 
+    // A note already written and approved can be given whole with
+    // --text-file, so exactly those words go out.
+    const given = arg("text-file", null);
     let text;
-    if (launching) {
+    if (given) {
+      text = readFileSync(given, "utf8").trim();
+      if (!text) throw new Error("The given note is empty.");
+    } else if (launching) {
       text = launchPostFor(announcement, { site: SITE, line: LINE });
     } else {
       const [sprint] = await db.query(`select prd->>'title' as title from sprints where number = $1`, [n]);

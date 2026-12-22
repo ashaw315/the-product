@@ -1028,7 +1028,8 @@ jobs:
       # every run: each ticket a card, in Planned, Built, Shipped or Dropped.
       # Without the BOARD_TOKEN secret it does nothing, and it never fails the
       # run. It runs even when the status step fails, which it does on purpose
-      # for a failed or late sprint. A run that did nothing skips it.
+      # for a blocked run or the first day at the spend stop. A run that did
+      # nothing skips it.
       - name: Update the board
         if: always() && needs.gate.outputs.action != 'idle' && needs.gate.outputs.action != 'hold'
         continue-on-error: true

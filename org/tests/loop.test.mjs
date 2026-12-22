@@ -5,7 +5,7 @@ import { calendar, dueSprint, holdRetry, nextStep, sprintStart, stripSubject, LA
 import { brief, budgetFor, isEraStart, BUDGET, BUILD_OUT_BUDGET, ERA_SPRINT_BUDGET } from "../loop/build-prompt.mjs";
 import { prBody, prTitle } from "../loop/pr-body.mjs";
 import { ticketsInCommits } from "../loop/finish-build.mjs";
-import { needsAlert, statusLine } from "../loop/status.mjs";
+import { failsRun, needsAlert, statusLine, stillLate } from "../loop/status.mjs";
 import { check, PROTECTED, elementIds, ratchetHolds, sprintOfBranch, collectionsHold, refs, pageUsesParts } from "../../ci/guard.mjs";
 import { matches, wordsFrom } from "../../ci/word-scan.mjs";
 
@@ -255,4 +255,18 @@ test("the loop names the guard's branches in its own variables", () => {
     branch: "sprint-5-build",
   });
   assert.deepEqual(refs({}, here), { base: "main", branch: "sprint-3-build" });
+});
+
+test("a late sprint or a failed job warns, and only a blocked run or the first spend stop fails the status step", () => {
+  assert.equal(failsRun({ action: "build" }), false);
+  assert.equal(failsRun({ action: "hold" }), false);
+  assert.equal(failsRun({ action: "blocked" }), true);
+  assert.equal(failsRun({ action: "stopped", firstStop: true }), true);
+  assert.equal(failsRun({ action: "stopped", firstStop: false }), false);
+});
+
+test("a sprint the run just shipped is no longer late", () => {
+  assert.deepEqual(stillLate({ sprint: 2, action: "ship", outcome: "success", missing: [2] }), []);
+  assert.deepEqual(stillLate({ sprint: 2, action: "ship", outcome: "failure", missing: [2] }), [2]);
+  assert.deepEqual(stillLate({ sprint: 2, action: "hold", outcome: "skipped", missing: [2] }), [2]);
 });

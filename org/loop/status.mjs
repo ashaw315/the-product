@@ -8,10 +8,13 @@
 // The line goes to the loop_status table (append-only) and the run's
 // summary. The loop checks every hour, so a line that is the same as one
 // already written today is not written or emailed again: one line a day for
-// each state, and one alert a day for each problem. A failure or a late sprint also sends an email when RESEND_API_KEY
-// and ALERT_EMAIL are set, and always exits non-zero so GitHub's own failure
-// notice goes out too. So does the first day the run stops at its spend stop
-// (lib/spend.mjs); the days after it pass quietly.
+// each state, and one alert a day for each problem. A failure or a late
+// sprint also sends an email when RESEND_API_KEY and ALERT_EMAIL are set, and
+// shows as a warning on the run. The step itself fails, so GitHub's own
+// failure notice goes out, only when nothing else would say so: a blocked run,
+// or the first day the run stops at its spend stop (lib/spend.mjs). A failed
+// job already fails the run on its own, and a late sprint is a warning, not a
+// failure. A sprint this run shipped is not late.
 
 import { pathToFileURL } from "node:url";
 import { connect } from "../lib/db.mjs";
@@ -24,6 +27,14 @@ export function statusLine({ date, sprint, action, outcome, note, missing }) {
   if (missing.length) parts.push(`late: Sprint ${missing.join(", ")}`);
   return parts.join(" · ");
 }
+
+// The sprints still late once this run is done: one it just shipped is not.
+export const stillLate = ({ sprint, action, outcome, missing }) =>
+  action === "ship" && outcome === "success" ? missing.filter((n) => n !== sprint) : missing;
+
+// The status step fails the run only where no other job would: a blocked run,
+// or the first day at the spend stop.
+export const failsRun = ({ action, firstStop = false }) => action === "blocked" || (action === "stopped" && firstStop);
 
 // firstStop: today is the first day the loop stopped at its spend stop.
 export const needsAlert = ({ outcome, missing, action, firstStop = false }) =>
@@ -51,6 +62,7 @@ async function main() {
     note: arg("note", ""),
     missing: (arg("missing", "") || "").split(",").filter(Boolean).map(Number),
   };
+  s.missing = stillLate(s);
   const line = statusLine(s);
   summary(line);
 
@@ -86,7 +98,8 @@ async function main() {
         ? `the product: the run has reached its ${dollars(SPEND_STOP)} spend stop`
         : `the product: Sprint ${s.sprint} needs attention (${s.action})`;
     await email(subject, `${line}\n\n${arg("run-url", "")}`);
-    process.exitCode = 1;
+    console.log(`::warning::${subject}`);
+    if (failsRun(s)) process.exitCode = 1;
   }
 }
 

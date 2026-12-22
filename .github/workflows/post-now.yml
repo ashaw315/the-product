@@ -3,8 +3,10 @@ name: post-now
 # Posts a sprint's release note to the product's Instagram and Threads
 # accounts by hand, for a sprint that shipped while posting was off. For
 # Sprint 1 that is the launch post. A note already posted on a network is
-# not posted there again. Run it by hand:
-# gh workflow run post-now.yml -f sprint=1
+# not posted there again. Preview the note first, then post the approved
+# words exactly:
+# gh workflow run post-now.yml -f sprint=2 -f preview=true
+# gh workflow run post-now.yml -f sprint=2 -f text="..."
 
 on:
   workflow_dispatch:
@@ -13,6 +15,14 @@ on:
         description: "The sprint whose note to post"
         type: string
         required: true
+      preview:
+        description: "Write the note and the picture and post nothing"
+        type: boolean
+        default: false
+      text:
+        description: "The approved note, word for word, to post instead of writing a new one"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -49,6 +59,8 @@ jobs:
       - name: Post the note
         env:
           SPRINT: ${{ inputs.sprint }}
+          PREVIEW: ${{ inputs.preview }}
+          TEXT: ${{ inputs.text }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -60,4 +72,7 @@ jobs:
           ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
         run: |
           case "$SPRINT" in ''|*[!0-9]*) echo "The sprint must be a number." >&2; exit 1;; esac
-          node loop/post.mjs "$SPRINT" --live
+          args=("$SPRINT" --out "$RUNNER_TEMP/post.txt")
+          if [ -n "$TEXT" ]; then printf '%s\n' "$TEXT" > "$RUNNER_TEMP/text.txt"; args+=(--text-file "$RUNNER_TEMP/text.txt"); fi
+          if [ "$PREVIEW" != "true" ]; then args+=(--live); fi
+          node loop/post.mjs "${args[@]}"
