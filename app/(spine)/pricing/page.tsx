@@ -47,6 +47,10 @@ export default function Pricing() {
           <Card title="Do I need an account?">
             No. The beta has no accounts, so there is nothing to create and nothing to delete.
           </Card>
+          <Card title="Can it build my product?">
+            During the beta it builds one product: its own. <Link href="/waitlist">Join the waiting list</Link> and it
+            takes on yours when a place opens.
+          </Card>
         </Cards>
       </Section>
     </main>

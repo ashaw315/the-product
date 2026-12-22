@@ -10,12 +10,14 @@ const spine = {
   getRuns: vi.fn(),
   getSpec: vi.fn(),
   getCustomers: vi.fn(),
+  getOrg: vi.fn(),
 };
 vi.mock("@/lib/spine", () => ({
   getRoadmapItems: () => spine.getRoadmapItems(),
   getRuns: () => spine.getRuns(),
   getSpec: (n: number) => spine.getSpec(n),
   getCustomers: () => spine.getCustomers(),
+  getOrg: () => spine.getOrg(),
 }));
 
 import App from "../app/app/page";
@@ -145,4 +147,17 @@ describe("the app", () => {
     expect(html).toContain('data-element="app.project"');
     expect(html).toContain("Founders building alone");
   });
+
+  it("shows how many people work on each team, so no team reads as empty", async () => {
+    spine.getOrg.mockResolvedValue([
+      { name: "A", department: "Essence", title: "t", bio: "b", joined_sprint: 0, leading: false },
+      { name: "B", department: "Essence", title: "t", bio: "b", joined_sprint: 0, leading: true },
+      { name: "C", department: "Brand", title: "t", bio: "b", joined_sprint: 1, leading: false },
+    ]);
+    const html = await render();
+    const side = html.slice(html.indexOf("workspace-teams"), html.indexOf("</aside>"));
+    expect(side).toMatch(/Essence<\/span><span class="mono">2</);
+    expect(side).toMatch(/Brand<\/span><span class="mono">1</);
+  });
 });
+

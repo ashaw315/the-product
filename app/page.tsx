@@ -32,7 +32,7 @@ async function category(era: number): Promise<string | null> {
 // for, how it works, a stage at a time, its sprints and tasks, the latest
 // releases, and the way in once more.
 export default async function Home() {
-  const [sprint, { items, runs }] = await Promise.all([currentSprint(), readWorkspace()]);
+  const [sprint, { items, runs, teams }] = await Promise.all([currentSprint(), readWorkspace()]);
   const era = eraForSprint(sprint);
   const run = runs[0] ?? null;
   const [tasks, named] = await Promise.all([readTasks(run?.number ?? null), category(era.n)]);
@@ -70,7 +70,7 @@ export default async function Home() {
             </li>
           </ol>
           <p data-element="home.note" className="home-note">
-            Free during beta. Nothing to sign up for.
+            Free during beta. To have it build your product, <Link href="/waitlist">join the waiting list</Link>.
           </p>
         </Layer>
       </Scene>
@@ -84,7 +84,7 @@ export default async function Home() {
               <i />
               <span>The product · This week</span>
             </div>
-            <Workspace view="week" items={items}>
+            <Workspace view="week" items={items} teams={teams}>
               <ViewHead title={run ? `Sprint ${run.number}` : "This week"} meta={run?.title ?? undefined} />
               <RunView run={run} items={items} />
             </Workspace>

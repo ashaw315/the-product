@@ -250,7 +250,8 @@ a {
 
 /* Inside a fill, content keeps the fill's inner space: a label sits clear of
    the rows beneath it, rows keep their rules inside the edges, an empty state
-   is plain text rather than a second fill, and two fills in a column part. */
+   is plain text rather than a second fill, and two fills or cards stacked in
+   a column part, outside the grids that set their own gap. */
 .plane > .label,
 .panel > .label {
   margin-bottom: calc(var(--space) * 0.6);
@@ -266,10 +267,7 @@ a {
   background: none;
   border-radius: 0;
 }
-.plane + .plane,
-.plane + .panel,
-.panel + .plane,
-.panel + .panel,
+:not(.cards, .figures) > :is(.plane, .panel, .card) + :is(.plane, .panel, .card),
 .plane + .rows,
 .panel + .rows {
   margin-top: calc(var(--space) * 0.8);
@@ -1626,4 +1624,9 @@ a.app-row-title:hover {
 }
 .evidence-log time {
   color: var(--ink-30);
+}
+
+/* The waiting list: the count of founders waiting sits under the button. */
+.waitlist-count {
+  margin-top: 1rem;
 }

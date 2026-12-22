@@ -13,7 +13,7 @@ type Params = { view?: string; sprint?: string };
 export default async function App({ searchParams }: { searchParams?: Promise<Params> }) {
   const params = (await searchParams) ?? {};
   const view = viewOf(params.view);
-  const [{ items, runs }, customer] = await Promise.all([readWorkspace(), readCustomer()]);
+  const [{ items, runs, teams }, customer] = await Promise.all([readWorkspace(), readCustomer()]);
   const latest = runs[0] ?? null;
   const asked = Number(params.sprint);
   const sprint = runs.some((r) => r.number === asked) ? asked : (latest?.number ?? null);
@@ -32,7 +32,7 @@ export default async function App({ searchParams }: { searchParams?: Promise<Par
         <More href="/app/start">Start here</More>
       </PageHeader>
       <ProjectHead data-element="app.project" runs={runs} segment={customer?.segment ?? null} />
-      <Workspace data-element="app.workspace" sideElement="app.side" view={view} items={items}>
+      <Workspace data-element="app.workspace" sideElement="app.side" view={view} items={items} teams={teams}>
         {view === "week" ? (
           <>
             <ViewHead

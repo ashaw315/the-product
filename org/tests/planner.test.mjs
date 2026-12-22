@@ -50,7 +50,7 @@ test("unbuilt roadmap items carry forward ahead of the update and new work", asy
   assert.equal(plan.tickets[0].roadmap_id, "R-0001");
   assert.equal(plan.tickets[0].priority, "P0");
   assert.match(plan.tickets[0].description, /^Carried forward from Sprint 1\./);
-  assert.equal(plan.newItems.length, STEADY_FEATURES, "every sprint after the build-out plans the steady number");
+  assert.equal(plan.newItems.length, STEADY_FEATURES - 1, "every sprint after the build-out holds the steady number, its carried item included");
   assert.deepEqual(plan.carried, ["R-0001"]);
   assert.equal(plan.update, null, "no eligible element: the only one was updated last sprint");
 });

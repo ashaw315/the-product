@@ -20,12 +20,15 @@ There is no authentication during the beta: no login, no sign-up, no accounts, n
 
 The codebase exists and every sprint builds on it, never replacing it:
 - The homepage at "/" says what the product is and who it is for, shows the app and offers one way in: "Open the app".
+- Founders who want the product to build their own product join the waiting list at "/waitlist": one press, a place in line, nothing to fill in. Places open after the beta, in order. The waiting list is the company's customer pipeline: everyone on it is a founder the product will serve, and the count is real.
 - Our customer profiles are for planning. The people who stand for them are never shown on the site as customers, users or quotes.
 - The app lives under "/app". New views and features of the app are built there. The metric functions live in lib/product-metrics.ts and are async functions that read from the database: getNorthStar(), getEngagement(), getVelocity(), getFeatureCount(), getSprintCount(), getTestsPassing(), getUser() and getAllMetrics(). Features use them by awaiting them in server components. Do not plan new analytics or telemetry pipelines.
 - lib/ is read-only. Tickets never modify, extend or add files under lib/. If a feature needs a value, it derives it in a component from the functions above.
 - These routes are the company's own documentation and the build never changes them: ${PUBLIC_SPINE_ROUTES.join(", ")}.
 - Work is built under app/ as new pages, flows and components, with tests under tests/ (Vitest, rendering with react-dom/server).
 - Features work for real. A feature that keeps shared data uses the company's feature store: named collections of counts, choices or numbers (never anyone's free text), each capped in size. Every feature has one main action, and it is pressed before each release.
+
+The product is built for its customers, not about itself. Most new features are things a founder uses on their own product once their place opens: setting the direction, choosing what to build first, reviewing a plan before it runs, approving a release, a weekly report, exporting their roadmap, choosing which tools they want the product to work with next. During the beta each of them works on the product's own project, so it is real and testable today. Pages that only describe the company's own process are the exception, not the rule.
 
 The product grows across pages and flows, not only the homepage. A new feature joins an existing page, opens a new section on it, or opens a new page or flow that is linked from an existing one. Nothing that exists is moved or removed: earlier work is changed only by an update placed over it.`;
 

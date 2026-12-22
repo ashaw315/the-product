@@ -2,12 +2,11 @@
 //
 // Items are never edited. What happens to an item is an event: planned,
 // built, shipped, carried or reversed. Each plan reads the roadmap first.
-// Unbuilt items carry forward ahead of new ones; the plan then adds at least
-// one more new feature than the sprint before; and every new feature names the
-// feature or page it builds on.
+// Unbuilt items carry forward ahead of new ones and count toward the sprint's
+// steady number; and every new feature names the feature or page it builds on.
 
 // Routes the planning job and the build never change.
-export const SPINE_ROUTES = ["/archive", "/campaigns", "/changelog", "/eras", "/evidence", "/evolution", "/org", "/partners", "/press", "/pricing", "/privacy", "/research", "/roadmap", "/specs", "/status", "/terms"];
+export const SPINE_ROUTES = ["/archive", "/campaigns", "/changelog", "/eras", "/evidence", "/evolution", "/org", "/partners", "/press", "/pricing", "/privacy", "/research", "/roadmap", "/specs", "/status", "/terms", "/waitlist"];
 
 // The record pages stay protected and recorded, but they are kept off the nav,
 // so the planners are never told about them and no feature links to them.
@@ -52,14 +51,19 @@ export function withStatus(items, events) {
 // New features a sprint's plan must hold. The product opens with its
 // foundation alone, so Sprint 1 is the build-out: the bulk of the product in
 // one sprint, to give every later sprint something to build on and push
-// against. After it, each sprint plans a steady number, on top of what it
-// carries.
+// against. After it, each sprint holds a steady number of features, and the
+// features it carries count toward that number, so carried work is built
+// before the plan reaches further and most of every sprint ships. A sprint
+// always plans a few new features, however much it carries.
 export const BUILD_OUT_SPRINT = 1;
 export const BUILD_OUT_FEATURES = 20;
-export const STEADY_FEATURES = 15;
+export const STEADY_FEATURES = 12;
+export const MIN_NEW_FEATURES = 4;
 
 export function requiredNewFeatures(items, sprintNumber) {
-  return sprintNumber <= BUILD_OUT_SPRINT ? BUILD_OUT_FEATURES : STEADY_FEATURES;
+  if (sprintNumber <= BUILD_OUT_SPRINT) return BUILD_OUT_FEATURES;
+  const carried = items.filter((i) => !i.built && i.sprint_planned < sprintNumber).length;
+  return Math.max(MIN_NEW_FEATURES, STEADY_FEATURES - carried);
 }
 
 // The roadmap as the plan reads it. Unbuilt items and items from the last

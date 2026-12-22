@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { withStatus, requiredNewFeatures, BUILD_OUT_FEATURES, STEADY_FEATURES, roadmapForPlan, checkFeatures, formatId, isSpineRoute, knownRoutes, RECORD_ROUTES } from "../lib/roadmap.mjs";
+import { withStatus, requiredNewFeatures, BUILD_OUT_FEATURES, STEADY_FEATURES, MIN_NEW_FEATURES, roadmapForPlan, checkFeatures, formatId, isSpineRoute, knownRoutes, RECORD_ROUTES } from "../lib/roadmap.mjs";
 import { PRODUCT } from "../lib/prompts/company.mjs";
 import { candidatesFor, confirmPick } from "../lib/targets.mjs";
 
@@ -21,12 +21,17 @@ test("roadmap status comes from events, never from edits", () => {
   assert.equal(items[1].carried, 1);
 });
 
-test("Sprint 1 builds the product out, then each sprint plans a steady number", () => {
+test("Sprint 1 builds the product out, then each sprint holds a steady number, carried work included", () => {
   assert.equal(requiredNewFeatures([], 1), BUILD_OUT_FEATURES);
   assert.equal(BUILD_OUT_FEATURES, 20);
-  assert.equal(STEADY_FEATURES, 15);
-  assert.equal(requiredNewFeatures([item("R-0001", 1), item("R-0002", 1)], 2), STEADY_FEATURES);
+  assert.equal(STEADY_FEATURES, 12);
+  assert.equal(requiredNewFeatures([item("R-0001", 1, { built: true }), item("R-0002", 1, { built: true })], 2), STEADY_FEATURES);
   assert.equal(requiredNewFeatures([], 40), STEADY_FEATURES);
+  const carried = Array.from({ length: 3 }, (_, i) => item(`R-00${i + 10}`, 2, { built: false }));
+  assert.equal(requiredNewFeatures(carried, 3), STEADY_FEATURES - 3, "carried work counts toward the sprint");
+  const many = Array.from({ length: 11 }, (_, i) => item(`R-00${i + 20}`, 2, { built: false }));
+  assert.equal(requiredNewFeatures(many, 3), MIN_NEW_FEATURES, "a sprint always plans a few new features");
+  assert.equal(requiredNewFeatures([item("R-0030", 3, { built: false })], 3), STEADY_FEATURES, "this sprint's own items are not carried");
   assert.equal(formatId(7), "R-0007");
 });
 
