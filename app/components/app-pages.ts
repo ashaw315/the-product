@@ -28,6 +28,7 @@ export const APP_PAGES: AppPage[] = [
   { href: "/app/tests", title: "Tests", description: "The share of tests that pass on the latest build." },
   { href: "/app/numbers", title: "Numbers", description: "The numbers the product reports, in plain words." },
   { href: "/app/compare", title: "Sprint against sprint", description: "The sprints side by side in numbers." },
+  { href: "/app/words", title: "The user's words", description: "What the users said each week, quoted exactly, newest first." },
   { href: "/app/glossary", title: "Glossary", description: "The words the product uses for itself, and what they mean." },
   { href: "/app/feedback", title: "Feedback", description: "Tell us how clear the product is, with one press." },
   { href: "/app/clear", title: "Was this clear", description: "Say whether each page was clear, with Yes or No." },
