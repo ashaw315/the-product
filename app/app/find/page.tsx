@@ -9,7 +9,9 @@ export default function Find() {
   return (
     <main className="pad app-page" data-element="find.page">
       <PageHeader data-element="find.head" eyebrow="Find a page" title="Where is it?" lede="Type a word from the page's name or what it is for." />
-      <FindPage data-element="find.box" />
+      <div className="section">
+        <FindPage data-element="find.box" />
+      </div>
     </main>
   );
 }
