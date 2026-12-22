@@ -81,4 +81,13 @@ describe("the feature store", () => {
     expect(a).not.toContain("1.2.3.4");
     expect(visitorKey("1.2.3.4", "2027-01-05")).not.toBe(a);
   });
+
+  it("counts only visitors' entries, never the loop's own presses", async () => {
+    const { tally } = await import("../lib/store");
+    sql.mockResolvedValueOnce([]);
+    await tally("presses");
+    const query = (sql.mock.calls[0][0] as TemplateStringsArray).join("?");
+    expect(query).toContain("source = 'visitor'");
+  });
 });
+

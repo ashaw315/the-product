@@ -4,6 +4,7 @@
 // as written; the pages show it in the words a visitor uses.
 
 import { pageName } from "./shipped";
+import { updateWords } from "./updates";
 
 const MEASURES: Record<string, string> = {
   NorthStar: "North star",
@@ -15,9 +16,10 @@ const MEASURES: Record<string, string> = {
   User: "User count",
 };
 
-/** A measure's plain name in place of its function: "getNorthStar()" reads "North star". */
+/** A measure's plain name in place of its function: "getNorthStar()" or
+ * "getNorthStar" reads "North star". */
 export function plainMeasures(text: string): string {
-  return text.replace(/\bget([A-Z]\w*)\(\)(:?)/g, (_m, name: string, colon: string, at: number) => {
+  return text.replace(/\bget([A-Z]\w*)(?:\(\))?(:?)/g, (_m, name: string, colon: string, at: number) => {
     const label = MEASURES[name] ?? name.replace(/([a-z])([A-Z])/g, "$1 $2");
     const plain = at === 0 ? label.charAt(0).toUpperCase() + label.slice(1).toLowerCase() : `the ${label.toLowerCase()}`;
     return `${plain}${colon}`;
@@ -53,9 +55,36 @@ export function plainLines(lines: string[] | null | undefined): string[] {
   return (lines ?? []).filter((line) => !citesCode(line)).map((line) => plainRoutes(plainMeasures(line)));
 }
 
-/** A paragraph of the plan in plain words. */
+/** A paragraph of the plan in plain words: measures and pages by name, no
+ * roadmap codes, and quotes as a reader sees them rather than escaped. */
 export function plainText(text: string): string {
-  return plainRoutes(plainMeasures(text));
+  return plainRoutes(plainMeasures(text.replace(/\\"/g, '"').replace(/\bR-\d{4}\s+(?=[A-Z])/g, "")));
+}
+
+// A sentence about how the work was checked or merged, which is the builders'
+// business, not a reader's.
+const BOOKKEEPING = /\b(fallback|design checks?|composition checks? (?:ran|passed)|retr(?:y|ies)|re-?runs?)\b/i;
+
+/** Release notes in plain words, without sentences on how the work was checked or merged. */
+export function plainNotes(text: string): string {
+  const sentences = plainText(text).match(/[^.!?]+[.!?]+["”’]?|[^.!?]+$/g) ?? [text];
+  return sentences
+    .map((s) => s.trim())
+    .filter((s) => s && !BOOKKEEPING.test(s))
+    .join(" ");
+}
+
+/** A recorded check in plain words: no ticket codes, and a page by its
+ * address rather than its file. "the parts rule app/app/answers/page.tsx is
+ * built from the shared parts (PM-2-1)" reads "/app/answers is built from the
+ * shared parts". */
+export function plainCheck(name: string): string {
+  return name
+    .replace(/\s*\(PM-\d+-\d+\)/g, "")
+    .replace(/^the parts rule\s+/i, "")
+    .replace(/\bapp\/page\.tsx\b/g, "The homepage")
+    .replace(/\bapp\/(?:\([a-z-]+\)\/)?((?:[a-z0-9\[\]-]+\/)*?)page\.tsx\b/g, (_m, dir: string) => `/${dir.replace(/\/$/, "")}`)
+    .trim();
 }
 
 // An element's code, like "home.scaffold.building": a page's name, then one or
@@ -68,12 +97,27 @@ const ELEMENT_ASIDE = new RegExp(`\\s*\\((?:${PAGES})(?:\\.[a-z0-9-]+)+\\)`, "g"
  * "Lives at / builds on" bookkeeping, and the homepage by name. */
 export function plainTicket(text: string | null | undefined): string {
   if (!text) return "";
+  const update = plainUpdate(text);
+  if (update) return update;
   const kept = plainMeasures(text)
     .replace(/\s*Lives at [^.;]*(?:;\s*builds on [^.]*)?\.\s*$/, "")
     .replace(ELEMENT_ASIDE, "")
     .replace(ELEMENT, (id) => `the ${id.split(".").pop()!.replace(/-/g, " ")} section`)
     .replace(/\bR-\d{4}\b/g, "earlier work");
   return plainRoutes(kept).trim();
+}
+
+/** An update ticket as a reader would say it: whose update, to what, and the
+ * words it places. "Growth's update to Who it is for on the homepage. It reads:
+ * "Built for founders building alone."" */
+function plainUpdate(text: string): string | null {
+  const words = updateWords(text);
+  if (!words) return null;
+  const over = text.match(/^Place (.+?)'s update over (.+?)(?:\s*\([^)]*\))? on (\/\S*?)\.\s/);
+  const rewrite = text.match(/^Rewrite (.+?)(?:\s*\([^)]*\))? on (\/\S*?) in place with (.+?)'s update\./);
+  const [pen, label, route] = over ? [over[1], over[2], over[3]] : rewrite ? [rewrite[3], rewrite[1], rewrite[2]] : [null, null, null];
+  if (!pen) return `It reads: "${words}"`;
+  return `${pen}'s update to ${label} ${plainRoutes(`on ${route}`)}. It reads: "${words}"`;
 }
 
 const PRIORITY: Record<string, string> = { P0: "Highest priority", P1: "High priority", P2: "Standard priority" };

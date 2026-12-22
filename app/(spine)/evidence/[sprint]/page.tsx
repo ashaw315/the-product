@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Badge, Empty, Figure, Figures, More, PageHeader, Row, Rows, Section, longDate } from "@/design";
 import { getEvidence, type Evidence } from "@/lib/spine";
+import { plainCheck } from "../../../components/plain";
 
 export const dynamic = "force-dynamic";
 
@@ -91,7 +92,7 @@ export default async function SprintEvidence({ params }: { params: Promise<{ spr
         {checks.length ? (
           <Rows>
             {checks.slice(0, CHECKS).map((c, i) => (
-              <Row key={`${c.name}-${i}`} title={c.name} aside={<Badge tone={c.passing ? "done" : "warn"}>{c.passing ? "Passing" : "Failing"}</Badge>} />
+              <Row key={`${c.name}-${i}`} title={plainCheck(c.name)} aside={<Badge tone={c.passing ? "done" : "warn"}>{c.passing ? "Passing" : "Failing"}</Badge>} />
             ))}
           </Rows>
         ) : (

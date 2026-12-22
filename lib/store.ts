@@ -79,12 +79,15 @@ async function register(name: string, c: Collection) {
   `;
 }
 
+// Counts visitors' entries only. The loop's own presses before a merge, kept
+// as source "record", and test entries are on the record but never counted as
+// people.
 export async function tally(name: string): Promise<Tally> {
   const c = collection(name);
   if (!c) throw new Error(`No collection named ${name} in app/collections.json`);
   const rows = (await sql`
     select choice, count(*)::int as n, avg(value)::float as mean
-      from store.entries where collection = ${name} and source <> 'test'
+      from store.entries where collection = ${name} and source = 'visitor'
      group by choice
   `) as { choice: string | null; n: number; mean: number | null }[];
   const total = rows.reduce((sum, r) => sum + r.n, 0);

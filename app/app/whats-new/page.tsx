@@ -1,12 +1,14 @@
 import { Empty, PageHeader, Row, Rows } from "@/design";
 import { getReleaseNotes, getRoadmapItems, type RoadmapItem } from "@/lib/spine";
 import { safe, ticketsOf, type Ticket } from "../../components/record";
+import { shippedLater, ticketStatus } from "../../components/shipped";
 
 export const dynamic = "force-dynamic";
 
 // What is new: the tickets of the latest release, read from the record. Each is
-// shipped or carried forward. A carried ticket that a later sprint has built
-// says so, by its title, so nothing is hidden and nothing carried is called shipped.
+// shipped or carried forward, counted from the roadmap the same way every page
+// counts it. A carried ticket that a later sprint shipped says so, so nothing is
+// hidden and nothing carried is called shipped.
 export default async function WhatsNew() {
   const [releases, items] = await Promise.all([
     safe(() => getReleaseNotes(), [] as { number: number }[]),
@@ -14,10 +16,9 @@ export default async function WhatsNew() {
   ]);
   const latest = releases[0]?.number ?? null;
   const tickets = latest ? await ticketsOf(latest) : [];
-  const later = (await ticketsOf(latest ? latest + 1 : 0)).map((t) => t.title);
-  const shippedIds = new Set(items.filter((it) => it.state === "shipped").map((it) => it.id));
-  const shipped = tickets.filter((t) => shippedIds.has(t.id));
-  const carried = tickets.filter((t) => !shippedIds.has(t.id));
+  const status = (t: Ticket) => ticketStatus(t, latest ?? 0, items, true);
+  const shipped = tickets.filter((t) => status(t) === "Shipped");
+  const carried = tickets.filter((t) => status(t) !== "Shipped");
 
   return (
     <main className="pad app-page" data-element="whats-new.page">
@@ -45,7 +46,7 @@ export default async function WhatsNew() {
             {carried.length ? (
               <Rows>
                 {carried.map((t) => (
-                  <CarriedRow key={t.id} ticket={t} built={later.includes(t.title)} />
+                  <CarriedRow key={t.id} ticket={t} later={shippedLater(t, latest, items)} />
                 ))}
               </Rows>
             ) : (
@@ -60,10 +61,10 @@ export default async function WhatsNew() {
   );
 }
 
-function CarriedRow({ ticket, built }: { ticket: Ticket; built: boolean }) {
+function CarriedRow({ ticket, later }: { ticket: Ticket; later: number | null }) {
   return (
     <Row data-element={`whats-new.carried-${ticket.id.toLowerCase()}`} title={ticket.title}>
-      {built ? "Carried forward. Built this sprint." : "Carried forward."}
+      {later ? `Carried forward. Shipped in Sprint ${later}.` : "Carried forward."}
     </Row>
   );
 }

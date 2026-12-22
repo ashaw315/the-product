@@ -40,3 +40,43 @@ export function shippedSummary(items: RoadmapItem[], sprint: number): string | n
   const where = pages.length === 1 ? `on ${pages[0]}` : `across ${pages.length} pages: ${list(pages)}`;
   return `${features} shipped ${where}.`;
 }
+
+export type TicketStatus = "Shipped" | "Carried" | "Planned";
+
+/** Where one sprint's ticket stands, read from the roadmap, so every page counts it the same way.
+ *  A feature is shipped when its roadmap item shipped in that sprint, and carried when it shipped
+ *  later or was set aside. An update has no roadmap item; it ships with its sprint. */
+export function ticketStatus(
+  ticket: { title: string; kind?: string | null; roadmap_id?: string | null },
+  sprint: number,
+  items: RoadmapItem[],
+  sprintShipped: boolean,
+): TicketStatus {
+  const item = itemOf(ticket, items);
+  if (!item) return sprintShipped ? "Shipped" : "Planned";
+  if (item.state === "shipped" && item.state_sprint === sprint) return "Shipped";
+  if (item.state_sprint > sprint) return "Carried";
+  if (item.state === "carried" && sprintShipped) return "Carried";
+  return sprintShipped ? "Carried" : "Planned";
+}
+
+/** The roadmap item a ticket builds, by its roadmap id, or by its title where the id is missing. */
+export function itemOf(
+  ticket: { title: string; kind?: string | null; roadmap_id?: string | null },
+  items: RoadmapItem[],
+): RoadmapItem | undefined {
+  if (ticket.roadmap_id) return items.find((it) => it.id === ticket.roadmap_id);
+  if (ticket.kind && ticket.kind !== "feature") return undefined;
+  return items.find((it) => it.title === ticket.title);
+}
+
+/** The sprint a carried feature later shipped in, if it has. */
+export function shippedLater(ticket: { title: string; kind?: string | null; roadmap_id?: string | null }, sprint: number, items: RoadmapItem[]): number | null {
+  const item = itemOf(ticket, items);
+  return item && item.state === "shipped" && item.state_sprint > sprint ? item.state_sprint : null;
+}
+
+/** The features a sprint built: built or shipped in it, not taken back. */
+export function builtIn(items: RoadmapItem[], sprint: number): RoadmapItem[] {
+  return items.filter((it) => it.state_sprint === sprint && (it.state === "built" || it.state === "shipped"));
+}

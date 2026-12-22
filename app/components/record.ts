@@ -19,6 +19,7 @@ export type Ticket = {
   priority: string | null;
   estimate: string | null;
   kind: string | null;
+  roadmap_id?: string | null;
 };
 
 /** The tickets a sprint planned, in ticket order. */

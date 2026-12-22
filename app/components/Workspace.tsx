@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge, Empty, longDate, shortDate } from "@/design";
 import type { RoadmapItem, Run } from "@/lib/spine";
-import { plainText, ticketNumber } from "./plain";
-import { shippedIn, shippedSummary } from "./shipped";
+import { plainNotes, ticketNumber } from "./plain";
+import { builtIn, shippedIn, shippedSummary } from "./shipped";
 
 // The app: the product at work, live. Its views read the product's own runs
 // (this week's run stage by stage, every sprint, each sprint's tasks and the
@@ -140,7 +140,7 @@ type Stage = { name: string; done: boolean; at: string | Date | null; did: strin
 
 /** The four stages of one sprint's run, each with what the product did or is doing. */
 export function stagesOf(run: Run, items: RoadmapItem[]): Stage[] {
-  const built = items.filter((it) => it.state_sprint === run.number && it.state !== "planned").length;
+  const built = builtIn(items, run.number).length;
   const tasks = run.tasks === 1 ? "1 task" : `${run.tasks} tasks`;
   return [
     {
@@ -364,7 +364,7 @@ export function ReleaseList({
   return (
     <ol className="releases" {...rest}>
       {released.map((r) => {
-        const notes = r.release_notes ? plainText(r.release_notes) : shippedSummary(items, r.number);
+        const notes = r.release_notes ? plainNotes(r.release_notes) : shippedSummary(items, r.number);
         return (
           <li key={r.number} className="release-item">
             <p className="release-date mono">{longDate(r.shipped_at as string | Date)}</p>
