@@ -35,7 +35,7 @@ export default async function Carried() {
             const item = byTitle.get(c.title);
             const state = STATE[item?.state ?? "carried"] ?? STATE.carried;
             return (
-              <div key={`${c.sprint_number}-${c.title}-${i}`} className="plane" data-element={`carried.item-${i + 1}`}>
+              <div key={`${c.sprint_number}-${c.title}-${i}`} className="panel" data-element={`carried.item-${i + 1}`}>
                 <p className="label">Sprint {c.sprint_number}</p>
                 <p className="heading">{c.title}</p>
                 <p className="lede">Set aside in Sprint {c.sprint_number} to be picked up in a later sprint.</p>
