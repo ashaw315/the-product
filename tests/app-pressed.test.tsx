@@ -14,22 +14,22 @@ import Pressed from "../app/app/pressed/page";
 
 describe("/app/pressed", () => {
   beforeEach(() => {
-    counts.mockImplementation((name) => ({ total: name === "open-first" ? 9 : name === "press-count" ? 4 : 0 }));
+    counts.mockImplementation((name) => ({ total: name === "feedback-clarity" ? 9 : name === "press-count" ? 4 : 0 }));
     getEngagement.mockResolvedValue(120);
   });
 
   it("lists each feature with its press count, largest first", async () => {
     const html = renderToStaticMarkup(await Pressed());
-    const open = html.indexOf("Presses on Open first");
+    const clarity = html.indexOf("How clear the product is");
     const home = html.indexOf("Presses on the homepage");
-    expect(open).toBeGreaterThan(-1);
-    expect(open).toBeLessThan(home);
-    expect(html).toContain('data-element="pressed.open-first"');
+    expect(clarity).toBeGreaterThan(-1);
+    expect(clarity).toBeLessThan(home);
+    expect(html).toContain('data-element="pressed.feedback-clarity"');
   });
 
   it("shows a feature with no presses as zero", async () => {
     const html = renderToStaticMarkup(await Pressed());
-    const row = html.slice(html.indexOf('data-element="pressed.feedback-clarity"'));
+    const row = html.slice(html.indexOf('data-element="pressed.glossary-clear"'));
     expect(row.slice(0, 400)).toContain(">0<");
   });
 
