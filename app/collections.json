@@ -7,6 +7,7 @@
     "home-key-clear": { "kind": "choice", "label": "Did the key make the homepage clear", "choices": ["Yes", "No"], "cap": 5000 },
     "feedback-clarity": { "kind": "choice", "label": "How clear the product is", "choices": ["Clear", "Unclear", "Too plain"], "cap": 5000 },
     "product-direction": { "kind": "choice", "label": "Where the product should go next", "choices": ["Listen to more users", "Ship faster", "Explain every decision", "Reach more founders"], "cap": 5000 },
-    "open-first": { "kind": "count", "label": "Presses on Open first", "cap": 5000 }
+    "open-first": { "kind": "count", "label": "Presses on Open first", "cap": 5000 },
+    "first-five": { "kind": "choice", "label": "Next step pressed on First five minutes", "choices": ["1", "2", "3", "4", "5"], "cap": 5000 }
   }
 }
