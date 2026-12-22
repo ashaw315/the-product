@@ -38,12 +38,15 @@ export function viewOf(value: string | undefined): View {
 export function Workspace({
   view,
   items,
+  teams,
   sideElement,
   children,
   ...rest
 }: {
   view: View;
   items: RoadmapItem[];
+  // People on each team. Without it, each team shows the features it planned.
+  teams?: Record<string, number>;
   sideElement?: string;
   children: ReactNode;
   "data-element"?: string;
@@ -68,7 +71,7 @@ export function Workspace({
             {TEAMS.map((t) => (
               <li key={t}>
                 <span>{t}</span>
-                <span className="mono">{items.filter((it) => it.department === t).length}</span>
+                <span className="mono">{teams ? teams[t] ?? 0 : items.filter((it) => it.department === t).length}</span>
               </li>
             ))}
           </ul>
@@ -258,7 +261,7 @@ export function SprintList({
                 {[
                   r.department ? `Led by ${r.department}` : null,
                   r.tasks ? (r.tasks === 1 ? "1 task" : `${r.tasks} tasks`) : null,
-                  shipped ? `${shipped} shipped` : null,
+                  shipped ? `${shipped === 1 ? "1 feature" : `${shipped} features`} shipped` : null,
                 ]
                   .filter(Boolean)
                   .join(" · ")}

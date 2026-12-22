@@ -16,6 +16,7 @@ export const SITE_MAP: { title: string; links: { href: string; label: string }[]
       { href: "/", label: "Overview" },
       { href: "/app", label: "Open the app" },
       { href: "/pricing", label: "Pricing" },
+      { href: "/waitlist", label: "Waiting list" },
       { href: "/changelog", label: "Changelog" },
       { href: "/roadmap", label: "Roadmap" },
       { href: "/evidence", label: "Evidence" },

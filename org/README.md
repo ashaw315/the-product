@@ -68,8 +68,8 @@ requirements and the design moves.
 ## The rules
 
 - **The roadmap grows.** Sprint 1 is the build-out: 20 new features, the bulk
-  of the product. Every sprint after it plans 15 new features, on top of what it
-  carries. Each feature names its page and what it builds on: a roadmap
+  of the product. Every sprint after it holds 12 features, the ones it carries
+  first, and always plans at least 4 new ones. Each feature names its page and what it builds on: a roadmap
   item, a page that exists, or a feature planned earlier in the same sprint.
 - **Nothing is taken away.** Roadmap items, their events, elements, readings,
   updates, restatements and requirements are append-only in the database.
