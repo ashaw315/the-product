@@ -38,7 +38,7 @@ export function FirstFive({ steps, "data-element": element }: { steps: Step[]; "
         const n = i + 1;
         const isCurrent = n === current;
         return (
-          <div key={n} className="plane" data-element={`first-five.step-${n}`}>
+          <div key={n} className="panel" data-element={`first-five.step-${n}`}>
             <p className="mono">{n}</p>
             <p className={isCurrent ? "heading" : "lede"}>{s.sentence}</p>
             <Link href={s.href} className="more">
