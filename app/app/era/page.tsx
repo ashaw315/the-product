@@ -25,9 +25,11 @@ export default async function Era() {
           <p className="label" data-element="era.role-model">
             Role model: {model.name}
           </p>
-          <div className="plane" data-element="era.mission">
-            <p className="label">Mission</p>
-            <p className="heading">{model.mission}</p>
+          <div className="section">
+            <div className="plane" data-element="era.mission">
+              <p className="label">Mission</p>
+              <p className="heading">{model.mission}</p>
+            </div>
           </div>
           <Cards data-element="era.practices">
             {model.practices.map((p, i) => (
@@ -48,9 +50,11 @@ export default async function Era() {
       ) : (
         <Empty data-element="era.role-model" title="The role model is not chosen yet." />
       )}
-      <p className="label">
-        The product&apos;s <Link href="/app/core">core</Link> is the one sentence this era is built on.
-      </p>
+      <div className="section">
+        <p className="label">
+          The product&apos;s <Link href="/app/core">core</Link> is the one sentence this era is built on.
+        </p>
+      </div>
     </main>
   );
 }
