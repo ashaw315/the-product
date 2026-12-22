@@ -65,6 +65,14 @@ export default async function Home() {
               </p>
             </div>
           </div>
+          {/* Sprint 2's update sits over the first screen, directly above the way in, in large type. */}
+          <div data-element="home.customer.update" className="section">
+            <Reversal sprint={2} department="Growth">
+              <p className="declarative home-customer-update">
+                Built for <span className="eyebrow">founders building alone</span>. The product is the team you do not have to hire: every week it researches, plans, builds and ships, and it shows you every decision.
+              </p>
+            </Reversal>
+          </div>
           <ol data-element="home.actions" className="actions">
             <li>
               <Link href="/app" className="button">
@@ -110,6 +118,8 @@ export default async function Home() {
             title="For founders building alone."
             lede="You started a company on your own. People already use what you built. Every week you spend building the rest is a week you are not selling it."
           >
+            {/* The original stays beneath the update, marked as the earlier decision. */}
+            <Deprecated era={eraForSprint(2)} sprint={2} />
             <Cards>
               <Card eyebrow="You have" title="Something that works.">
                 A product with real users, and a list of what they need next that only grows.
