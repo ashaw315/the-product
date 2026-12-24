@@ -94,7 +94,7 @@ test("hires get fresh names that no one in the company has", () => {
 test("web searches are counted in what a call costs, and their pages kept as sources", () => {
   const usage = { input_tokens: 50_000, output_tokens: 0, server_tool_use: { web_search_requests: 3 } };
   assert.equal(callCost("claude-haiku-5-5", usage).toFixed(4), (0.005 + 3 * SEARCH_PRICE).toFixed(4));
-  assert.equal(searchTool(3).max_uses, 3);
+  assert.equal(searchTool(3, ["a.example"]).max_uses, 3);
   const content = [
     { type: "server_tool_use" },
     { type: "web_search_tool_result", content: [{ url: "https://a.example/" }, { url: "https://b.example/" }] },
