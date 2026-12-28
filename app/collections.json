@@ -10,6 +10,7 @@
     "waitlist": { "kind": "count", "label": "Founders on the waiting list", "cap": 20000 },
     "open-first": { "kind": "count", "label": "Presses on Open first", "cap": 5000 },
     "clear": { "kind": "choice", "label": "Was the page clear, by page", "choices": ["start:Yes", "start:No", "glossary:Yes", "glossary:No", "answers:Yes", "answers:No", "glance:Yes", "glance:No", "timeline:Yes", "timeline:No", "latest:Yes", "latest:No", "feedback:Yes", "feedback:No", "core:Yes", "core:No", "cuts:Yes", "cuts:No", "updates:Yes", "updates:No", "decisions:Yes", "decisions:No", "tasks-priority:Yes", "tasks-priority:No"], "cap": 5000 },
+    "share": { "kind": "choice", "label": "Copies of each page link", "choices": ["start", "glossary", "answers", "glance", "timeline", "latest", "feedback", "core", "cuts", "updates", "decisions", "tasks-priority"], "cap": 5000 },
     "first-five": { "kind": "choice", "label": "Next step presses on First five minutes", "choices": ["Step 1", "Step 2", "Step 3", "Step 4", "Step 5"], "cap": 5000 }
   }
 }
