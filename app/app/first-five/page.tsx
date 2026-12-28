@@ -2,6 +2,7 @@ import { PageHeader } from "@/design";
 import { tally } from "@/lib/store";
 import { FirstFive, type Step } from "../../components/FirstFive";
 import { safe } from "../../components/record";
+import styles from "../rebalance.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export default async function FirstFivePage() {
   const initial = await safe(() => tally("first-five"), { total: 0, choices: {} });
 
   return (
-    <main className="pad app-page" data-element="first-five.page">
+    <main className={`pad app-page ${styles.firstFive}`} data-element="first-five.page">
       <PageHeader
         data-element="first-five.head"
         eyebrow="First five minutes"
