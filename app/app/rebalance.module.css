@@ -119,3 +119,12 @@
 .firstFive [data-element^="first-five.step-"] > .mono {
   flex: 0 0 auto;
 }
+/* Step 2's Next step button is the same solid dark pill as Step 1's, left
+   aligned beneath its step line, whether or not Step 2 is the current step. */
+.firstFive [data-element="first-five.step-2"] > button {
+  background: var(--era-ink);
+  color: var(--era-ground);
+}
+.firstFive [data-element="first-five.step-2"] > button:hover {
+  background: var(--era-accent);
+}
