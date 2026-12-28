@@ -13,6 +13,7 @@
     "share": { "kind": "choice", "label": "Copies of each page link", "choices": ["start", "glossary", "answers", "glance", "timeline", "latest", "feedback", "core", "cuts", "updates", "decisions", "tasks-priority"], "cap": 5000 },
     "direction": { "kind": "choice", "label": "Which direction founders choose", "choices": ["Listen to more users", "Ship faster", "Explain every decision", "Reach more founders"], "cap": 5000 },
     "build-first": { "kind": "choice", "label": "Votes for what to build first", "choices": ["PM-3-1", "PM-3-2", "PM-3-3", "PM-3-4", "PM-3-5", "PM-3-6", "PM-3-7", "PM-3-8", "PM-3-9", "PM-3-10", "PM-3-11", "PM-3-12", "PM-3-13", "PM-3-14", "PM-3-15", "PM-3-16"], "cap": 5000 },
+    "plan-review": { "kind": "choice", "label": "Marks on the sprint plan", "choices": ["Ready", "Needs change: Scope too big", "Needs change: Wrong priority", "Needs change: Unclear ticket", "Needs change: Missing test"], "cap": 5000 },
     "first-five": { "kind": "choice", "label": "Next step presses on First five minutes", "choices": ["Step 1", "Step 2", "Step 3", "Step 4", "Step 5"], "cap": 5000 }
   }
 }
