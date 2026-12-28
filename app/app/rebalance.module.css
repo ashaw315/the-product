@@ -75,6 +75,15 @@
   }
 }
 
+/* /app/era: the role-model tile sits 40px above the three practice tiles, and
+   its name and mission lines are separated by 16px. */
+.era [data-element="era.role-model"] {
+  margin-bottom: 40px;
+}
+.era [data-element="era.role-model"] > .heading + .heading {
+  margin-top: 16px;
+}
+
 /* /app/first-five: each step's headline sits on its own line, with 32px of
    space before the Next step button. The button and the press count share one
    baseline. Steps 1 and 2 have the same headline size and colour. */

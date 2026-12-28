@@ -1,6 +1,7 @@
 import { Card, Cards, ERAS, Empty, PageHeader } from "@/design";
 import { getRoleModels, type RoleModel } from "@/lib/spine";
 import { safe } from "../../components/record";
+import styles from "../rebalance.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,7 @@ export default async function Era() {
   const practices = current?.practices ?? [];
 
   return (
-    <main className="pad app-page" data-element="era.page">
+    <main className={`pad app-page ${styles.era}`} data-element="era.page">
       <PageHeader
         data-element="era.head"
         eyebrow="This era"
