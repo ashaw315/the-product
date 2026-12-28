@@ -8,6 +8,7 @@
     "feedback-clarity": { "kind": "choice", "label": "How clear the product is", "choices": ["Clear", "Unclear", "Too plain"], "cap": 5000 },
     "product-direction": { "kind": "choice", "label": "Where the product should go next", "choices": ["Listen to more users", "Ship faster", "Explain every decision", "Reach more founders"], "cap": 5000 },
     "waitlist": { "kind": "count", "label": "Founders on the waiting list", "cap": 20000 },
-    "open-first": { "kind": "count", "label": "Presses on Open first", "cap": 5000 }
+    "open-first": { "kind": "count", "label": "Presses on Open first", "cap": 5000 },
+    "first-five": { "kind": "choice", "label": "Next step presses on First five minutes", "choices": ["Step 1", "Step 2", "Step 3", "Step 4", "Step 5"], "cap": 5000 }
   }
 }
