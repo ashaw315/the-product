@@ -3,6 +3,7 @@ import { getRuns } from "@/lib/spine";
 import { tally } from "@/lib/store";
 import { BuildFirst } from "../../components/BuildFirst";
 import { safe, ticketsOf } from "../../components/record";
+import styles from "../rebalance.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export default async function BuildFirstPage() {
   ]);
 
   return (
-    <main className="pad app-page" data-element="build-first.page">
+    <main className={`pad app-page ${styles.buildFirst}`} data-element="build-first.page">
       <PageHeader
         data-element="build-first.head"
         eyebrow="Tasks"

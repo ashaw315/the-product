@@ -39,3 +39,26 @@
   justify-self: start;
   margin-top: 1rem;
 }
+
+/* /app/build-first: the size label sits at the left of the row's aside, the
+   vote count beside it. A fixed 48px gap comes before each Choose button, and
+   every button sits on the right edge of its column. */
+.buildFirst [data-element^="build-first.task-"] :global(.row-aside) {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  justify-self: stretch;
+  min-width: 22rem;
+}
+.buildFirst [data-element^="build-first.task-"] :global(.row-aside) > .mono:first-child {
+  justify-self: start;
+}
+.buildFirst [data-element^="build-first.task-"] :global(.row-aside) > button {
+  justify-self: end;
+  margin-left: 48px;
+}
+@media (max-width: 720px) {
+  .buildFirst [data-element^="build-first.task-"] :global(.row-aside) {
+    min-width: 0;
+  }
+}
