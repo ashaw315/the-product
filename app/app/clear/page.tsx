@@ -2,6 +2,7 @@ import { PageHeader } from "@/design";
 import { tally } from "@/lib/store";
 import { ClearPages } from "../../components/ClearPages";
 import { safe } from "../../components/record";
+import styles from "../rebalance.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,7 @@ export default async function Clear() {
   const initial = await safe(() => tally("clear"), { total: 0, choices: {} });
 
   return (
-    <main className="pad app-page" data-element="clear.page">
+    <main className={`pad app-page ${styles.clear}`} data-element="clear.page">
       <PageHeader
         data-element="clear.head"
         eyebrow="Was this clear"
