@@ -1,6 +1,7 @@
 import { Deprecated, More, PageHeader, Reversal, eraForSprint } from "@/design";
 import { ProjectHead, ReleaseList, RunView, SprintList, TaskList, ViewHead, Workspace, audienceOf, viewOf } from "../components/Workspace";
 import { readCustomer, readTasks, readWorkspace } from "../components/workspace-data";
+import styles from "./rebalance.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ export default async function App({ searchParams }: { searchParams?: Promise<Par
   const shipped = runs.filter((r) => r.shipped_at).length;
 
   return (
-    <main className="pad app-page">
+    <main className={`pad app-page ${styles.app}`}>
       <PageHeader
         data-element="app.head"
         className="app-head"

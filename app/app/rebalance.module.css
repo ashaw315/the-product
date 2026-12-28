@@ -1,0 +1,25 @@
+/* Sprint 3 rebalance: placement, scale and colour for the four pages the design
+   director named. Every rule sits under its page's root class, and reaches
+   elements by their data-element id, so nothing outside those pages changes. */
+
+/* /app: the Sprint 3 patch sits square to the sidebar column, on its left edge
+   and top, at the full column width. Its headline is set smaller and the patch
+   has more padding, so the text fits inside it. */
+.app [data-element="app.side.update"] {
+  position: relative;
+  left: 0;
+  top: 0;
+  width: 100%;
+  margin: 0;
+}
+.app [data-element="app.side.update"] :global(.reversal) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: calc(var(--space) * 1.4) calc(var(--space) * 1.6);
+}
+.app [data-element="app.side.update"] :global(.lede) {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
