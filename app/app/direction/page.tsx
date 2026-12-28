@@ -3,6 +3,7 @@ import { getRoleModels, type RoleModel } from "@/lib/spine";
 import { tally } from "@/lib/store";
 import { ChoicePress } from "../../components/ChoicePress";
 import { safe } from "../../components/record";
+import styles from "../rebalance.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,7 @@ export default async function Direction() {
   const current = models.slice().sort((a, b) => b.era - a.era)[0] ?? null;
 
   return (
-    <main className="pad app-page" data-element="direction.page">
+    <main className={`pad app-page ${styles.direction}`} data-element="direction.page">
       <PageHeader
         data-element="direction.head"
         eyebrow="Direction"

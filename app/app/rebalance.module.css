@@ -75,6 +75,18 @@
   }
 }
 
+/* /app/direction: the role-model tile sits below the direction choices, at the
+   full width of the column, with 24px of space between them. The choices and
+   their counter tiles keep their own layout above it. */
+.direction > :global(.cards) {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 24px;
+}
+.direction > :global(.cards) > [data-element="direction.role-model"] {
+  width: 100%;
+  box-sizing: border-box;
+}
+
 /* /app/era: the role-model tile sits 40px above the three practice tiles, and
    its name and mission lines are separated by 16px. */
 .era [data-element="era.role-model"] {
