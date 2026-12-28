@@ -5,10 +5,15 @@
 /* /app: the Sprint 3 patch sits square to the sidebar column, on its left edge
    and top, at the full column width. Its headline is set smaller and the patch
    has more padding, so the text fits inside it. */
+/* The sidebar is widened on this page, so the patch and the deprecation band
+   beneath it fill the column's full width. They stack in one column, the patch
+   above the band, and the text wraps at word breaks rather than mid-word. */
+.app :global(.workspace) {
+  grid-template-columns: 17rem minmax(0, 1fr);
+}
 .app [data-element="app.side.update"] {
-  position: relative;
-  left: 0;
-  top: 0;
+  display: grid;
+  gap: 0;
   width: 100%;
   margin: 0;
 }
@@ -21,7 +26,14 @@
 .app [data-element="app.side.update"] :global(.lede) {
   font-size: 0.8rem;
   line-height: 1.4;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+.app [data-element="app.side.original-mark"] {
+  width: 100%;
+}
+.app [data-element="app.side.original-mark"] :global(.deprecated) {
+  box-sizing: border-box;
+  width: 100%;
 }
 
 /* /app/approve: the intro paragraph is set smaller. The card sits 48px below
