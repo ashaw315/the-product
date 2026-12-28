@@ -3,6 +3,7 @@ import { getReleaseNotes } from "@/lib/spine";
 import { tally } from "@/lib/store";
 import { ApproveRelease } from "../../components/ApproveRelease";
 import { safe } from "../../components/record";
+import styles from "../rebalance.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export default async function Approve() {
   const initial = await safe(() => tally("release-approval"), { total: 0 });
 
   return (
-    <main className="pad app-page" data-element="approve.page">
+    <main className={`pad app-page ${styles.approve}`} data-element="approve.page">
       <PageHeader
         data-element="approve.head"
         eyebrow="Approve"
