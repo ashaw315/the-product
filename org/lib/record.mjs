@@ -39,6 +39,39 @@ export function routesFromApp(appDir) {
   return [...new Set(routes)].filter(recordable).sort();
 }
 
+// Whether a route has a page under app/, static or dynamic. A link to a route
+// with no page is to work not built yet, such as a feature a fallback set back
+// and carried; the crawl leaves it out instead of recording a missing page.
+export function pageMatcher(appDir) {
+  const patterns = [];
+  const walk = (dir, segments) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        const name = entry.name;
+        if (name.startsWith("_") || name.startsWith("@")) continue;
+        walk(join(dir, name), /^\(.*\)$/.test(name) ? segments : [...segments, name]);
+      } else if (/^page\.(tsx|jsx|ts|js|mdx)$/.test(entry.name)) {
+        patterns.push(segments);
+      }
+    }
+  };
+  walk(appDir, []);
+  const fits = (pattern, parts) => {
+    for (let i = 0; i < pattern.length; i++) {
+      const seg = pattern[i];
+      if (/^\[\[\.\.\..+\]\]$/.test(seg)) return true;
+      if (/^\[\.\.\..+\]$/.test(seg)) return parts.length > i;
+      if (i >= parts.length) return false;
+      if (!/^\[.+\]$/.test(seg) && seg !== parts[i]) return false;
+    }
+    return pattern.length === parts.length;
+  };
+  return (route) => {
+    const parts = route.split("/").filter(Boolean);
+    return patterns.some((pattern) => fits(pattern, parts));
+  };
+}
+
 // The route an href points to on the same site, or null.
 export function routeOf(href, pageUrl) {
   let url;
