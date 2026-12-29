@@ -35,6 +35,7 @@ import {
   cssUrls,
   freezeHtml,
   mergeManifest,
+  pageMatcher,
   previousLedger,
   rewriteCss,
   routeOf,
@@ -198,7 +199,7 @@ async function press(route) {
     if (res.url().startsWith(SITE) && res.status() >= 500) failures.push(`HTTP ${res.status()} from ${new URL(res.url()).pathname}`);
   };
   const onError = (error) => failures.push(error.message);
-  await page.goto(`${SITE}${route}?capture=1`, { waitUntil: "networkidle", timeout: 45000 });
+  await open(`${SITE}${route}?capture=1`);
   page.on("response", onResponse);
   page.on("pageerror", onError);
   try {
@@ -214,6 +215,15 @@ async function press(route) {
   return { pressed: true, ok: failures.length === 0 };
 }
 
+// Opens a page and waits for it to settle. A page can keep the network busy
+// past "networkidle" (the router fetching ahead for its links), so the wait
+// for a quiet network is bounded and never fails the record on its own.
+async function open(target) {
+  const res = await page.goto(target, { waitUntil: "load", timeout: 45000 });
+  await page.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
+  return res;
+}
+
 const files = [];
 function keepFile(name, buffer, kind, route) {
   writeFileSync(join(OUT, name), buffer);
@@ -225,6 +235,8 @@ function keepFile(name, buffer, kind, route) {
 // Visit the homepage first, then every page it leads to, then any static page
 // nothing links to yet.
 const fromApp = routesFromApp(join(ROOT, "app"));
+const hasPage = pageMatcher(join(ROOT, "app"));
+const unbuilt = new Set();
 const queue = ["/"];
 const seen = new Set(queue);
 const links = new Map();
@@ -233,7 +245,7 @@ const pages = [];
 
 async function visit(route) {
   const url = `${SITE}${route}`;
-  const res = await page.goto(`${url}?capture=1`, { waitUntil: "networkidle", timeout: 45000 });
+  const res = await open(`${url}?capture=1`);
   if (!res || res.status() >= 400) {
     problems.push(`${route}: HTTP ${res?.status() ?? "no response"}`);
     return;
@@ -245,7 +257,12 @@ async function visit(route) {
   const out = [];
   for (const href of state.links) {
     const r = routeOf(href, url);
-    if (r && !out.includes(r)) out.push(r);
+    if (!r || out.includes(r)) continue;
+    if (!hasPage(r)) {
+      unbuilt.add(r);
+      continue;
+    }
+    out.push(r);
   }
   links.set(route, out);
   for (const r of out) {
@@ -266,6 +283,8 @@ for (const route of fromApp) {
     await visit(route);
   }
 }
+
+if (unbuilt.size) console.log(`Links to work not built yet, left out of the record: ${[...unbuilt].sort().join(", ")}`);
 
 const routes = new Set(visited.map((v) => v.route));
 const map = siteMap(links);
@@ -295,7 +314,7 @@ for (const { route, html, url, state } of visited) {
 
   if (changed) {
     writeFileSync(file, frozen.replaceAll(PLACEHOLDER, TAG));
-    await page.goto(`${url}?capture=1`, { waitUntil: "networkidle", timeout: 45000 });
+    await open(`${url}?capture=1`);
     await page.evaluate(() => document.fonts.ready);
     const slug = route === "/" ? "home" : route.slice(1).replace(/\//g, "_");
     const png = await page.screenshot({ fullPage: true });

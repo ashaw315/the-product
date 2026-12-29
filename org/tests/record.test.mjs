@@ -17,6 +17,7 @@ import {
   rewriteCss,
   routeOf,
   routesFromApp,
+  pageMatcher,
   siteMap,
   stubHtml,
 } from "../lib/record.mjs";
@@ -118,4 +119,24 @@ test("finds the last ledger before a sprint", () => {
   for (const n of [1, 2, 4]) writeFileSync(join(root, "ledger", `sprint-000${n}.json`), JSON.stringify({ sprint: n }));
   assert.equal(previousLedger(root, 4).sprint, 2);
   assert.equal(previousLedger(root, 9).sprint, 4);
+});
+
+test("knows which routes have a page, static or dynamic, so links to unbuilt work are left out", () => {
+  const app = mkdtempSync(join(tmpdir(), "app-"));
+  const page = (...dirs) => {
+    mkdirSync(join(app, ...dirs), { recursive: true });
+    writeFileSync(join(app, ...dirs, "page.tsx"), "");
+  };
+  page();
+  page("app");
+  page("app", "answers");
+  page("(spine)", "specs", "[sprint]");
+  page("docs", "[...slug]");
+  const hasPage = pageMatcher(app);
+  assert.equal(hasPage("/"), true);
+  assert.equal(hasPage("/app/answers"), true);
+  assert.equal(hasPage("/specs/3"), true);
+  assert.equal(hasPage("/specs"), false);
+  assert.equal(hasPage("/docs/a/b"), true);
+  assert.equal(hasPage("/app/carried-feature"), false);
 });
