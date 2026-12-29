@@ -20,7 +20,37 @@ export const DEFAULT_FALLBACK_MODEL = "claude-haiku-4-5";
 export const shouldFallBack = (error) => [404, 429, 500, 502, 503, 529].includes(error?.status);
 
 // The web search tool. This version runs on both the model and its fallback.
-export const searchTool = (maxUses) => ({ type: "web_search_20250305", name: "web_search", max_uses: maxUses });
+// Every search leaves out the listed domains, and all their subdomains.
+export const searchTool = (maxUses, blocked) => ({
+  type: "web_search_20250305",
+  name: "web_search",
+  max_uses: maxUses,
+  blocked_domains: blocked,
+});
+
+// The domains every search leaves out, from the SEARCH_BLOCKED_DOMAINS secret
+// (one per line or comma-separated). The list is never printed or kept in the
+// repository. An address pasted whole is cut to its domain. Without a usable
+// list there is no search: the call fails before anything is sent.
+export function blockedDomains(secret = process.env.SEARCH_BLOCKED_DOMAINS) {
+  const domains = (secret || "")
+    .split(/[\s,]+/)
+    .map((d) => d.toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[/?#:].*$/, "").replace(/\.$/, ""))
+    .filter(Boolean);
+  if (!domains.length) throw new Error("web search is off: the SEARCH_BLOCKED_DOMAINS secret is not set");
+  if (!domains.every((d) => /^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/.test(d))) {
+    throw new Error("web search is off: an entry in the SEARCH_BLOCKED_DOMAINS secret is not a domain");
+  }
+  return [...new Set(domains)];
+}
+
+// Whether an answer drew on a listed domain: a page its searches returned, or
+// the domain written in its text.
+export function usesBlocked({ text, sources }, blocked) {
+  const listed = (host) => blocked.some((d) => host === d || host.endsWith(`.${d}`));
+  const hosts = sources.map((url) => (URL.canParse(url) ? new URL(url).hostname.toLowerCase().replace(/\.$/, "") : ""));
+  return hosts.some(listed) || blocked.some((d) => text.toLowerCase().includes(d));
+}
 
 // A search can pause a long turn; it is resumed at most this many times.
 export const MAX_RESUMES = 3;
@@ -38,25 +68,30 @@ export function searchSources(content = []) {
 // answer is the parsed JSON object; without one it is plain text. With search
 // (the most web searches it may make; never with a schema), the call may look
 // things up on the web, and the answer is { text, sources }: the text, and the
-// addresses of the pages its searches returned.
+// addresses of the pages its searches returned. An answer that drew on a listed
+// domain (blockedDomains) is discarded.
 export async function liveModel({
   model = process.env.PLAN_MODEL || DEFAULT_MODEL,
   fallback = process.env.FALLBACK_MODEL || DEFAULT_FALLBACK_MODEL,
+  client = null,
 } = {}) {
-  const { default: Anthropic } = await import("@anthropic-ai/sdk");
-  const client = new Anthropic();
+  if (!client) {
+    const { default: Anthropic } = await import("@anthropic-ai/sdk");
+    client = new Anthropic();
+  }
   // usd: what the calls cost, at each model's own rate (lib/spend.mjs).
   const usage = { input_tokens: 0, output_tokens: 0, calls: 0, fallbacks: 0, usd: 0 };
 
   async function call({ task, system, content, schema, maxTokens = 16000, search = 0 }) {
     if (schema && search) throw new Error(`The ${task} call cannot both search and answer in a schema.`);
+    const blocked = search ? blockedDomains() : [];
     const send = (m, messages) =>
       client.messages.create({
         model: m,
         max_tokens: maxTokens,
         system,
         messages,
-        ...(search ? { tools: [searchTool(search)] } : {}),
+        ...(search ? { tools: [searchTool(search, blocked)] } : {}),
         output_config: schema
           ? { effort: "medium", format: { type: "json_schema", schema } }
           : { effort: "low" },
@@ -108,7 +143,11 @@ export async function liveModel({
       .map((block) => block.text)
       .join("")
       .trim();
-    if (search) return { text, sources: searchSources(blocks) };
+    if (search) {
+      const answer = { text, sources: searchSources(blocks) };
+      if (usesBlocked(answer, blocked)) throw new Error(`The ${task} call drew on a listed domain, so its answer was discarded.`);
+      return answer;
+    }
     if (!schema) return text;
     try {
       return JSON.parse(text);

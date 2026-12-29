@@ -25,9 +25,11 @@ name: sprint
 # more: a sprint already built still merges on the fallback and ships, and
 # each build's ceiling is cut to what is left before the stop.
 #
-# Secrets: DATABASE_URL, ANTHROPIC_API_KEY, WORD_SCAN_LIST, and for the email
-# RESEND_API_KEY and ALERT_EMAIL. For the release notes, once the accounts
-# exist: INSTAGRAM_USER_ID, INSTAGRAM_TOKEN, THREADS_USER_ID, THREADS_TOKEN.
+# Secrets: DATABASE_URL, ANTHROPIC_API_KEY, WORD_SCAN_LIST, and
+# SEARCH_BLOCKED_DOMAINS (the domains web searches leave out; without it
+# nothing is searched). For the email: RESEND_API_KEY and ALERT_EMAIL. For the
+# release notes, once the accounts exist: INSTAGRAM_USER_ID, INSTAGRAM_TOKEN,
+# THREADS_USER_ID, THREADS_TOKEN.
 # For the team's board: BOARD_TOKEN, a token that can write the owner's GitHub
 # projects (without it the board is skipped; BOARD_TITLE names the project).
 # Variables: POSTS_LIVE ("true" to post the release notes), AUTO_MERGE ("true" to let each
@@ -135,6 +137,7 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SEARCH_BLOCKED_DOMAINS: ${{ secrets.SEARCH_BLOCKED_DOMAINS }}
         run: node plan.mjs --dry-run --out plan.json
 
       - name: Scan the plan
@@ -220,6 +223,7 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SEARCH_BLOCKED_DOMAINS: ${{ secrets.SEARCH_BLOCKED_DOMAINS }}
         run: node intranet.mjs write "${{ needs.gate.outputs.sprint }}" --out intranet.json
 
       - name: Scan the documents

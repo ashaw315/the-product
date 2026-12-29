@@ -65,6 +65,14 @@ The company's own documents, read by every plan, review and role-model choice.
 The builder reads none of it. Its brief stays the tickets, the reviews'
 requirements and the design moves.
 
+### Web searches
+
+Two calls search the web: each sprint's study, and the role-model nominations
+at the start of an era. Both leave out the domains listed in the
+`SEARCH_BLOCKED_DOMAINS` secret (one per line, subdomains included), and an
+answer that drew on one is discarded. Without the secret nothing is searched:
+the study is left out, and an era's first plan stops until it is set.
+
 ## The rules
 
 - **The roadmap grows.** Sprint 1 is the build-out: 20 new features, the bulk
