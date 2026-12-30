@@ -1,8 +1,13 @@
-import { More, PageHeader } from "@/design";
+import { Deprecated, More, PageHeader, Reversal, eraForSprint } from "@/design";
 import { ProjectHead, ReleaseList, RunView, SprintList, TaskList, ViewHead, Workspace, audienceOf, viewOf } from "../components/Workspace";
 import { readCustomer, readTasks, readWorkspace } from "../components/workspace-data";
+import styles from "./rebalance.module.css";
 
 export const dynamic = "force-dynamic";
+
+// Brand's update over the workspace sidebar, in the product's own words.
+const SIDE_UPDATE =
+  "The product is an autonomous product team. This is its workspace: This week, Sprints, Tasks and Releases show the work it does for a founder, every week, with every decision explained.";
 
 type Params = { view?: string; sprint?: string };
 
@@ -21,7 +26,7 @@ export default async function App({ searchParams }: { searchParams?: Promise<Par
   const shipped = runs.filter((r) => r.shipped_at).length;
 
   return (
-    <main className="pad app-page">
+    <main className={`pad app-page ${styles.app}`}>
       <PageHeader
         data-element="app.head"
         className="app-head"
@@ -32,7 +37,25 @@ export default async function App({ searchParams }: { searchParams?: Promise<Par
         <More href="/app/start">Start here</More>
       </PageHeader>
       <ProjectHead data-element="app.project" runs={runs} segment={customer?.segment ?? null} />
-      <Workspace data-element="app.workspace" sideElement="app.side" view={view} items={items} teams={teams}>
+      <Workspace
+        data-element="app.workspace"
+        sideElement="app.side"
+        sideUpdate={
+          <>
+            <div data-element="app.side.update">
+              <Reversal sprint={3} department="Brand">
+                <p className="lede">{SIDE_UPDATE}</p>
+              </Reversal>
+            </div>
+            <div data-element="app.side.original-mark">
+              <Deprecated era={eraForSprint(3)} sprint={3} />
+            </div>
+          </>
+        }
+        view={view}
+        items={items}
+        teams={teams}
+      >
         {view === "week" ? (
           <>
             <ViewHead

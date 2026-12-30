@@ -1,0 +1,144 @@
+/* Sprint 3 rebalance: placement, scale and colour for the four pages the design
+   director named. Every rule sits under its page's root class, and reaches
+   elements by their data-element id, so nothing outside those pages changes. */
+
+/* /app: the Sprint 3 patch sits square to the sidebar column, on its left edge
+   and top, at the full column width. Its headline is set smaller and the patch
+   has more padding, so the text fits inside it. */
+/* The sidebar is widened on this page, so the patch and the deprecation band
+   beneath it fill the column's full width. They stack in one column, the patch
+   above the band, and the text wraps at word breaks rather than mid-word. */
+.app :global(.workspace) {
+  grid-template-columns: 17rem minmax(0, 1fr);
+}
+.app [data-element="app.side.update"] {
+  display: grid;
+  gap: 0;
+  width: 100%;
+  margin: 0;
+}
+.app [data-element="app.side.update"] :global(.reversal) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: calc(var(--space) * 1.4) calc(var(--space) * 1.6);
+}
+.app [data-element="app.side.update"] :global(.lede) {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+.app [data-element="app.side.original-mark"] {
+  width: 100%;
+}
+.app [data-element="app.side.original-mark"] :global(.deprecated) {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* /app/approve: the intro paragraph is set smaller. The card sits 48px below
+   it, and the Approve button sits in the column beneath the card, on its left
+   edge, clear of the card's text. */
+.approve [data-element="approve.notes"] :global(.lede) {
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.approve [data-element="approve.action"] {
+  margin-top: 48px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.approve [data-element="approve.action"] > div:last-child {
+  justify-self: start;
+  margin-top: 1rem;
+}
+
+/* /app/build-first: the size label sits at the left of the row's aside, the
+   vote count beside it. A fixed 48px gap comes before each Choose button, and
+   every button sits on the right edge of its column. */
+.buildFirst [data-element^="build-first.task-"] :global(.row-aside) {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  justify-self: stretch;
+  min-width: 22rem;
+}
+.buildFirst [data-element^="build-first.task-"] :global(.row-aside) > .mono:first-child {
+  justify-self: start;
+}
+.buildFirst [data-element^="build-first.task-"] :global(.row-aside) > button {
+  justify-self: end;
+  margin-left: 48px;
+}
+@media (max-width: 720px) {
+  .buildFirst [data-element^="build-first.task-"] :global(.row-aside) {
+    min-width: 0;
+  }
+}
+
+/* /app/direction: the role-model tile sits below the direction choices, at the
+   full width of the column, with 24px of space between them. The choices and
+   their counter tiles keep their own layout above it. */
+.direction > :global(.cards) {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 24px;
+}
+.direction > :global(.cards) > [data-element="direction.role-model"] {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* /app/clear: each page's Yes and No row starts on the left edge of the tile's
+   text, with 24px of space above the total. The tiles are set 32px apart. */
+.clear [data-element="clear.pages"] {
+  display: grid;
+  gap: 32px;
+}
+.clear [data-element^="clear.page-"] > .actions {
+  margin-left: 0;
+  padding-left: 0;
+}
+.clear [data-element^="clear.page-"] > .figure-value {
+  margin-top: 24px;
+}
+
+/* /app/era: the role-model tile sits 40px above the three practice tiles, and
+   its name and mission lines are separated by 16px. */
+.era [data-element="era.role-model"] {
+  margin-bottom: 40px;
+}
+.era [data-element="era.role-model"] > .heading + .heading {
+  margin-top: 16px;
+}
+
+/* /app/first-five: each step's headline sits on its own line, with 32px of
+   space before the Next step button. The button and the press count share one
+   baseline. Steps 1 and 2 have the same headline size and colour. */
+.firstFive [data-element^="first-five.step-"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+}
+.firstFive [data-element^="first-five.step-"] > p {
+  flex: 0 0 100%;
+  margin: 0;
+}
+.firstFive [data-element^="first-five.step-"] > p:nth-of-type(2) {
+  margin-bottom: 32px;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  color: var(--era-ink);
+}
+.firstFive [data-element^="first-five.step-"] > button,
+.firstFive [data-element^="first-five.step-"] > .mono {
+  flex: 0 0 auto;
+}
+/* Step 2's Next step button is the same solid dark pill as Step 1's, left
+   aligned beneath its step line, whether or not Step 2 is the current step. */
+.firstFive [data-element="first-five.step-2"] > button {
+  background: var(--era-ink);
+  color: var(--era-ground);
+}
+.firstFive [data-element="first-five.step-2"] > button:hover {
+  background: var(--era-accent);
+}

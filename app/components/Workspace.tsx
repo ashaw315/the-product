@@ -40,6 +40,7 @@ export function Workspace({
   items,
   teams,
   sideElement,
+  sideUpdate,
   children,
   ...rest
 }: {
@@ -48,12 +49,15 @@ export function Workspace({
   // People on each team. Without it, each team shows the features it planned.
   teams?: Record<string, number>;
   sideElement?: string;
+  // An update placed over the sidebar, above the sidebar as it was: a reversal and its deprecation mark.
+  sideUpdate?: ReactNode;
   children: ReactNode;
   "data-element"?: string;
 }) {
   return (
     <div className="workspace" {...rest}>
       <aside className="workspace-side" data-element={sideElement}>
+        {sideUpdate}
         <p className="workspace-name">
           <i aria-hidden="true">P</i>
           The product
